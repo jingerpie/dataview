@@ -118,7 +118,7 @@ export function BoardSkeleton({
         {Array.from({ length: columnCount }).map((_, colIndex) => (
           <div
             className={cn(
-              "flex shrink-0 items-center gap-2 rounded-t-lg bg-muted/40 px-3 py-2",
+              "cn-dataview-board-column-top flex shrink-0 items-center gap-2 bg-muted/40 px-3 py-2",
               columnWidth
             )}
             key={colIndex}
@@ -134,7 +134,7 @@ export function BoardSkeleton({
         {Array.from({ length: columnCount }).map((_, colIndex) => (
           <div
             className={cn(
-              "flex min-h-50 shrink-0 flex-col rounded-b-lg bg-muted/40 p-2",
+              "cn-dataview-board-column-bottom flex min-h-50 shrink-0 flex-col bg-muted/40 p-2",
               columnWidth
             )}
             key={colIndex}

@@ -4,6 +4,9 @@
   "homepage": "https://ocean-dataview.sparkyidea.com",
   "version": "0.1.0-alpha.0",
   "registryRoot": "src/registry/base-nova",
+  "styleMaps": "src/registry/styles",
+  "styles": ["base-nova", "base-luma"],
+  "defaultStyle": "base-nova",
   "stylesSource": "../../packages/ui/src/styles/globals.css",
   "items": [
     {

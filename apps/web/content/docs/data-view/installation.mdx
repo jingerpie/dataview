@@ -11,7 +11,7 @@ Ocean DataView ships in two parts:
 ## Requirements
 
 - React 19 with Tailwind CSS 4.
-- A shadcn project using the `base-nova` style (Base UI primitives). Run `npx shadcn@latest init` first if you have no `components.json`.
+- A shadcn project on Base UI primitives (a `base-*` style such as `base-nova` or `base-luma`). Run `npx shadcn@latest init` first if you have no `components.json`.
 - TanStack Query 5, with a `QueryClientProvider` above your views.
 - Optional: `nuqs` 2.8+ to keep view state in the URL.
 
@@ -32,6 +32,8 @@ npx shadcn@latest add https://ocean-dataview.sparkyidea.com/r/table-view.json
 npx shadcn@latest add https://ocean-dataview.sparkyidea.com/r/notion-toolbar.json
 ```
 
+These URLs install the `base-nova` build. To get the build for your own shadcn style, see [Match your shadcn style](#match-your-shadcn-style).
+
 Each item pulls in what it needs: other DataView items, stock shadcn primitives, npm packages, and the `dataview-styles` colour tokens (added to your CSS file for light and dark mode).
 
 Files land under your `components.json` aliases. With the default aliases:
@@ -46,6 +48,33 @@ Files land under your `components.json` aliases. With the default aliases:
 Nested folders are kept as long as your `components` alias ends in a `components` directory (for example `@/components` or `@/shared/components`).
 
 To pin a release, use the versioned URLs, for example `https://ocean-dataview.sparkyidea.com/r/0.1.0-alpha.0/table-view.json`.
+
+### Match your shadcn style
+
+The registry has one build per supported shadcn style. Add it as a namespace in `components.json`, and the CLI puts the `style` of that file into the URL:
+
+```json
+{
+  "style": "base-luma",
+  "registries": {
+    "@dataview": "https://ocean-dataview.sparkyidea.com/r/{style}/{name}.json"
+  }
+}
+```
+
+```bash
+npx shadcn@latest add @dataview/table-view @dataview/notion-toolbar
+```
+
+| Style | Build |
+|-------|-------|
+| `base-nova` | Its own build. |
+| `base-luma` | Its own build. |
+| Any other style | The `base-nova` build. |
+
+The stock shadcn primitives always come from your own style, because the CLI installs them from the shadcn registry. The style build changes the DataView files: the `dataview-*` primitives and the shapes in the views (corners, control sizes, shadows). Colours, fonts and the base radius come from your theme in every build.
+
+To install another style than the one in `components.json`, use its URL, for example `https://ocean-dataview.sparkyidea.com/r/base-nova/table-view.json`. A pinned release takes the style after the version: `/r/0.1.0-alpha.0/base-luma/table-view.json`.
 
 ## 3. Use them
 

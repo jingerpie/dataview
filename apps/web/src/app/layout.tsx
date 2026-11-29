@@ -31,7 +31,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body
         className={cn(
-          "min-h-screen bg-background font-sans antialiased",
+          "style-nova min-h-screen bg-background font-sans antialiased",
           `${geistSans.variable} ${geistMono.variable}`
         )}
       >

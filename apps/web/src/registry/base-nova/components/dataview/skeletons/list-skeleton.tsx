@@ -46,7 +46,7 @@ export function ListSkeleton({
 
             return (
               <div
-                className="flex items-center gap-4 rounded-md px-2 py-1"
+                className="cn-dataview-list-row flex items-center gap-4 px-2 py-1"
                 key={rowIndex}
               >
                 {propertyTypes.map((type, colIndex) => {

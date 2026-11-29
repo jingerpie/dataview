@@ -40,7 +40,7 @@ export function LineChartView<
 
   if (validationError) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-destructive/50 bg-destructive/5 p-8">
+      <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <p className="font-medium text-destructive">
           Invalid chart configuration
@@ -62,7 +62,7 @@ export function LineChartView<
         </h3>
       )}
 
-      <div className="rounded-lg border bg-card p-4">
+      <div className="cn-dataview-panel border bg-card">
         <LineChartInner
           axisName={config.style.axisName}
           colors={colors}

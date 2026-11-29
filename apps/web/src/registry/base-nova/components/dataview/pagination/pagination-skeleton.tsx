@@ -20,14 +20,14 @@ export function PaginationSkeleton({ mode }: PaginationSkeletonProps) {
       <div className="flex items-center justify-between gap-6 px-2">
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-1">
-            <Skeleton className="h-8 w-8 rounded-md" />
-            <Skeleton className="h-8 w-8 rounded-md" />
+            <Skeleton className="cn-dataview-skeleton-control h-8 w-8" />
+            <Skeleton className="cn-dataview-skeleton-control h-8 w-8" />
           </div>
           <Skeleton className="h-8 w-12" />
         </div>
         <div className="flex items-center gap-2">
           <Skeleton className="h-8 w-24" />
-          <Skeleton className="h-8 w-18 rounded-md" />
+          <Skeleton className="cn-dataview-skeleton-control h-8 w-18" />
         </div>
       </div>
     );
@@ -36,7 +36,7 @@ export function PaginationSkeleton({ mode }: PaginationSkeletonProps) {
   if (mode === "loadMore") {
     return (
       <div className="flex justify-center py-2">
-        <Skeleton className="h-9 w-28 rounded-md" />
+        <Skeleton className="cn-dataview-skeleton-control h-9 w-28" />
       </div>
     );
   }
