@@ -141,8 +141,10 @@ export function FilterGroup({
   // Container styles based on level
   const containerStyles = cn(
     "flex flex-1 flex-col gap-1",
-    level === 1 && "rounded-lg border border-border/90 bg-muted/30 p-2",
-    level === 2 && "rounded-md border border-border/80 bg-muted/20 p-2"
+    level === 1 &&
+      "cn-dataview-filter-group border border-border/90 bg-muted/30 p-2",
+    level === 2 &&
+      "cn-dataview-filter-group-nested border border-border/80 bg-muted/20 p-2"
   );
 
   // Is this a nested group?

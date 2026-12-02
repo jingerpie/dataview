@@ -104,7 +104,7 @@ export function DataActionBar<TData>({
       <div
         aria-orientation="horizontal"
         className={cn(
-          "fixed inset-x-0 bottom-8 z-50 mx-auto flex w-fit flex-wrap items-center justify-center gap-3 rounded-lg border bg-background p-3 text-foreground shadow-md transition-all duration-200 ease-in-out",
+          "cn-dataview-action-bar fixed inset-x-0 bottom-8 z-50 mx-auto flex w-fit flex-wrap items-center justify-center gap-3 border bg-background p-3 text-foreground transition-all duration-200 ease-in-out",
           visible ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0",
           className
         )}

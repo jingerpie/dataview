@@ -32,6 +32,7 @@ This is a Turborepo monorepo containing a full-stack data visualization platform
   - Views, Notion toolbar, property renderers, skeletons, customized primitives
   - Import other registry files via `@/registry/base-nova/...`, stock primitives via `@sparkyidea/ui/components/*`, `cn` via `@/lib/utils`, logic via the public `@jingerpie/dataview-*` exports
   - Items are declared in `apps/web/registry.metadata.json`; `bun run build:registry` generates `public/r`
+  - Shapes that differ between shadcn styles (corners, control sizes, shadows) are `cn-*` tokens, not Tailwind classes. Each style in `registry.metadata.json` `styles` has a token map, `apps/web/src/registry/styles/style-<name>.css`. The build writes one registry per style (`public/r/<style>`); the demo app loads `style-nova.css` as CSS. Tokens named like a stock shadcn component (`cn-button`) are copied from shadcn's own style files; `cn-dataview-*` tokens are ours. Put a token only in a plain string literal, and give every token a rule in every style map
 
 - **packages/db** - Database layer (`@sparkyidea/db`)
   - Drizzle ORM schema and migrations

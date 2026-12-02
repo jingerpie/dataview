@@ -47,10 +47,10 @@ export function ToolbarSkeleton({
       <div className="flex h-9 items-center gap-2">
         {/* Left side: Tabs */}
         {tabCount > 0 && (
-          <div className="hidden h-8 items-center gap-1 rounded-lg bg-muted p-1 sm:flex">
+          <div className="cn-dataview-skeleton-tabs-list hidden h-8 items-center gap-1 bg-muted p-1 sm:flex">
             {Array.from({ length: tabCount }).map((_, i) => (
               <Skeleton
-                className="h-6 rounded-md bg-transparent"
+                className="cn-dataview-skeleton-tabs-trigger h-6 bg-transparent"
                 key={i}
                 style={{ width: TAB_WIDTHS[i % TAB_WIDTHS.length] }}
               />
@@ -63,10 +63,18 @@ export function ToolbarSkeleton({
 
         {/* Right side: Control buttons */}
         <div className="ml-auto flex items-center gap-1">
-          {enableFilter && <Skeleton className="size-8 rounded-md" />}
-          {enableSort && <Skeleton className="size-8 rounded-md" />}
-          {enableSearch && <Skeleton className="size-8 rounded-md" />}
-          {enableSettings && <Skeleton className="size-8 rounded-md" />}
+          {enableFilter && (
+            <Skeleton className="cn-dataview-skeleton-control size-8" />
+          )}
+          {enableSort && (
+            <Skeleton className="cn-dataview-skeleton-control size-8" />
+          )}
+          {enableSearch && (
+            <Skeleton className="cn-dataview-skeleton-control size-8" />
+          )}
+          {enableSettings && (
+            <Skeleton className="cn-dataview-skeleton-control size-8" />
+          )}
         </div>
       </div>
     </div>

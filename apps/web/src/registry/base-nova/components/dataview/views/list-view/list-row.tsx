@@ -76,7 +76,7 @@ export function ListRow<TData>({
               {showHorizontalLines && index > 0 && <Separator />}
               <RowElement
                 className={cn(
-                  "flex w-full items-center gap-4 rounded-md px-2 py-1 transition-colors hover:bg-muted",
+                  "cn-dataview-list-row flex w-full items-center gap-4 px-2 py-1 transition-colors hover:bg-muted",
                   onItemClick &&
                     "cursor-pointer border-0 bg-transparent text-left"
                 )}

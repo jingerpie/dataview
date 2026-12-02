@@ -93,9 +93,9 @@ export function BoardColumns<TData>({
   const columnWidthPx = parseColumnWidth(columnWidth);
 
   const roundedClass = {
-    top: "rounded-t-lg",
-    bottom: "rounded-b-lg",
-    all: "rounded-lg",
+    top: "cn-dataview-board-column-top",
+    bottom: "cn-dataview-board-column-bottom",
+    all: "cn-dataview-board-column",
   }[rounded];
 
   return (

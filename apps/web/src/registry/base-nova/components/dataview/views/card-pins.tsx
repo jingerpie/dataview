@@ -128,7 +128,7 @@ function CardPin<TData>({
         "pointer-events-auto max-w-full",
         resolvedShowName && getShowNameWrapperClasses(resolvedShowName),
         chip &&
-          "rounded-md bg-card/90 px-1.5 py-0.5 text-xs shadow-sm ring-1 ring-foreground/10 backdrop-blur",
+          "cn-dataview-pin bg-card/90 px-1.5 py-0.5 text-xs shadow-sm ring-1 ring-foreground/10 backdrop-blur",
         hover && HOVER_REVEAL
       )}
     >

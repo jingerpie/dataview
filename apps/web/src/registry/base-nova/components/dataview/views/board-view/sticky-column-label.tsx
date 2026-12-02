@@ -174,7 +174,7 @@ export function StickyColumnLabel({
             {groups.map((group) => (
               <div
                 className={cn(
-                  "shrink-0 rounded-t-lg p-2",
+                  "cn-dataview-board-column-top shrink-0 p-2",
                   className,
                   getColumnBgClass?.(group.key) || "bg-muted/30"
                 )}

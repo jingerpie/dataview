@@ -11,9 +11,14 @@
  *    - npm packages -> `dependencies` with pinned ranges; workspace package
  *      imports must match a public package export
  *    Relative imports, other aliases, and workspace-only packages fail.
- * 3. Write rewritten sources and registry.json to a staging directory, then run
- *    `shadcn build` for the latest URLs (public/r) and for the versioned URLs
- *    (public/r/<version>).
+ * 3. Replace the `cn-*` style tokens in every string literal with the classes
+ *    of one shadcn style (src/registry/styles/style-<name>.css), the same way
+ *    shadcn builds its own styles.
+ * 4. Write the sources and registry.json to a staging directory per output,
+ *    then run `shadcn build`:
+ *    - public/r and public/r/<version>: the default style
+ *    - public/r/<style> and public/r/<version>/<style>: each style, so a
+ *      `{style}` registry URL follows the `style` in the user's components.json
  *
  * Usage (from apps/web): bun scripts/build-registry.ts [--base-url http://localhost:4000]
  */
@@ -31,6 +36,8 @@ import {
 import { dirname, join, relative, resolve } from "node:path";
 import { $ } from "bun";
 import { registryItemSchema, registrySchema } from "shadcn/schema";
+import { createStyleMap } from "shadcn/utils";
+import { twMerge } from "tailwind-merge";
 import ts from "typescript";
 
 const ROOT = resolve(import.meta.dir, "../../..");
@@ -40,6 +47,16 @@ const STOCK_PREFIX = "@sparkyidea/ui/components/";
 const SOURCE_FILE = /\.(ts|tsx)$/;
 const EXACT_VERSION = /^\d/;
 const JSON_SUFFIX = /\.json$/;
+const WHITESPACE = /\s+/;
+const TOKEN_PREFIX = "cn-";
+/** Tokens the shadcn CLI resolves when it installs a file. */
+const CLI_TOKENS = new Set([
+  "cn-menu-target",
+  "cn-menu-translucent",
+  "cn-logical-sides",
+  "cn-rtl-flip",
+  "cn-font-heading",
+]);
 
 interface MetadataItem {
   css?: boolean;
@@ -51,10 +68,16 @@ interface MetadataItem {
 }
 
 interface Metadata {
+  /** shadcn style served at the unprefixed URLs, e.g. `base-nova`. */
+  defaultStyle: string;
   homepage: string;
   items: MetadataItem[];
   name: string;
   registryRoot: string;
+  /** Directory with one `style-<name>.css` token map per entry of `styles`. */
+  styleMaps: string;
+  /** shadcn styles with their own build, e.g. `base-nova`, `base-luma`. */
+  styles: string[];
   stylesSource: string;
   version: string;
 }
@@ -273,6 +296,100 @@ function analyze(file: string, item: string): Analysis {
 }
 
 // ---------------------------------------------------------------------------
+// Style tokens
+// ---------------------------------------------------------------------------
+
+type StyleMap = Record<string, string>;
+
+function readStyleMap(style: string): StyleMap {
+  const name = style.slice(style.indexOf("-") + 1);
+  const path = join(WEB, metadata.styleMaps, `style-${name}.css`);
+  if (!existsSync(path)) {
+    throw new Error(`style ${style}: ${relative(WEB, path)} not found`);
+  }
+  return createStyleMap(readFileSync(path, "utf8"));
+}
+
+if (!metadata.styles.includes(metadata.defaultStyle)) {
+  throw new Error(`defaultStyle ${metadata.defaultStyle} is not in styles`);
+}
+const styleMaps = new Map(
+  metadata.styles.map((style) => [style, readStyleMap(style)])
+);
+const usedTokens = new Set<string>();
+
+/** Replace the style tokens of one class string; literal classes win. */
+function resolveClasses(
+  file: string,
+  style: string,
+  styleMap: StyleMap,
+  text: string
+): string {
+  const classes = text.split(WHITESPACE).filter(Boolean);
+  const isToken = (name: string) =>
+    name.startsWith(TOKEN_PREFIX) && !CLI_TOKENS.has(name);
+  const tokens = classes.filter(isToken);
+  const applied = tokens.map((token) => {
+    usedTokens.add(token);
+    const value = styleMap[token];
+    if (value === undefined) {
+      errors.push(`${file}: style ${style} has no rule for "${token}"`);
+    }
+    return value ?? "";
+  });
+  const literal = classes.filter((name) => !isToken(name));
+  return twMerge(...applied, ...literal);
+}
+
+/** Inline one style into a source file. */
+function applyStyle(file: string, source: string, style: string): string {
+  const styleMap = styleMaps.get(style);
+  if (!styleMap) {
+    throw new Error(`style ${style} is not listed in registry.metadata.json`);
+  }
+  const sourceFile = ts.createSourceFile(
+    file,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX
+  );
+  const edits: { end: number; start: number; text: string }[] = [];
+  const visit = (node: ts.Node) => {
+    if (
+      (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) &&
+      node.text.includes(TOKEN_PREFIX)
+    ) {
+      const text = resolveClasses(file, style, styleMap, node.text);
+      if (text !== node.text) {
+        // Keep the quotes; class names never contain them.
+        edits.push({
+          start: node.getStart() + 1,
+          end: node.getEnd() - 1,
+          text,
+        });
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  const result = edits
+    .sort((a, b) => b.start - a.start)
+    .reduce(
+      (content, edit) =>
+        content.slice(0, edit.start) + edit.text + content.slice(edit.end),
+      source
+    );
+  const leftover = result
+    .split(WHITESPACE)
+    .find((word) => word.startsWith(TOKEN_PREFIX) && !CLI_TOKENS.has(word));
+  if (leftover) {
+    errors.push(`${file}: "${leftover}" is outside a plain string literal`);
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------
 // CSS tokens
 // ---------------------------------------------------------------------------
 
@@ -326,10 +443,14 @@ function fileType(file: string): string {
   return "registry:component";
 }
 
-const stageRoot = join(WEB, ".registry-build");
-rmSync(stageRoot, { force: true, recursive: true });
+const stageBase = join(WEB, ".registry-build");
+rmSync(stageBase, { force: true, recursive: true });
 
-function buildRegistry(itemUrl: (name: string) => string) {
+function buildRegistry(
+  style: string,
+  stageRoot: string,
+  itemUrl: (name: string) => string
+) {
   const items = metadata.items.map((meta) => {
     const dependencies = new Set<string>();
     const registryDependencies = new Set<string>();
@@ -346,7 +467,10 @@ function buildRegistry(itemUrl: (name: string) => string) {
       }
       const stagedPath = join("registry/base-nova", file);
       mkdirSync(dirname(join(stageRoot, stagedPath)), { recursive: true });
-      writeFileSync(join(stageRoot, stagedPath), analysis.content);
+      writeFileSync(
+        join(stageRoot, stagedPath),
+        applyStyle(file, analysis.content, style)
+      );
       return { path: stagedPath, type: fileType(file) };
     });
     // Every item with markup needs the DataView colour tokens.
@@ -406,21 +530,43 @@ function findCycles(
   }
 }
 
-const outputs = [
-  { dir: "public/r", prefix: `${baseUrl}/r/` },
-  {
-    dir: `public/r/${metadata.version}`,
-    prefix: `${baseUrl}/r/${metadata.version}/`,
-  },
-];
+function outputsFor(style: string, dir: string) {
+  return [
+    { dir: `public/r${dir}`, prefix: `${baseUrl}/r${dir}/`, style },
+    {
+      dir: `public/r/${metadata.version}${dir}`,
+      prefix: `${baseUrl}/r/${metadata.version}${dir}/`,
+      style,
+    },
+  ];
+}
 
-const registries = outputs.map(({ prefix }) =>
-  buildRegistry((name) => `${prefix}${name}.json`)
+// The default style first: registry.json documents its latest output.
+const outputs = [
+  ...outputsFor(metadata.defaultStyle, ""),
+  ...metadata.styles.flatMap((style) => outputsFor(style, `/${style}`)),
+].map((output, index) => ({
+  ...output,
+  stageRoot: join(stageBase, String(index)),
+}));
+
+const registries = outputs.map(({ prefix, stageRoot, style }) =>
+  buildRegistry(style, stageRoot, (name) => `${prefix}${name}.json`)
 );
 findCycles(
   registries[0] as ReturnType<typeof buildRegistry>,
   outputs[0]?.prefix ?? ""
 );
+
+for (const [style, styleMap] of styleMaps) {
+  for (const token of Object.keys(styleMap)) {
+    if (!usedTokens.has(token)) {
+      errors.push(
+        `style ${style}: "${token}" is not used by any registry file`
+      );
+    }
+  }
+}
 
 if (errors.length > 0) {
   console.error(
@@ -429,27 +575,28 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-rmSync(join(WEB, "public/r"), { force: true, recursive: true });
-for (const [index, { dir }] of outputs.entries()) {
-  const registryPath = join(stageRoot, "registry.json");
-  if (index === 0) {
-    // registry.json in apps/web documents the latest registry
-    writeFileSync(
-      join(WEB, "registry.json"),
-      `${JSON.stringify(registries[index], null, 2)}\n`
-    );
-  }
+// registry.json in apps/web documents the latest default-style registry
+writeFileSync(
+  join(WEB, "registry.json"),
+  `${JSON.stringify(registries[0], null, 2)}\n`
+);
+
+async function buildOutput(index: number) {
+  const { stageRoot } = outputs[index] as (typeof outputs)[number];
   writeFileSync(
-    registryPath,
+    join(stageRoot, "registry.json"),
     `${JSON.stringify(registries[index], null, 2)}\n`
   );
-  const tmpOut = join(stageRoot, "out");
-  rmSync(tmpOut, { force: true, recursive: true });
   await $`bunx shadcn build registry.json --output out`.cwd(stageRoot).quiet();
-  cpSync(tmpOut, join(WEB, dir), { recursive: true });
 }
-rmSync(stageRoot, { force: true, recursive: true });
+await Promise.all(outputs.map((_, index) => buildOutput(index)));
+
+rmSync(join(WEB, "public/r"), { force: true, recursive: true });
+for (const { dir, stageRoot } of outputs) {
+  cpSync(join(stageRoot, "out"), join(WEB, dir), { recursive: true });
+}
+rmSync(stageBase, { force: true, recursive: true });
 
 console.log(
-  `Built ${metadata.items.length} registry items for ${baseUrl} (latest and ${metadata.version}).`
+  `Built ${metadata.items.length} registry items for ${baseUrl}: ${metadata.styles.join(", ")} (latest and ${metadata.version}).`
 );

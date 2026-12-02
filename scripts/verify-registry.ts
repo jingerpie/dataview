@@ -5,7 +5,8 @@
  * - registry-vite: default aliases; installs every registry item, then
  *   typechecks, builds, and server-renders two independent views.
  * - registry-next: non-default aliases (`@/shared/...`) and nuqs URL state;
- *   installs the table view and toolbar, then typechecks and builds.
+ *   installs the `base-luma` build of the table view and toolbar, then
+ *   typechecks and builds.
  *
  * The fixture themes start from the app theme with the DataView badge and
  * chart tokens removed, so the `dataview-styles` item must supply them.
@@ -48,6 +49,8 @@ interface Fixture {
   deps: string[];
   /** Registry items to install; empty means every item. */
   items: string[];
+  /** Style build to install; omitted means the default URLs. */
+  style?: string;
 }
 
 const FIXTURES: Record<string, Fixture> = {
@@ -72,6 +75,7 @@ const FIXTURES: Record<string, Fixture> = {
       "@types/node",
     ],
     items: ["table-view", "notion-toolbar"],
+    style: "base-luma",
   },
 };
 
@@ -129,7 +133,10 @@ try {
     const dir = await prepareFixture(name, work, tarballs, fixture.deps);
     writeFileSync(join(dir, fixture.css), baseTheme());
     const items = fixture.items.length > 0 ? fixture.items : allItems;
-    const urls = items.map((item) => `${baseUrl}/r/${item}.json`);
+    const prefix = fixture.style
+      ? `${baseUrl}/r/${fixture.style}`
+      : `${baseUrl}/r`;
+    const urls = items.map((item) => `${prefix}/${item}.json`);
     console.log(`shadcn add ${items.length} items…`);
     await $`bunx ${SHADCN} add ${urls} --yes --overwrite`.cwd(dir);
     await typecheck(dir);
