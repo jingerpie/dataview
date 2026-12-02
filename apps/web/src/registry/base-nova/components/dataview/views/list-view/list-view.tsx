@@ -17,6 +17,7 @@ import {
   useDisplayProperties,
   useViewSetup,
 } from "@jingerpie/dataview-react";
+import { Accordion } from "@sparkyidea/ui/components/accordion";
 import { AlertCircle } from "lucide-react";
 import { Suspense } from "react";
 import { cn } from "@/lib/utils";
@@ -32,7 +33,6 @@ import {
 import { ListSkeleton } from "@/registry/base-nova/components/dataview/skeletons/list-skeleton";
 import { InfiniteScrollGroupsSentinel } from "@/registry/base-nova/components/dataview/views/infinite-scroll-groups-sentinel";
 import { ListRow } from "@/registry/base-nova/components/dataview/views/list-view/list-row";
-import { Accordion } from "@/registry/base-nova/ui/dataview-accordion";
 
 export interface ListViewProps<TData> {
   /**
@@ -149,6 +149,7 @@ export function ListView<
     return (
       <div className="flex flex-col">
         <Accordion
+          className="gap-0.5"
           multiple
           onValueChange={onExpandedGroupsChange}
           value={expandedGroups ?? []}

@@ -4,12 +4,12 @@ import {
   useDataViewLabels,
   useDebouncedCallback,
 } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import type { LegendPayload } from "recharts";
 import { useIsomorphicLayoutEffect, useResizeObserver } from "usehooks-ts";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 const RESIZE_DEBOUNCE_MS = 150;
 
@@ -220,7 +220,7 @@ export function PaginatedLegend({
             const legendContent = (
               <>
                 <div
-                  className="h-2 w-2 shrink-0 rounded-[2px] transition-opacity"
+                  className="h-2 w-2 shrink-0 rounded-xs transition-opacity"
                   style={{
                     backgroundColor: item.color,
                     opacity: isHidden ? 0.4 : 1,

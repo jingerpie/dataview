@@ -4,7 +4,6 @@ import {
   type DataViewLabels,
   useDataViewLabels,
 } from "@jingerpie/dataview-react";
-import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -12,7 +11,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/registry/base-nova/ui/dataview-select";
+} from "@sparkyidea/ui/components/select";
+import { cn } from "@/lib/utils";
 
 const getDirectionItems = (labels: DataViewLabels) => [
   { label: labels.ascending, value: "asc" },

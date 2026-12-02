@@ -4,7 +4,14 @@ import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
 import { CheckIcon, MinusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
+/**
+ * Checkbox with an indeterminate (minus) state, for "select all" rows.
+ * Use the stock `Checkbox` when two states are enough.
+ */
+function TriStateCheckbox({
+  className,
+  ...props
+}: CheckboxPrimitive.Root.Props) {
   return (
     <CheckboxPrimitive.Root
       className={cn(
@@ -26,4 +33,4 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
   );
 }
 
-export { Checkbox };
+export { TriStateCheckbox };

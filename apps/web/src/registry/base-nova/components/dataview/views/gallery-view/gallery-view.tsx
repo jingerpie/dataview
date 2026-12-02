@@ -17,6 +17,7 @@ import {
   useDisplayProperties,
   useViewSetup,
 } from "@jingerpie/dataview-react";
+import { Accordion } from "@sparkyidea/ui/components/accordion";
 import { AlertCircle } from "lucide-react";
 import { Suspense } from "react";
 import {
@@ -32,7 +33,6 @@ import { GallerySkeleton } from "@/registry/base-nova/components/dataview/skelet
 import { DataCard } from "@/registry/base-nova/components/dataview/views/data-card";
 import { InfiniteScrollGroupsSentinel } from "@/registry/base-nova/components/dataview/views/infinite-scroll-groups-sentinel";
 import { getGalleryCardDimensions } from "@/registry/base-nova/lib/dataview/get-card-sizes";
-import { Accordion } from "@/registry/base-nova/ui/dataview-accordion";
 
 export interface GalleryViewProps<TData> {
   /**
@@ -189,6 +189,7 @@ export function GalleryView<
     return (
       <div className="flex flex-col">
         <Accordion
+          className="gap-0.5"
           multiple
           onValueChange={onExpandedGroupsChange}
           value={expandedGroups ?? []}

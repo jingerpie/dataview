@@ -22,10 +22,12 @@ import {
   useDataViewLabels,
   useDisplayProperties,
 } from "@jingerpie/dataview-react";
+import { Accordion } from "@sparkyidea/ui/components/accordion";
 import { AlertCircle } from "lucide-react";
 import { Suspense, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Pagination } from "@/registry/base-nova/components/dataview/pagination/pagination";
+import { PropertyBadge } from "@/registry/base-nova/components/dataview/properties/property-badge";
 import { GroupSection } from "@/registry/base-nova/components/dataview/shared/group-section";
 import { SuspendingInfiniteGroupContent } from "@/registry/base-nova/components/dataview/shared/suspending-group-content";
 import { BoardSkeleton } from "@/registry/base-nova/components/dataview/skeletons/board-skeleton";
@@ -43,8 +45,6 @@ import { ScrollSyncBar } from "@/registry/base-nova/components/dataview/views/sc
 import { useScrollSync } from "@/registry/base-nova/hooks/dataview/use-scroll-sync";
 import { getBadgeBgTransparentClass } from "@/registry/base-nova/lib/dataview/badge-colors";
 import { getBoardCardDimensions } from "@/registry/base-nova/lib/dataview/get-card-sizes";
-import { Accordion } from "@/registry/base-nova/ui/dataview-accordion";
-import { Badge } from "@/registry/base-nova/ui/dataview-badge";
 
 /**
  * Pagination mode for board views.
@@ -270,7 +270,7 @@ export function BoardView<
             }
           />
         ) : (
-          <Badge variant="gray-subtle">{columnName}</Badge>
+          <PropertyBadge color="gray-subtle">{columnName}</PropertyBadge>
         )}
         {showAggregation && (
           <span className="font-medium text-muted-foreground text-xs">
@@ -376,6 +376,7 @@ export function BoardView<
 
         {/* Row group accordion sections - group headers outside overflow-x */}
         <Accordion
+          className="gap-0.5"
           multiple
           onValueChange={onExpandedGroupsChange}
           value={expandedGroups ?? []}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Checkbox } from "@/registry/base-nova/ui/dataview-checkbox";
+import { Checkbox } from "@sparkyidea/ui/components/checkbox";
 
 interface CheckboxPropertyProps {
   value: boolean | null;

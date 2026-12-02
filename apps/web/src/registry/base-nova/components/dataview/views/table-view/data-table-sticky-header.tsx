@@ -1,15 +1,20 @@
 "use client";
 
 import { useDebouncedCallback } from "@jingerpie/dataview-react";
-import { flexRender, type Table as TanstackTable } from "@tanstack/react-table";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useScrollParent } from "@/registry/base-nova/hooks/dataview/use-scroll-parent";
 import {
-  Table,
   TableHead,
   TableHeader,
   TableRow,
-} from "@/registry/base-nova/ui/dataview-table";
+} from "@sparkyidea/ui/components/table";
+import { flexRender, type Table as TanstackTable } from "@tanstack/react-table";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+import {
+  DATA_TABLE_HEAD_CLASS,
+  DATA_TABLE_SELECT_CELL_CLASS,
+  DataTableRoot,
+} from "@/registry/base-nova/components/dataview/views/table-view/data-table-root";
+import { useScrollParent } from "@/registry/base-nova/hooks/dataview/use-scroll-parent";
 
 const RESIZE_DEBOUNCE_MS = 150;
 
@@ -155,7 +160,7 @@ export function DataTableStickyHeader<TData>({
           className="overflow-x-auto bg-background [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           ref={stickyHeaderScrollRef}
         >
-          <Table>
+          <DataTableRoot>
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id}>
@@ -163,7 +168,10 @@ export function DataTableStickyHeader<TData>({
                     const isSelect = header.column.id === "__row_select__";
                     return (
                       <TableHead
-                        className={isSelect ? "w-0" : "truncate"}
+                        className={cn(
+                          DATA_TABLE_HEAD_CLASS,
+                          isSelect ? DATA_TABLE_SELECT_CELL_CLASS : "truncate"
+                        )}
                         colSpan={header.colSpan}
                         key={header.id}
                         style={{
@@ -188,7 +196,7 @@ export function DataTableStickyHeader<TData>({
                 </TableRow>
               ))}
             </TableHeader>
-          </Table>
+          </DataTableRoot>
         </div>
       )}
     </div>

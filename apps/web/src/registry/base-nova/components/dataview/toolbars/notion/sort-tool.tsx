@@ -6,11 +6,11 @@ import {
   useSortBuilder,
   useSortParams,
 } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import { SortAscIcon } from "lucide-react";
 import { useState } from "react";
 import { SortPicker } from "@/registry/base-nova/components/dataview/sort/sort-picker";
 import { SortTrigger } from "@/registry/base-nova/components/dataview/sort/sort-trigger";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface SortToolProps {
   /** Callback when sorts exist and icon is clicked (toggle row2) */

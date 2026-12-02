@@ -1,8 +1,7 @@
 "use client";
 
 import type { MultiSelectConfig } from "@jingerpie/dataview-core";
-import { getBadgeVariant } from "@/registry/base-nova/lib/dataview/get-badge-variant";
-import { Badge } from "@/registry/base-nova/ui/dataview-badge";
+import { PropertyBadge } from "@/registry/base-nova/components/dataview/properties/property-badge";
 
 interface MultiSelectPropertyProps {
   config?: MultiSelectConfig;
@@ -31,18 +30,16 @@ export function MultiSelectProperty({
         // If option not found, still render as badge with gray color
         if (!option) {
           return (
-            <Badge key={stringValue} size={size} variant="gray-subtle">
+            <PropertyBadge color="gray-subtle" key={stringValue} size={size}>
               {stringValue}
-            </Badge>
+            </PropertyBadge>
           );
         }
 
-        const variant = getBadgeVariant(option.color);
-
         return (
-          <Badge key={option.value} size={size} variant={variant}>
+          <PropertyBadge color={option.color} key={option.value} size={size}>
             {option.name ?? option.value}
-          </Badge>
+          </PropertyBadge>
         );
       })}
     </div>

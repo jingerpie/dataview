@@ -2,8 +2,7 @@
 
 import type { StatusConfig } from "@jingerpie/dataview-core";
 import { CircleDashed } from "lucide-react";
-import { getBadgeVariant } from "@/registry/base-nova/lib/dataview/get-badge-variant";
-import { Badge } from "@/registry/base-nova/ui/dataview-badge";
+import { PropertyBadge } from "@/registry/base-nova/components/dataview/properties/property-badge";
 
 interface StatusPropertyProps {
   config?: StatusConfig;
@@ -26,20 +25,19 @@ export function StatusProperty({ value, config, size }: StatusPropertyProps) {
   // Fallback: gray badge with default icon if no matching group found
   if (!groupInfo) {
     return (
-      <Badge size={size} variant="gray-subtle">
+      <PropertyBadge color="gray-subtle" size={size}>
         <CircleDashed className="size-3 text-current" />
         {stringValue}
-      </Badge>
+      </PropertyBadge>
     );
   }
 
-  const variant = getBadgeVariant(groupInfo.color);
   const Icon = groupInfo.icon ?? CircleDashed;
 
   return (
-    <Badge size={size} variant={variant}>
+    <PropertyBadge color={groupInfo.color} size={size}>
       <Icon className="size-3 text-current" />
       {stringValue}
-    </Badge>
+    </PropertyBadge>
   );
 }

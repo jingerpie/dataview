@@ -6,9 +6,6 @@ import {
   TABLE_COLUMN_WIDTHS,
 } from "@jingerpie/dataview-core";
 import { Skeleton } from "@sparkyidea/ui/components/skeleton";
-import { cn } from "@/lib/utils";
-import type { PaginationMode } from "@/registry/base-nova/components/dataview/pagination/pagination";
-import { PaginationSkeleton } from "@/registry/base-nova/components/dataview/pagination/pagination-skeleton";
 import {
   Table,
   TableBody,
@@ -16,7 +13,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/registry/base-nova/ui/dataview-table";
+} from "@sparkyidea/ui/components/table";
+import { cn } from "@/lib/utils";
+import type { PaginationMode } from "@/registry/base-nova/components/dataview/pagination/pagination";
+import { PaginationSkeleton } from "@/registry/base-nova/components/dataview/pagination/pagination-skeleton";
 
 interface TableSkeletonProps extends React.ComponentProps<"div"> {
   /**

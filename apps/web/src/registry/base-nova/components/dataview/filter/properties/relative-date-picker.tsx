@@ -10,9 +10,8 @@ import {
   type DataViewLabels,
   useDataViewLabels,
 } from "@jingerpie/dataview-react";
+import { Calendar } from "@sparkyidea/ui/components/calendar";
 import { Input } from "@sparkyidea/ui/components/input";
-import { useState } from "react";
-import { Calendar } from "@/registry/base-nova/ui/dataview-calendar";
 import {
   Select,
   SelectContent,
@@ -20,7 +19,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/registry/base-nova/ui/dataview-select";
+} from "@sparkyidea/ui/components/select";
+import { useState } from "react";
 
 interface RelativeDatePickerProps {
   /** Callback when value changes */
@@ -148,6 +148,39 @@ function RelativeDateDropdowns({
 }
 
 // ============================================================================
+// ReadOnlyRangeCalendar - Stock Calendar that only displays a range
+// ============================================================================
+
+const ignoreSelect = () => undefined;
+
+interface ReadOnlyRangeCalendarProps {
+  defaultMonth?: Date;
+  from: Date;
+  to: Date;
+}
+
+/**
+ * Shows a computed range on the stock Calendar. Selection is controlled and
+ * every select (pointer or keyboard) is ignored; day cells also ignore the
+ * pointer so they show no hover state. Month navigation still works.
+ */
+function ReadOnlyRangeCalendar({
+  defaultMonth,
+  from,
+  to,
+}: ReadOnlyRangeCalendarProps) {
+  return (
+    <Calendar
+      className="[&_[data-day]]:pointer-events-none"
+      defaultMonth={defaultMonth}
+      mode="range"
+      onSelect={ignoreSelect}
+      selected={{ from, to }}
+    />
+  );
+}
+
+// ============================================================================
 // RelativeDatePickerContent - For filter chips (dropdowns + readonly calendar)
 // ============================================================================
 
@@ -181,12 +214,11 @@ function RelativeDatePickerContent({
       {/* Calendar - display only, shows computed range */}
       {/* Key forces re-mount when range changes to update displayed month */}
       {/* Using defaultMonth instead of month to allow navigation with < > buttons */}
-      <Calendar
+      <ReadOnlyRangeCalendar
         defaultMonth={dateRange.start}
+        from={dateRange.start}
         key={`${direction}-${count}-${unit}`}
-        mode="range"
-        readOnly
-        selected={{ from: dateRange.start, to: dateRange.end }}
+        to={dateRange.end}
       />
     </div>
   );

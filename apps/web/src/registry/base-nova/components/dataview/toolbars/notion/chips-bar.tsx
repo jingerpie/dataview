@@ -13,6 +13,7 @@ import {
   useSimpleFilterChip,
   useSortParams,
 } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import { Separator } from "@sparkyidea/ui/components/separator";
 import { useCallback, useState } from "react";
 import { flushSync } from "react-dom";
@@ -22,7 +23,6 @@ import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/fil
 import { AdvancedFilterChip } from "@/registry/base-nova/components/dataview/toolbars/notion/advanced-filter-chip";
 import { SimpleFilterChip } from "@/registry/base-nova/components/dataview/toolbars/notion/simple-filter-chip";
 import { SortChip } from "@/registry/base-nova/components/dataview/toolbars/notion/sort-chip";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface ChipsBarProps {
   /** Advanced filter (WhereExpression at root level) */

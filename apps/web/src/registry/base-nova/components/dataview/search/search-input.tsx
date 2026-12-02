@@ -1,11 +1,11 @@
 "use client";
 
 import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import { Input } from "@sparkyidea/ui/components/input";
 import { SearchIcon, XIcon } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface SearchInputProps {
   /** Additional class names */

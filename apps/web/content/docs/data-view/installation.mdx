@@ -41,7 +41,7 @@ Files land under your `components.json` aliases. With the default aliases:
 | Item files | Destination |
 |------------|-------------|
 | Views, toolbar, editors | `components/dataview/...` |
-| Customized primitives | `components/ui/dataview-*.tsx` (they never overwrite your `button.tsx` and others) |
+| Chart primitive | `components/ui/dataview-chart.tsx` (it never overwrites your own `chart.tsx`) |
 | Helpers | `lib/dataview/...` |
 | DOM hooks | `hooks/dataview/...` |
 
@@ -72,7 +72,7 @@ npx shadcn@latest add @dataview/table-view @dataview/notion-toolbar
 | `base-luma` | Its own build. |
 | Any other style | The `base-nova` build. |
 
-The stock shadcn primitives always come from your own style, because the CLI installs them from the shadcn registry. The style build changes the DataView files: the `dataview-*` primitives and the shapes in the views (corners, control sizes, shadows). Colours, fonts and the base radius come from your theme in every build.
+The stock shadcn primitives always come from your own style, because the CLI installs them from the shadcn registry. DataView uses your installed `button`, `select`, `command`, `badge`, `table` and other primitives as they are, so they keep your style. The style build changes only the DataView files: the shapes in the views (corners, control sizes, shadows). Colours, fonts and the base radius come from your theme in every build.
 
 To install another style than the one in `components.json`, use its URL, for example `https://ocean-dataview.sparkyidea.com/r/base-nova/table-view.json`. A pinned release takes the style after the version: `/r/0.1.0-alpha.0/base-luma/table-view.json`.
 
@@ -114,17 +114,10 @@ See [Provider](/docs/data-view/provider) for state options and [Table View](/doc
 | `dataview-styles` | Badge and chart colour tokens (light and dark) used by DataView components. |
 | `dataview-ui-lib` | Badge and chart colour maps, card sizes, property icons, and the image slot. |
 | `dataview-dom-hooks` | Scroll sync, load-more sentinel, intersection observer, and chart legend hooks. |
-| `dataview-accordion` | Accordion with DataView group-section layout. |
-| `dataview-badge` | Badge with size and colour variants for property values. |
-| `dataview-button` | Button with DataView destructive styling. |
-| `dataview-calendar` | Calendar with a readOnly mode. |
-| `dataview-checkbox` | Checkbox with an indeterminate state. |
-| `dataview-command` | Command menu with CommandChips. |
-| `dataview-select` | Select with custom trigger rendering. |
-| `dataview-table` | Table without the scroll wrapper, for synced scrolling. |
 | `dataview-chart` | Chart container, tooltip, and legend for Recharts. |
-| `dataview-view-shared` | Cards, cells (including formula cells), group sections, empty state, and scroll helpers shared by the views. |
+| `dataview-view-shared` | Cards, cells (including formula cells), group sections, command chips, tri-state checkbox, empty state, and scroll helpers shared by the views. |
 | `dataview-chart-legend` | Paginated legend for DataView charts. |
+| `property-badge` | Stock Badge with DataView property colours and sizes. |
 | `button-property` | Renders a button property value. |
 | `checkbox-property` | Renders a checkbox property value. |
 | `date-property` | Renders a date property value. |

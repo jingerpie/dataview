@@ -4,6 +4,15 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { PropertyMeta, SortQuery } from "@jingerpie/dataview-core";
 import { useDataViewLabels, useSortParams } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@sparkyidea/ui/components/command";
 import {
   Popover,
   PopoverContent,
@@ -14,15 +23,6 @@ import { useCallback, useState } from "react";
 import { cn } from "@/lib/utils";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 import { DirectionPicker } from "@/registry/base-nova/components/dataview/sort/direction-picker";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
 
 interface SortEditorProps {
   /** Additional class names */

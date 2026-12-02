@@ -77,12 +77,12 @@ const BASE_VARIANT_FG_VAR: Record<BaseVariant, string> = {
   link: "var(--primary)",
 };
 const BASE_VARIANT_TEXT: Record<BaseVariant, string> = {
-  default: "!text-primary-foreground",
-  secondary: "!text-secondary-foreground",
-  destructive: "!text-destructive",
-  outline: "!text-foreground",
-  ghost: "!text-foreground",
-  link: "!text-primary",
+  default: "text-primary-foreground",
+  secondary: "text-secondary-foreground",
+  destructive: "text-destructive",
+  outline: "text-foreground",
+  ghost: "text-foreground",
+  link: "text-primary",
 };
 
 const COLOR_CLASSES: Record<string, string> = {
@@ -121,22 +121,22 @@ const FOREGROUND_VARS: Record<string, string> = {
   ...BASE_VARIANT_FG_VAR,
 };
 const TEXT_COLORS = {
-  gray: "!text-badge-gray-subtle-foreground",
-  "gray-subtle": "!text-badge-gray-subtle-foreground",
-  blue: "!text-badge-blue-subtle-foreground",
-  "blue-subtle": "!text-badge-blue-subtle-foreground",
-  purple: "!text-badge-purple-subtle-foreground",
-  "purple-subtle": "!text-badge-purple-subtle-foreground",
-  yellow: "!text-badge-yellow-subtle-foreground",
-  "yellow-subtle": "!text-badge-yellow-subtle-foreground",
-  red: "!text-badge-red-subtle-foreground",
-  "red-subtle": "!text-badge-red-subtle-foreground",
-  pink: "!text-badge-pink-subtle-foreground",
-  "pink-subtle": "!text-badge-pink-subtle-foreground",
-  green: "!text-badge-green-subtle-foreground",
-  "green-subtle": "!text-badge-green-subtle-foreground",
-  teal: "!text-badge-teal-subtle-foreground",
-  "teal-subtle": "!text-badge-teal-subtle-foreground",
+  gray: "text-badge-gray-subtle-foreground",
+  "gray-subtle": "text-badge-gray-subtle-foreground",
+  blue: "text-badge-blue-subtle-foreground",
+  "blue-subtle": "text-badge-blue-subtle-foreground",
+  purple: "text-badge-purple-subtle-foreground",
+  "purple-subtle": "text-badge-purple-subtle-foreground",
+  yellow: "text-badge-yellow-subtle-foreground",
+  "yellow-subtle": "text-badge-yellow-subtle-foreground",
+  red: "text-badge-red-subtle-foreground",
+  "red-subtle": "text-badge-red-subtle-foreground",
+  pink: "text-badge-pink-subtle-foreground",
+  "pink-subtle": "text-badge-pink-subtle-foreground",
+  green: "text-badge-green-subtle-foreground",
+  "green-subtle": "text-badge-green-subtle-foreground",
+  teal: "text-badge-teal-subtle-foreground",
+  "teal-subtle": "text-badge-teal-subtle-foreground",
   ...BASE_VARIANT_TEXT,
 } satisfies Record<BadgeColor, string>;
 
@@ -145,7 +145,7 @@ const FALLBACK_BG = "bg-badge-gray-subtle";
 const FALLBACK_BG_TRANSPARENT = "bg-badge-gray-subtle/50";
 const FALLBACK_BG_VAR = "var(--badge-gray-subtle)";
 const FALLBACK_FOREGROUND_VAR = "var(--badge-gray-subtle-foreground)";
-const FALLBACK_TEXT_COLOR = "!text-badge-gray-subtle-foreground";
+const FALLBACK_TEXT_COLOR = "text-badge-gray-subtle-foreground";
 
 export function getBadgeClasses(color: BadgeColor = "gray"): string {
   return COLOR_CLASSES[color] ?? FALLBACK_COLOR;

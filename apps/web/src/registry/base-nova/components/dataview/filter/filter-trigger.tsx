@@ -1,6 +1,7 @@
 "use client";
 
 import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Popover,
   PopoverContent,
@@ -9,7 +10,6 @@ import {
 import { ChevronDownIcon, ListFilterIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface FilterTriggerProps {
   /** Content to show in the popover (Picker, Editor, etc.) */

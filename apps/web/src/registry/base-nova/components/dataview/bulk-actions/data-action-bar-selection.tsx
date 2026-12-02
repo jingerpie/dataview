@@ -1,6 +1,7 @@
 "use client";
 
 import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   ButtonGroup,
   ButtonGroupText,
@@ -14,7 +15,6 @@ import {
 import type { Table } from "@tanstack/react-table";
 import { XIcon } from "lucide-react";
 import { useCallback } from "react";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface DataActionBarSelectionProps<TData> {
   /**

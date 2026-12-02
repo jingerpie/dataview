@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Tooltip,
   TooltipContent,
@@ -8,7 +9,6 @@ import {
 import { Loader } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 type DataActionBarActionProps = ComponentProps<typeof Button> & {
   /**

@@ -9,6 +9,15 @@ import type {
 } from "@jingerpie/dataview-core";
 import { extractSelectValues } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
+import { Checkbox } from "@sparkyidea/ui/components/checkbox";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+} from "@sparkyidea/ui/components/command";
 import {
   Popover,
   PopoverContent,
@@ -16,19 +25,12 @@ import {
 } from "@sparkyidea/ui/components/popover";
 import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
-import { getBadgeClasses } from "@/registry/base-nova/lib/dataview/badge-colors";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
-import { Checkbox } from "@/registry/base-nova/ui/dataview-checkbox";
 import {
-  Command,
   CommandChip,
   CommandChips,
   CommandChipsInput,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
-  CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@/registry/base-nova/components/dataview/shared/command-chips";
+import { getBadgeClasses } from "@/registry/base-nova/lib/dataview/badge-colors";
 
 // ============================================================================
 // Types
@@ -118,7 +120,7 @@ function SelectBody({
               >
                 <Checkbox
                   checked={isSelected}
-                  className="[&_svg]:text-current!"
+                  className="[&_svg]:text-current"
                 />
                 <CommandChip
                   className={getBadgeClasses(color)}

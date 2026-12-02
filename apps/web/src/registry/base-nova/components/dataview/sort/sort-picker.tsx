@@ -2,8 +2,6 @@
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
 import { useDataViewLabels, useSortParams } from "@jingerpie/dataview-react";
-import { useCallback, useMemo } from "react";
-import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 import {
   Command,
   CommandEmpty,
@@ -11,7 +9,9 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@sparkyidea/ui/components/command";
+import { useCallback, useMemo } from "react";
+import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 
 interface SortPickerProps {
   /** Additional callback after adding a sort */

@@ -7,9 +7,6 @@ import {
   useDataViewLabels,
   useFilterParams,
 } from "@jingerpie/dataview-react";
-import { PlusIcon } from "lucide-react";
-import { useCallback, useMemo } from "react";
-import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 import {
   Command,
   CommandEmpty,
@@ -18,7 +15,10 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@sparkyidea/ui/components/command";
+import { PlusIcon } from "lucide-react";
+import { useCallback, useMemo } from "react";
+import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 
 interface SimpleFilterPickerProps {
   /** Additional callback after adding filter */

@@ -3,6 +3,7 @@
 import type { PropertyMeta, WhereRule } from "@jingerpie/dataview-core";
 import { getFilterPreview } from "@jingerpie/dataview-core";
 import { useSimpleFilterChip } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Popover,
   PopoverContent,
@@ -11,7 +12,6 @@ import {
 import { ChevronDownIcon } from "lucide-react";
 import { SimpleFilterEditor } from "@/registry/base-nova/components/dataview/filter/simple-filter-editor";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface SimpleFilterChipProps {
   /** Callback when rule changes */

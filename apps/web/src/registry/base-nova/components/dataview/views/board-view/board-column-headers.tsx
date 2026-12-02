@@ -1,8 +1,8 @@
 "use client";
 
+import { Badge } from "@sparkyidea/ui/components/badge";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/registry/base-nova/ui/dataview-badge";
 
 /** Regex to extract width number from Tailwind class (e.g., "w-80" -> "80") */
 const TAILWIND_WIDTH_REGEX = /w-(\d+)/;

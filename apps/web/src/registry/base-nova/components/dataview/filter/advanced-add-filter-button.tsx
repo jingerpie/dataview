@@ -3,6 +3,7 @@
 import type { PropertyMeta, WhereRule } from "@jingerpie/dataview-core";
 import { createRuleFromProperty } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -11,7 +12,6 @@ import {
 } from "@sparkyidea/ui/components/dropdown-menu";
 import { ChevronDownIcon, CopyPlusIcon, PlusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface AddFilterButtonProps {
   /** Whether adding a group is allowed (false at max depth) */
@@ -62,7 +62,10 @@ export function AddFilterButton({
         <DropdownMenuTrigger
           render={
             <Button
-              className={cn(className, "text-muted-foreground!")}
+              className={cn(
+                className,
+                "text-muted-foreground hover:text-muted-foreground aria-expanded:text-muted-foreground"
+              )}
               variant="ghost"
             >
               <PlusIcon />
@@ -94,7 +97,10 @@ export function AddFilterButton({
   // At max depth, just a simple button (no dropdown needed)
   return (
     <Button
-      className={cn(className, "text-muted-foreground!")}
+      className={cn(
+        className,
+        "text-muted-foreground hover:text-muted-foreground aria-expanded:text-muted-foreground"
+      )}
       onClick={handleAddRule}
       variant="ghost"
     >

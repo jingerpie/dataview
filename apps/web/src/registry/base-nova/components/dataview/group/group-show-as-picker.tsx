@@ -7,14 +7,13 @@ import {
   useDataViewLabels,
   useGroupingParams,
 } from "@jingerpie/dataview-react";
-import { CheckIcon } from "lucide-react";
-import { useCallback } from "react";
 import {
   Command,
   CommandGroup,
   CommandItem,
   CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@sparkyidea/ui/components/command";
+import { useCallback } from "react";
 
 // Property types that support "Show As" options
 type ShowAsGroupType = "status" | "date" | "text" | "number";
@@ -174,12 +173,12 @@ function GroupShowAsPicker({
             const isSelected = option.value === currentShowAs;
             return (
               <CommandItem
+                data-checked={isSelected}
                 key={option.value}
                 onSelect={() => handleSelect(option.value)}
                 value={option.value}
               >
                 <span className="flex-1">{option.label}</span>
-                {isSelected && <CheckIcon className="size-4" />}
               </CommandItem>
             );
           })}

@@ -8,6 +8,13 @@ import {
   useGroupingParams,
 } from "@jingerpie/dataview-react";
 import {
+  Command,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+} from "@sparkyidea/ui/components/command";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -15,12 +22,7 @@ import {
 import { ChevronRightIcon } from "lucide-react";
 import { useState } from "react";
 import { GroupDirectionPicker } from "@/registry/base-nova/components/dataview/group/group-direction-picker";
-import {
-  Command,
-  CommandGroup,
-  CommandItem,
-  CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 interface GroupEditorProps {
   /** Label for the "Group by" row (default: "Group by") */
@@ -145,18 +147,22 @@ function GroupEditor({
           {/* Group by property */}
           <CommandItem onSelect={onGroupByClick} value="group-by">
             <span className="flex-1">{label ?? labels.groupBy}</span>
-            <span className="text-muted-foreground text-sm">{groupName}</span>
-            <ChevronRightIcon className="size-4 text-muted-foreground" />
+            <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+              <span className="text-muted-foreground">{groupName}</span>
+              <ChevronRightIcon className="size-4 text-muted-foreground" />
+            </CommandShortcut>
           </CommandItem>
 
           {/* Show As (only for types that support it) */}
           {showAsOptions && (
             <CommandItem onSelect={onShowAsClick} value="show-as">
               <span className="flex-1">{labels.showAs}</span>
-              <span className="text-muted-foreground text-sm">
-                {currentShowAsLabel}
-              </span>
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
+              <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+                <span className="text-muted-foreground">
+                  {currentShowAsLabel}
+                </span>
+                <ChevronRightIcon className="size-4 text-muted-foreground" />
+              </CommandShortcut>
             </CommandItem>
           )}
 
@@ -172,10 +178,12 @@ function GroupEditor({
               }
             >
               <span className="flex-1">{labels.sort}</span>
-              <span className="text-muted-foreground text-sm">
-                {currentSortLabel}
-              </span>
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
+              <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+                <span className="text-muted-foreground">
+                  {currentSortLabel}
+                </span>
+                <ChevronRightIcon className="size-4 text-muted-foreground" />
+              </CommandShortcut>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-40 p-0">
               <GroupDirectionPicker
@@ -191,17 +199,19 @@ function GroupEditor({
             value="hide-empty"
           >
             <span className="flex-1">{labels.hideEmptyGroups}</span>
-            <div
-              className={`h-5 w-9 rounded-full transition-colors ${
-                hideEmpty ? "bg-primary" : "bg-muted"
-              }`}
-            >
+            <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
               <div
-                className={`mt-0.5 h-4 w-4 rounded-full bg-background shadow-sm transition-transform ${
-                  hideEmpty ? "ml-0.5 translate-x-4" : "translate-x-0.5"
+                className={`h-5 w-9 rounded-full transition-colors ${
+                  hideEmpty ? "bg-primary" : "bg-muted"
                 }`}
-              />
-            </div>
+              >
+                <div
+                  className={`mt-0.5 h-4 w-4 rounded-full bg-background shadow-sm transition-transform ${
+                    hideEmpty ? "ml-0.5 translate-x-4" : "translate-x-0.5"
+                  }`}
+                />
+              </div>
+            </CommandShortcut>
           </CommandItem>
         </CommandGroup>
       </CommandList>

@@ -10,6 +10,7 @@ import {
   useDataViewLabels,
   useFilterParams,
 } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,7 +20,6 @@ import {
 import { ListFilterIcon, MoreHorizontalIcon, TrashIcon } from "lucide-react";
 import { useCallback } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface SimpleFilterActionsProps {
   /** Additional class names */

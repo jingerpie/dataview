@@ -18,6 +18,12 @@ import {
 import type { PropertyMeta } from "@jingerpie/dataview-core";
 import { useDataViewLabels, useSortParams } from "@jingerpie/dataview-react";
 import {
+  Command,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+} from "@sparkyidea/ui/components/command";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -26,12 +32,6 @@ import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { SortEditor } from "@/registry/base-nova/components/dataview/sort/sort-editor";
 import { SortPicker } from "@/registry/base-nova/components/dataview/sort/sort-picker";
-import {
-  Command,
-  CommandGroup,
-  CommandItem,
-  CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
 
 interface SortBulkEditorProps {
   /** Additional callback after delete all (e.g., close popover) */

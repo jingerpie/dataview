@@ -5,8 +5,7 @@ import {
   type DataViewLabels,
   useDataViewLabels,
 } from "@jingerpie/dataview-react";
-import { CheckIcon } from "lucide-react";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Select,
   SelectContent,
@@ -14,7 +13,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/registry/base-nova/ui/dataview-select";
+} from "@sparkyidea/ui/components/select";
+import { CheckIcon } from "lucide-react";
 
 // ============================================================================
 // Types

@@ -18,6 +18,8 @@ import {
   useDisplayProperties,
   useViewSetup,
 } from "@jingerpie/dataview-react";
+import { Accordion } from "@sparkyidea/ui/components/accordion";
+import { Checkbox } from "@sparkyidea/ui/components/checkbox";
 import type {
   ColumnDef,
   RowSelectionState,
@@ -37,14 +39,13 @@ import {
   SuspendingGroupContent,
   SuspendingInfiniteGroupContent,
 } from "@/registry/base-nova/components/dataview/shared/suspending-group-content";
+import { TriStateCheckbox } from "@/registry/base-nova/components/dataview/shared/tri-state-checkbox";
 import { TableSkeleton } from "@/registry/base-nova/components/dataview/skeletons/table-skeleton";
 import { DataCell } from "@/registry/base-nova/components/dataview/views/data-cell";
 import { InfiniteScrollGroupsSentinel } from "@/registry/base-nova/components/dataview/views/infinite-scroll-groups-sentinel";
 import { ScrollSyncBar } from "@/registry/base-nova/components/dataview/views/scroll-sync-bar";
 import { DataTable } from "@/registry/base-nova/components/dataview/views/table-view/data-table";
 import { useScrollSync } from "@/registry/base-nova/hooks/dataview/use-scroll-sync";
-import { Accordion } from "@/registry/base-nova/ui/dataview-accordion";
-import { Checkbox } from "@/registry/base-nova/ui/dataview-checkbox";
 
 export interface TableViewProps<TData> {
   /**
@@ -222,7 +223,7 @@ export function TableView<
       allColumns.push({
         id: "__row_select__",
         header: ({ table }) => (
-          <Checkbox
+          <TriStateCheckbox
             aria-label={labels.selectAll}
             checked={table.getIsAllPageRowsSelected()}
             indeterminate={
@@ -308,6 +309,7 @@ export function TableView<
     return (
       <div className="flex flex-col">
         <Accordion
+          className="gap-0.5"
           multiple
           onValueChange={onExpandedGroupsChange}
           value={expandedGroups ?? []}

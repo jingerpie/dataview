@@ -6,9 +6,6 @@ import {
   useDataViewLabels,
   useGroupingParams,
 } from "@jingerpie/dataview-react";
-import { CheckIcon } from "lucide-react";
-import { useCallback, useMemo } from "react";
-import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 import {
   Command,
   CommandEmpty,
@@ -16,7 +13,9 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@sparkyidea/ui/components/command";
+import { useCallback, useMemo } from "react";
+import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 
 interface GroupPickerProps {
   /** Mode: "group" or "column" (default: "group") */
@@ -125,15 +124,19 @@ function GroupPicker({
         <CommandGroup>
           {/* None option to clear grouping (not shown for column mode since board requires column) */}
           {mode !== "column" && (
-            <CommandItem onSelect={handleSelectNone} value="none">
+            <CommandItem
+              data-checked={!property}
+              onSelect={handleSelectNone}
+              value="none"
+            >
               <span className="text-muted-foreground">{labels.none}</span>
-              {!property && <CheckIcon className="ml-auto size-4" />}
             </CommandItem>
           )}
           {groupableProperties.map((prop) => {
             const isSelected = prop.id === property;
             return (
               <CommandItem
+                data-checked={isSelected}
                 key={String(prop.id)}
                 onSelect={() => handleSelect(prop)}
                 value={String(prop.name ?? prop.id)}
@@ -142,7 +145,6 @@ function GroupPicker({
                 <span className="flex-1 truncate">
                   {prop.name ?? String(prop.id)}
                 </span>
-                {isSelected && <CheckIcon className="size-4" />}
               </CommandItem>
             );
           })}

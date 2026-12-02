@@ -2,6 +2,15 @@
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@sparkyidea/ui/components/command";
 import {
   Popover,
   PopoverContent,
@@ -10,15 +19,6 @@ import {
 import { ChevronDownIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
 
 interface AdvancedFilterPickerProps {
   /** Callback when property changes */

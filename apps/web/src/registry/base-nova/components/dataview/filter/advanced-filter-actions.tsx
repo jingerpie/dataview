@@ -1,6 +1,7 @@
 "use client";
 
 import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,7 +9,6 @@ import {
   DropdownMenuTrigger,
 } from "@sparkyidea/ui/components/dropdown-menu";
 import { CopyIcon, MoreHorizontalIcon, Repeat2, TrashIcon } from "lucide-react";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface AdvancedFilterActionsProps {
   /** Additional class names */

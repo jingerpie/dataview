@@ -6,14 +6,13 @@ import {
   useDataViewLabels,
   useGroupingParams,
 } from "@jingerpie/dataview-react";
-import { CheckIcon } from "lucide-react";
-import { useCallback } from "react";
 import {
   Command,
   CommandGroup,
   CommandItem,
   CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@sparkyidea/ui/components/command";
+import { useCallback } from "react";
 
 type GroupSortOrder = "asc" | "desc";
 
@@ -62,12 +61,12 @@ function GroupDirectionPicker({
         <CommandGroup>
           {getDirectionOptions(labels).map((option) => (
             <CommandItem
+              data-checked={sortOrder === option.value}
               key={option.value}
               onSelect={() => handleSelect(option.value)}
               value={option.value}
             >
               <span className="flex-1">{option.label}</span>
-              {sortOrder === option.value && <CheckIcon className="size-4" />}
             </CommandItem>
           ))}
         </CommandGroup>

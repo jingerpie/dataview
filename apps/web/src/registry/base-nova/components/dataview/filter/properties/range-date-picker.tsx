@@ -7,6 +7,8 @@ import {
   toDateOnlyString,
 } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
+import { Calendar } from "@sparkyidea/ui/components/calendar";
 import { Input } from "@sparkyidea/ui/components/input";
 import {
   Popover,
@@ -16,8 +18,6 @@ import {
 import { ChevronDownIcon } from "lucide-react";
 import { type ChangeEvent, type KeyboardEvent, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
-import { Calendar } from "@/registry/base-nova/ui/dataview-calendar";
 
 /**
  * Date range value as positional array: [from, to]

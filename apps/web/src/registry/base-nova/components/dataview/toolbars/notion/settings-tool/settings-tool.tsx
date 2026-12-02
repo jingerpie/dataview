@@ -7,6 +7,14 @@ import {
   useSortParams,
   useToolbarContext,
 } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
+import {
+  Command,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+} from "@sparkyidea/ui/components/command";
 import {
   Popover,
   PopoverContent,
@@ -30,13 +38,7 @@ import { SettingsFilter } from "@/registry/base-nova/components/dataview/toolbar
 import { SettingsGroup } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-group";
 import { SettingsSort } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-sort";
 import { SettingsVisibility } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-visibility";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
-import {
-  Command,
-  CommandGroup,
-  CommandItem,
-  CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 type ActiveSection =
   | "visibility"
@@ -165,10 +167,12 @@ function SettingsTool({
             >
               <EyeIcon />
               <span className="flex-1">{labels.propertyVisibility}</span>
-              {visibleCount > 0 && (
-                <span className="text-muted-foreground">{visibleCount}</span>
-              )}
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
+              <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+                {visibleCount > 0 && (
+                  <span className="text-muted-foreground">{visibleCount}</span>
+                )}
+                <ChevronRightIcon className="size-4 text-muted-foreground" />
+              </CommandShortcut>
             </CommandItem>
           )}
 
@@ -179,10 +183,12 @@ function SettingsTool({
             >
               <FilterIcon />
               <span className="flex-1">{labels.filter}</span>
-              {filterCount > 0 && (
-                <span className="text-muted-foreground">{filterCount}</span>
-              )}
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
+              <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+                {filterCount > 0 && (
+                  <span className="text-muted-foreground">{filterCount}</span>
+                )}
+                <ChevronRightIcon className="size-4 text-muted-foreground" />
+              </CommandShortcut>
             </CommandItem>
           )}
 
@@ -190,10 +196,12 @@ function SettingsTool({
             <CommandItem onSelect={() => setActiveSection("sort")} value="sort">
               <ArrowDownUpIcon />
               <span className="flex-1">{labels.sort}</span>
-              {sortCount > 0 && (
-                <span className="text-muted-foreground">{sortCount}</span>
-              )}
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
+              <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+                {sortCount > 0 && (
+                  <span className="text-muted-foreground">{sortCount}</span>
+                )}
+                <ChevronRightIcon className="size-4 text-muted-foreground" />
+              </CommandShortcut>
             </CommandItem>
           )}
 
@@ -204,10 +212,14 @@ function SettingsTool({
             >
               <ColumnsIcon />
               <span className="flex-1">{labels.column}</span>
-              {columnProperty && (
-                <span className="text-muted-foreground">{columnProperty}</span>
-              )}
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
+              <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+                {columnProperty && (
+                  <span className="text-muted-foreground">
+                    {columnProperty}
+                  </span>
+                )}
+                <ChevronRightIcon className="size-4 text-muted-foreground" />
+              </CommandShortcut>
             </CommandItem>
           )}
 
@@ -218,10 +230,12 @@ function SettingsTool({
             >
               <GroupIcon />
               <span className="flex-1">{labels.group}</span>
-              {groupProperty && (
-                <span className="text-muted-foreground">{groupProperty}</span>
-              )}
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
+              <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+                {groupProperty && (
+                  <span className="text-muted-foreground">{groupProperty}</span>
+                )}
+                <ChevronRightIcon className="size-4 text-muted-foreground" />
+              </CommandShortcut>
             </CommandItem>
           )}
 
@@ -232,7 +246,9 @@ function SettingsTool({
             >
               <PaletteIcon />
               <span className="flex-1">{labels.color}</span>
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
+              <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+                <ChevronRightIcon className="size-4 text-muted-foreground" />
+              </CommandShortcut>
             </CommandItem>
           )}
         </CommandGroup>

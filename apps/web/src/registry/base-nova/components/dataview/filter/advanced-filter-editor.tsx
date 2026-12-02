@@ -2,10 +2,10 @@
 
 import type { PropertyMeta, WhereExpression } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import { Separator } from "@sparkyidea/ui/components/separator";
 import { TrashIcon } from "lucide-react";
 import { FilterGroup } from "@/registry/base-nova/components/dataview/filter/advanced-filter-group";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface AdvancedFilterEditorProps {
   /** The compound filter (AND/OR group) */
@@ -54,9 +54,9 @@ function AdvancedFilterEditor({
 
       {/* Delete Filter */}
       <Button
-        className="justify-start"
+        className="justify-start text-destructive hover:bg-destructive/10 hover:text-destructive aria-expanded:bg-destructive/10 aria-expanded:text-destructive dark:aria-expanded:bg-destructive/20 dark:hover:bg-destructive/20"
         onClick={handleDeleteFilter}
-        variant="destructive"
+        variant="ghost"
       >
         <TrashIcon />
         <span>{labels.deleteFilter}</span>

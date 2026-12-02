@@ -4,7 +4,6 @@ import {
   useDataViewLabels,
   useToolbarContext,
 } from "@jingerpie/dataview-react";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -12,7 +11,10 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+  CommandShortcut,
+} from "@sparkyidea/ui/components/command";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 interface SettingsVisibilityProps {
   /** Property IDs to exclude from the list */
@@ -56,7 +58,11 @@ function SettingsVisibility({
                 <span className="flex-1 truncate">
                   {property.name ?? String(property.id)}
                 </span>
-                {isVisible ? <EyeIcon /> : <EyeOffIcon />}
+                <CommandShortcut
+                  className={`${COMMAND_ITEM_TRAILING_CLASS} text-current`}
+                >
+                  {isVisible ? <EyeIcon /> : <EyeOffIcon />}
+                </CommandShortcut>
               </CommandItem>
             );
           })}

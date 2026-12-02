@@ -5,16 +5,16 @@ import {
   useDataViewLabels,
   usePresetTabs,
 } from "@jingerpie/dataview-react";
-import { Tabs, TabsList, TabsTrigger } from "@sparkyidea/ui/components/tabs";
-import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/registry/base-nova/ui/dataview-select";
+} from "@sparkyidea/ui/components/select";
+import { Tabs, TabsList, TabsTrigger } from "@sparkyidea/ui/components/tabs";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 export type { TabOption } from "@jingerpie/dataview-react";
 

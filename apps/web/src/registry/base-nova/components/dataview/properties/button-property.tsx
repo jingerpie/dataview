@@ -1,8 +1,8 @@
 "use client";
 
 import type { ButtonAction } from "@jingerpie/dataview-core";
+import { Button } from "@sparkyidea/ui/components/button";
 import { ButtonGroup } from "@sparkyidea/ui/components/button-group";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface ButtonPropertyProps {
   buttons: ButtonAction[];

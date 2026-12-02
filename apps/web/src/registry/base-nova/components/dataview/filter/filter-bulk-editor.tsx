@@ -4,6 +4,14 @@ import type { PropertyMeta } from "@jingerpie/dataview-core";
 import { isWhereRule, type WhereRule } from "@jingerpie/dataview-core";
 import { useDataViewLabels, useFilterParams } from "@jingerpie/dataview-react";
 import {
+  Command,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+  CommandShortcut,
+} from "@sparkyidea/ui/components/command";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -13,13 +21,7 @@ import { useCallback, useMemo, useState } from "react";
 import { SimpleFilterEditor } from "@/registry/base-nova/components/dataview/filter/simple-filter-editor";
 import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/filter/simple-filter-picker";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
-import {
-  Command,
-  CommandGroup,
-  CommandItem,
-  CommandList,
-  CommandSeparator,
-} from "@/registry/base-nova/ui/dataview-command";
+import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 interface FilterBulkEditorProps {
   /** Additional callback after delete all */
@@ -120,7 +122,9 @@ function FilterBulkEditor({ properties, onDeleteAll }: FilterBulkEditorProps) {
                   <span className="flex-1 truncate">
                     {property.name ?? String(property.id)}
                   </span>
-                  <ChevronDownIcon className="size-4 text-muted-foreground" />
+                  <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+                    <ChevronDownIcon className="size-4 text-muted-foreground" />
+                  </CommandShortcut>
                 </PopoverTrigger>
                 <PopoverContent align="start" className="w-64 gap-0 p-1">
                   <SimpleFilterEditor

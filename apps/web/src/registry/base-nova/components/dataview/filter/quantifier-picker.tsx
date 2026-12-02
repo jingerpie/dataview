@@ -5,6 +5,13 @@ import {
   type DataViewLabels,
   useDataViewLabels,
 } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
+import {
+  Command,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+} from "@sparkyidea/ui/components/command";
 import {
   Popover,
   PopoverContent,
@@ -13,13 +20,6 @@ import {
 import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
-import {
-  Command,
-  CommandGroup,
-  CommandItem,
-  CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
 
 const getQuantifierOptions = (
   labels: DataViewLabels

@@ -7,12 +7,12 @@ import {
   useFilterParams,
   useSimpleFilterChip,
 } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import { ListFilterIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { flushSync } from "react-dom";
 import { FilterTrigger } from "@/registry/base-nova/components/dataview/filter/filter-trigger";
 import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/filter/simple-filter-picker";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface FilterToolProps {
   /** Callback when filters exist and icon is clicked (toggle row2) */
