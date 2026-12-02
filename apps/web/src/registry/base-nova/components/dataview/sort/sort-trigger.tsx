@@ -7,10 +7,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { ChevronDownIcon, PlusIcon, SortAscIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SortTriggerProps {
   /** Content to show in the popover (Picker, Editor, or BulkEditor) */
@@ -78,7 +78,13 @@ function SortTrigger({
             data-slot={dataSlot}
             render={<Button variant="outline" />}
           >
-            <PlusIcon />
+            <IconPlaceholder
+              hugeicons="PlusSignIcon"
+              lucide="PlusIcon"
+              phosphor="PlusIcon"
+              remixicon="RiAddLine"
+              tabler="IconPlus"
+            />
             <span>{labels.sort}</span>
           </PopoverTrigger>
         );
@@ -96,7 +102,13 @@ function SortTrigger({
               />
             }
           >
-            <SortAscIcon />
+            <IconPlaceholder
+              hugeicons="Sorting05Icon"
+              lucide="ArrowUpNarrowWideIcon"
+              phosphor="SortAscendingIcon"
+              remixicon="RiSortAsc"
+              tabler="IconSortAscending"
+            />
           </PopoverTrigger>
         );
 
@@ -108,9 +120,22 @@ function SortTrigger({
             data-slot={dataSlot}
             render={<Button size="sm" variant="outline" />}
           >
-            <SortAscIcon />
+            <IconPlaceholder
+              hugeicons="Sorting05Icon"
+              lucide="ArrowUpNarrowWideIcon"
+              phosphor="SortAscendingIcon"
+              remixicon="RiSortAsc"
+              tabler="IconSortAscending"
+            />
             <span>{sortText}</span>
-            <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+            <IconPlaceholder
+              className="pointer-events-none size-4 text-muted-foreground"
+              hugeicons="ArrowDown01Icon"
+              lucide="ChevronDownIcon"
+              phosphor="CaretDownIcon"
+              remixicon="RiArrowDownSLine"
+              tabler="IconChevronDown"
+            />
           </PopoverTrigger>
         );
       }

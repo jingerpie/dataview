@@ -38,10 +38,10 @@ import {
   subMonths,
   subWeeks,
 } from "date-fns";
-import { ChevronDownIcon, XIcon } from "lucide-react";
 import type * as React from "react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 // ============================================================================
 // Shared Types & Constants
@@ -268,7 +268,13 @@ function SingleDatePickerBody({
                 size="icon-xs"
                 variant="ghost"
               >
-                <XIcon />
+                <IconPlaceholder
+                  hugeicons="Cancel01Icon"
+                  lucide="XIcon"
+                  phosphor="XIcon"
+                  remixicon="RiCloseLine"
+                  tabler="IconX"
+                />
               </InputGroupButton>
             )}
             <Separator orientation="vertical" />
@@ -282,7 +288,13 @@ function SingleDatePickerBody({
                   />
                 }
               >
-                <ChevronDownIcon />
+                <IconPlaceholder
+                  hugeicons="ArrowDown01Icon"
+                  lucide="ChevronDownIcon"
+                  phosphor="CaretDownIcon"
+                  remixicon="RiArrowDownSLine"
+                  tabler="IconChevronDown"
+                />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-auto">
                 {presetOptions.map((presetOption) => (
@@ -374,7 +386,14 @@ function SingleDatePicker({
         <span className={dateValue ? undefined : "text-muted-foreground"}>
           {dateValue ? formatDateForDisplay(dateValue) : labels.selectDate}
         </span>
-        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+        <IconPlaceholder
+          className="pointer-events-none size-4 text-muted-foreground"
+          hugeicons="ArrowDown01Icon"
+          lucide="ChevronDownIcon"
+          phosphor="CaretDownIcon"
+          remixicon="RiArrowDownSLine"
+          tabler="IconChevronDown"
+        />
       </PopoverTrigger>
       <PopoverContent
         align="start"

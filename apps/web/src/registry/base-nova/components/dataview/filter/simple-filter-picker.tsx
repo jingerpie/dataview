@@ -16,10 +16,10 @@ import {
   CommandList,
   CommandSeparator,
 } from "@sparkyidea/ui/components/command";
-import { PlusIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SimpleFilterPickerProps {
   /** Additional class names */
@@ -140,7 +140,13 @@ function SimpleFilterPicker({
           className="cn-dataview-popup-inner"
           onSelect={handleAdvancedClick}
         >
-          <PlusIcon />
+          <IconPlaceholder
+            hugeicons="PlusSignIcon"
+            lucide="PlusIcon"
+            phosphor="PlusIcon"
+            remixicon="RiAddLine"
+            tabler="IconPlus"
+          />
           <span>{labels.addAdvancedFilter}</span>
         </CommandItem>
       </CommandGroup>

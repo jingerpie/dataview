@@ -24,14 +24,15 @@ import {
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
 import { Separator } from "@sparkyidea/ui/components/separator";
-import { ChevronDownIcon, CircleDashed } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CommandChip } from "@/registry/base-nova/components/dataview/shared/command-chips";
 import { TriStateCheckbox } from "@/registry/base-nova/components/dataview/shared/tri-state-checkbox";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import {
   getBadgeClasses,
   getBadgeTextColorClass,
 } from "@/registry/base-nova/lib/dataview/badge-colors";
+import { StatusIcon } from "@/registry/base-nova/lib/dataview/property-icons";
 
 // ============================================================================
 // Types
@@ -130,7 +131,6 @@ function StatusBody({
               selectedValues
             );
             const textClass = getBadgeTextColorClass(group.color);
-            const Icon = group.icon ?? CircleDashed;
 
             return (
               <div key={group.name}>
@@ -148,7 +148,7 @@ function StatusBody({
                     indeterminate={groupCheckState === "indeterminate"}
                   />
                   <span className={`flex ${textClass}`}>
-                    <Icon className="size-4" />
+                    <StatusIcon className="size-4" icon={group.icon} />
                   </span>
                   <span className="font-semibold text-muted-foreground">
                     {group.name}
@@ -173,7 +173,10 @@ function StatusBody({
                         className={getBadgeClasses(group.color)}
                         showRemove={false}
                       >
-                        <Icon className="size-3 text-current" />
+                        <StatusIcon
+                          className="size-3 text-current"
+                          icon={group.icon}
+                        />
                         {optionValue}
                       </CommandChip>
                     </CommandItem>
@@ -259,14 +262,16 @@ function StatusAdvanceFilter({
         {selectedOptions.length > 0 ? (
           <div className="flex min-w-0 flex-1 gap-1 overflow-hidden">
             {selectedOptions.map((option) => {
-              const Icon = option.icon ?? CircleDashed;
               return (
                 <CommandChip
                   className={getBadgeClasses(option.color)}
                   key={option.value}
                   showRemove={false}
                 >
-                  <Icon className="size-3 text-current" />
+                  <StatusIcon
+                    className="size-3 text-current"
+                    icon={option.icon}
+                  />
                   {option.value}
                 </CommandChip>
               );
@@ -275,7 +280,14 @@ function StatusAdvanceFilter({
         ) : (
           <span className="text-muted-foreground">{labels.selectOption}</span>
         )}
-        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+        <IconPlaceholder
+          className="pointer-events-none size-4 text-muted-foreground"
+          hugeicons="ArrowDown01Icon"
+          lucide="ChevronDownIcon"
+          phosphor="CaretDownIcon"
+          remixicon="RiArrowDownSLine"
+          tabler="IconChevronDown"
+        />
       </PopoverTrigger>
       <PopoverContent
         align="start"

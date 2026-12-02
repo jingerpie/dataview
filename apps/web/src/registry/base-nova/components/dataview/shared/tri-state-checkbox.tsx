@@ -1,8 +1,8 @@
 "use client";
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox";
-import { CheckIcon, MinusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 /**
  * Checkbox with an indeterminate (minus) state, for "select all" rows.
@@ -26,8 +26,22 @@ function TriStateCheckbox({
         data-slot="dataview-tri-state-checkbox-indicator"
         keepMounted
       >
-        <CheckIcon className="hidden group-data-checked/checkbox:block" />
-        <MinusIcon className="hidden group-data-indeterminate/checkbox:block" />
+        <IconPlaceholder
+          className="hidden group-data-checked/checkbox:block"
+          hugeicons="Tick02Icon"
+          lucide="CheckIcon"
+          phosphor="CheckIcon"
+          remixicon="RiCheckLine"
+          tabler="IconCheck"
+        />
+        <IconPlaceholder
+          className="hidden group-data-indeterminate/checkbox:block"
+          hugeicons="MinusSignIcon"
+          lucide="MinusIcon"
+          phosphor="MinusIcon"
+          remixicon="RiSubtractLine"
+          tabler="IconMinus"
+        />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>
   );

@@ -23,7 +23,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -31,6 +30,7 @@ import {
   CommandChips,
   CommandChipsInput,
 } from "@/registry/base-nova/components/dataview/shared/command-chips";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { getBadgeClasses } from "@/registry/base-nova/lib/dataview/badge-colors";
 
 // ============================================================================
@@ -214,7 +214,14 @@ function SelectAdvanceFilter({
         ) : (
           <span className="text-muted-foreground">{labels.selectOption}</span>
         )}
-        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+        <IconPlaceholder
+          className="pointer-events-none size-4 text-muted-foreground"
+          hugeicons="ArrowDown01Icon"
+          lucide="ChevronDownIcon"
+          phosphor="CaretDownIcon"
+          remixicon="RiArrowDownSLine"
+          tabler="IconChevronDown"
+        />
       </PopoverTrigger>
       <PopoverContent
         align="start"

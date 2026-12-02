@@ -3,9 +3,9 @@
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import { Input } from "@sparkyidea/ui/components/input";
-import { SearchIcon, XIcon } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SearchInputProps {
   /** Additional class names */
@@ -116,7 +116,14 @@ export function SearchInput({
         size="icon"
         variant="ghost"
       >
-        <SearchIcon className="size-4" />
+        <IconPlaceholder
+          className="size-4"
+          hugeicons="Search01Icon"
+          lucide="SearchIcon"
+          phosphor="MagnifyingGlassIcon"
+          remixicon="RiSearchLine"
+          tabler="IconSearch"
+        />
       </Button>
     ) : (
       <Button
@@ -126,7 +133,14 @@ export function SearchInput({
         onClick={handleExpand}
         variant="outline"
       >
-        <SearchIcon className="size-4" />
+        <IconPlaceholder
+          className="size-4"
+          hugeicons="Search01Icon"
+          lucide="SearchIcon"
+          phosphor="MagnifyingGlassIcon"
+          remixicon="RiSearchLine"
+          tabler="IconSearch"
+        />
         <span>{labels.search}</span>
       </Button>
     );
@@ -142,7 +156,14 @@ export function SearchInput({
       )}
       data-slot="dataview-search"
     >
-      <SearchIcon className="absolute left-2.5 size-4 text-muted-foreground" />
+      <IconPlaceholder
+        className="absolute left-2.5 size-4 text-muted-foreground"
+        hugeicons="Search01Icon"
+        lucide="SearchIcon"
+        phosphor="MagnifyingGlassIcon"
+        remixicon="RiSearchLine"
+        tabler="IconSearch"
+      />
       <Input
         className="h-8 pr-8 pl-8"
         onBlur={handleBlur}
@@ -162,7 +183,13 @@ export function SearchInput({
           type="button"
           variant="ghost"
         >
-          <XIcon />
+          <IconPlaceholder
+            hugeicons="Cancel01Icon"
+            lucide="XIcon"
+            phosphor="XIcon"
+            remixicon="RiCloseLine"
+            tabler="IconX"
+          />
         </Button>
       )}
     </div>

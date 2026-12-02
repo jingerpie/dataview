@@ -8,7 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@sparkyidea/ui/components/dropdown-menu";
-import { CopyIcon, MoreHorizontalIcon, Repeat2, TrashIcon } from "lucide-react";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface AdvancedFilterActionsProps {
   /** Additional class names */
@@ -42,29 +42,64 @@ export function AdvancedFilterActions({
         data-slot="dataview-advanced-filter-actions"
         render={<Button className={className} size="icon" variant="ghost" />}
       >
-        <MoreHorizontalIcon className="size-4" />
+        <IconPlaceholder
+          className="size-4"
+          hugeicons="MoreHorizontalIcon"
+          lucide="EllipsisIcon"
+          phosphor="DotsThreeIcon"
+          remixicon="RiMoreLine"
+          tabler="IconDots"
+        />
         <span className="sr-only">{labels.actions}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto">
         <DropdownMenuItem onClick={onRemove} variant="destructive">
-          <TrashIcon className="size-4" />
+          <IconPlaceholder
+            className="size-4"
+            hugeicons="Delete01Icon"
+            lucide="TrashIcon"
+            phosphor="TrashSimpleIcon"
+            remixicon="RiDeleteBin2Line"
+            tabler="IconTrash"
+          />
           <span>{labels.remove}</span>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onDuplicate}>
-          <CopyIcon className="size-4" />
+          <IconPlaceholder
+            className="size-4"
+            hugeicons="Copy01Icon"
+            lucide="CopyIcon"
+            phosphor="CopyIcon"
+            remixicon="RiFileCopyLine"
+            tabler="IconCopy"
+          />
           <span>{labels.duplicate}</span>
         </DropdownMenuItem>
 
         {onUnwrap && (
           <DropdownMenuItem onClick={onUnwrap}>
-            <Repeat2 className="size-4" />
+            <IconPlaceholder
+              className="size-4"
+              hugeicons="RepeatIcon"
+              lucide="Repeat2Icon"
+              phosphor="RepeatIcon"
+              remixicon="RiRepeatLine"
+              tabler="IconRepeat"
+            />
             <span>{labels.unwrapGroup}</span>
           </DropdownMenuItem>
         )}
 
         {onWrapInGroup && (
           <DropdownMenuItem onClick={onWrapInGroup}>
-            <Repeat2 className="size-4" />
+            <IconPlaceholder
+              className="size-4"
+              hugeicons="RepeatIcon"
+              lucide="Repeat2Icon"
+              phosphor="RepeatIcon"
+              remixicon="RiRepeatLine"
+              tabler="IconRepeat"
+            />
             <div className="flex flex-col">
               <span>{labels.wrapInGroup}</span>
               <span className="text-muted-foreground text-xs">

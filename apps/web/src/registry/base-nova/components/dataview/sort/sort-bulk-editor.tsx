@@ -28,11 +28,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { SortEditor } from "@/registry/base-nova/components/dataview/sort/sort-editor";
 import { SortPicker } from "@/registry/base-nova/components/dataview/sort/sort-picker";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SortBulkEditorProps {
   /** Additional class names */
@@ -133,7 +133,13 @@ function SortBulkEditor({
                 />
               }
             >
-              <PlusIcon />
+              <IconPlaceholder
+                hugeicons="PlusSignIcon"
+                lucide="PlusIcon"
+                phosphor="PlusIcon"
+                remixicon="RiAddLine"
+                tabler="IconPlus"
+              />
               <span>{labels.addSort}</span>
             </PopoverTrigger>
             <PopoverContent
@@ -153,7 +159,13 @@ function SortBulkEditor({
             className="cn-dataview-popup-inner text-destructive"
             onSelect={handleDeleteAll}
           >
-            <Trash2Icon />
+            <IconPlaceholder
+              hugeicons="Delete02Icon"
+              lucide="Trash2Icon"
+              phosphor="TrashIcon"
+              remixicon="RiDeleteBinLine"
+              tabler="IconTrash"
+            />
             <span>{labels.deleteSort}</span>
           </CommandItem>
         </CommandGroup>

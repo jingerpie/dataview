@@ -2,9 +2,9 @@
 
 import { Button } from "@sparkyidea/ui/components/button";
 import { Command as CommandPrimitive } from "cmdk";
-import { XIcon } from "lucide-react";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 /**
  * Chip input for a stock `Command`: selected values render as chips next to
@@ -47,7 +47,14 @@ function CommandChips({
             onClick={onClearAll}
             variant="ghost"
           >
-            <XIcon className="size-3.5" />
+            <IconPlaceholder
+              className="size-3.5"
+              hugeicons="Cancel01Icon"
+              lucide="XIcon"
+              phosphor="XIcon"
+              remixicon="RiCloseLine"
+              tabler="IconX"
+            />
           </Button>
         )}
       </div>
@@ -91,7 +98,14 @@ function CommandChip({
           size="icon-xs"
           variant="ghost"
         >
-          <XIcon className="pointer-events-none" />
+          <IconPlaceholder
+            className="pointer-events-none"
+            hugeicons="Cancel01Icon"
+            lucide="XIcon"
+            phosphor="XIcon"
+            remixicon="RiCloseLine"
+            tabler="IconX"
+          />
         </Button>
       )}
     </div>

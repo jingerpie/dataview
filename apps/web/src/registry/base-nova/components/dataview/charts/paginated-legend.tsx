@@ -5,11 +5,11 @@ import {
   useDebouncedCallback,
 } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
-import { ChevronDown, ChevronUp } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import type { LegendPayload } from "recharts";
 import { useIsomorphicLayoutEffect, useResizeObserver } from "usehooks-ts";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 const RESIZE_DEBOUNCE_MS = 150;
 
@@ -296,7 +296,14 @@ export function PaginatedLegend({
             size="icon"
             variant="ghost"
           >
-            <ChevronUp className="h-3 w-3" />
+            <IconPlaceholder
+              className="h-3 w-3"
+              hugeicons="ArrowUp01Icon"
+              lucide="ChevronUpIcon"
+              phosphor="CaretUpIcon"
+              remixicon="RiArrowUpSLine"
+              tabler="IconChevronUp"
+            />
           </Button>
           <Button
             aria-label={labels.scrollDown}
@@ -306,7 +313,14 @@ export function PaginatedLegend({
             size="icon"
             variant="ghost"
           >
-            <ChevronDown className="h-3 w-3" />
+            <IconPlaceholder
+              className="h-3 w-3"
+              hugeicons="ArrowDown01Icon"
+              lucide="ChevronDownIcon"
+              phosphor="CaretDownIcon"
+              remixicon="RiArrowDownSLine"
+              tabler="IconChevronDown"
+            />
           </Button>
         </div>
       )}

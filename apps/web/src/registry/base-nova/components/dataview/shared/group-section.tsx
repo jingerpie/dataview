@@ -4,11 +4,11 @@ import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import type { DataViewProperty, NumberConfig } from "@jingerpie/dataview-core";
 import { useGroupParams } from "@jingerpie/dataview-react";
 import { AccordionItem } from "@sparkyidea/ui/components/accordion";
-import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { useRef } from "react";
 import { cn } from "@/lib/utils";
 import { DataCell } from "@/registry/base-nova/components/dataview/views/data-cell";
 import { StickyGroupLabel } from "@/registry/base-nova/components/dataview/views/sticky-group-label";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 /**
  * Group header trigger: leading right/down chevron instead of the stock
@@ -30,13 +30,23 @@ function GroupSectionTrigger({
         {...props}
       >
         <span className="pointer-events-none flex size-6 shrink-0 items-center justify-center">
-          <ChevronRightIcon
+          <IconPlaceholder
             className="size-4 text-muted-foreground group-aria-expanded/accordion-trigger:hidden"
             data-slot="accordion-trigger-icon"
+            hugeicons="ArrowRight01Icon"
+            lucide="ChevronRightIcon"
+            phosphor="CaretRightIcon"
+            remixicon="RiArrowRightSLine"
+            tabler="IconChevronRight"
           />
-          <ChevronDownIcon
+          <IconPlaceholder
             className="hidden size-4 text-muted-foreground group-aria-expanded/accordion-trigger:inline"
             data-slot="accordion-trigger-icon"
+            hugeicons="ArrowDown01Icon"
+            lucide="ChevronDownIcon"
+            phosphor="CaretDownIcon"
+            remixicon="RiArrowDownSLine"
+            tabler="IconChevronDown"
           />
         </span>
         {children}

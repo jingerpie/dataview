@@ -19,10 +19,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { ChevronRightIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { GroupDirectionPicker } from "@/registry/base-nova/components/dataview/group/group-direction-picker";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 interface GroupEditorProps {
@@ -160,7 +160,14 @@ function GroupEditor({
             <span className="flex-1">{label ?? labels.groupBy}</span>
             <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
               <span className="text-muted-foreground">{groupName}</span>
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
+              <IconPlaceholder
+                className="size-4 text-muted-foreground"
+                hugeicons="ArrowRight01Icon"
+                lucide="ChevronRightIcon"
+                phosphor="CaretRightIcon"
+                remixicon="RiArrowRightSLine"
+                tabler="IconChevronRight"
+              />
             </CommandShortcut>
           </CommandItem>
 
@@ -176,7 +183,14 @@ function GroupEditor({
                 <span className="text-muted-foreground">
                   {currentShowAsLabel}
                 </span>
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
+                <IconPlaceholder
+                  className="size-4 text-muted-foreground"
+                  hugeicons="ArrowRight01Icon"
+                  lucide="ChevronRightIcon"
+                  phosphor="CaretRightIcon"
+                  remixicon="RiArrowRightSLine"
+                  tabler="IconChevronRight"
+                />
               </CommandShortcut>
             </CommandItem>
           )}
@@ -198,7 +212,14 @@ function GroupEditor({
                 <span className="text-muted-foreground">
                   {currentSortLabel}
                 </span>
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
+                <IconPlaceholder
+                  className="size-4 text-muted-foreground"
+                  hugeicons="ArrowRight01Icon"
+                  lucide="ChevronRightIcon"
+                  phosphor="CaretRightIcon"
+                  remixicon="RiArrowRightSLine"
+                  tabler="IconChevronRight"
+                />
               </CommandShortcut>
             </PopoverTrigger>
             <PopoverContent

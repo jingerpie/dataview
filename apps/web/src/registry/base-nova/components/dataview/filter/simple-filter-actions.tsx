@@ -17,9 +17,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@sparkyidea/ui/components/dropdown-menu";
-import { ListFilterIcon, MoreHorizontalIcon, TrashIcon } from "lucide-react";
 import { useCallback } from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SimpleFilterActionsProps {
   /** Additional class names */
@@ -99,16 +99,34 @@ export function SimpleFilterActions({
         data-slot="dataview-filter-actions"
         render={<Button className={cn("size-6", className)} variant="ghost" />}
       >
-        <MoreHorizontalIcon />
+        <IconPlaceholder
+          hugeicons="MoreHorizontalIcon"
+          lucide="EllipsisIcon"
+          phosphor="DotsThreeIcon"
+          remixicon="RiMoreLine"
+          tabler="IconDots"
+        />
         <span className="sr-only">{labels.actions}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-auto" side="bottom">
         <DropdownMenuItem onClick={handleRemove} variant="destructive">
-          <TrashIcon />
+          <IconPlaceholder
+            hugeicons="Delete01Icon"
+            lucide="TrashIcon"
+            phosphor="TrashSimpleIcon"
+            remixicon="RiDeleteBin2Line"
+            tabler="IconTrash"
+          />
           {labels.deleteFilter}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={handleAddToAdvanced}>
-          <ListFilterIcon />
+          <IconPlaceholder
+            hugeicons="FilterHorizontalIcon"
+            lucide="ListFilterIcon"
+            phosphor="FunnelSimpleIcon"
+            remixicon="RiFilter3Line"
+            tabler="IconFilter2"
+          />
           {labels.addToAdvancedFilter}
         </DropdownMenuItem>
       </DropdownMenuContent>

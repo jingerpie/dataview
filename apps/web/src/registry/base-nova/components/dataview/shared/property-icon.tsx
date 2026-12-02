@@ -14,7 +14,7 @@ interface PropertyIconProps {
 /**
  * Displays an icon based on the property type.
  *
- * Maps property types to their corresponding Lucide icons.
+ * Maps property types to their icons.
  */
 function PropertyIcon({ type, className }: PropertyIconProps) {
   const Icon = getPropertyIcon(type);

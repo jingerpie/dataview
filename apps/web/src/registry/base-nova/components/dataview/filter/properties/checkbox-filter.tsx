@@ -14,8 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@sparkyidea/ui/components/select";
-import { CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 // ============================================================================
 // Types
@@ -53,7 +53,16 @@ function CheckboxBody({ className, value, onChange }: CheckboxBodyProps) {
         variant="ghost"
       >
         <span className="flex-1 text-left">{labels.checked}</span>
-        {value === true && <CheckIcon className="size-4" />}
+        {value === true && (
+          <IconPlaceholder
+            className="size-4"
+            hugeicons="Tick02Icon"
+            lucide="CheckIcon"
+            phosphor="CheckIcon"
+            remixicon="RiCheckLine"
+            tabler="IconCheck"
+          />
+        )}
       </Button>
       <Button
         className="justify-start"
@@ -61,7 +70,16 @@ function CheckboxBody({ className, value, onChange }: CheckboxBodyProps) {
         variant="ghost"
       >
         <span className="flex-1 text-left">{labels.unchecked}</span>
-        {value === false && <CheckIcon className="size-4" />}
+        {value === false && (
+          <IconPlaceholder
+            className="size-4"
+            hugeicons="Tick02Icon"
+            lucide="CheckIcon"
+            phosphor="CheckIcon"
+            remixicon="RiCheckLine"
+            tabler="IconCheck"
+          />
+        )}
       </Button>
     </div>
   );

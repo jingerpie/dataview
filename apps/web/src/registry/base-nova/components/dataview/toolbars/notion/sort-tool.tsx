@@ -8,10 +8,10 @@ import {
   useToolbarContext,
 } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
-import { SortAscIcon } from "lucide-react";
 import { useState } from "react";
 import { SortPicker } from "@/registry/base-nova/components/dataview/sort/sort-picker";
 import { SortTrigger } from "@/registry/base-nova/components/dataview/sort/sort-trigger";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface NotionSortToolProps {
   /** Classes for the toolbar button */
@@ -63,7 +63,13 @@ function NotionSortTool({
         size="icon"
         variant="ghost"
       >
-        <SortAscIcon />
+        <IconPlaceholder
+          hugeicons="Sorting05Icon"
+          lucide="ArrowUpNarrowWideIcon"
+          phosphor="SortAscendingIcon"
+          remixicon="RiSortAsc"
+          tabler="IconSortAscending"
+        />
       </Button>
     );
   }

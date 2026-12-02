@@ -9,10 +9,10 @@ import {
   useChartViewContext,
   useDataViewLabels,
 } from "@jingerpie/dataview-react";
-import { AlertCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DonutChartInner } from "@/registry/base-nova/components/dataview/views/donut-chart-view/donut-chart";
 import { EmptyState } from "@/registry/base-nova/components/dataview/views/empty-state";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import {
   getChartColors,
   getChartHeight,
@@ -53,7 +53,14 @@ export function DonutChartView<
         )}
         data-slot="dataview-error"
       >
-        <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
+        <IconPlaceholder
+          className="mb-4 h-12 w-12 text-destructive"
+          hugeicons="AlertCircleIcon"
+          lucide="CircleAlertIcon"
+          phosphor="WarningCircleIcon"
+          remixicon="RiErrorWarningLine"
+          tabler="IconAlertCircle"
+        />
         <p className="font-medium text-destructive">
           {labels.invalidChartConfig}
         </p>

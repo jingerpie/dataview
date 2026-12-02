@@ -15,9 +15,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { ChevronDownIcon } from "lucide-react";
 import { type ChangeEvent, type KeyboardEvent, useState } from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 /**
  * Date range value as positional array: [from, to]
@@ -216,7 +216,14 @@ function RangeDatePicker({
         <span className={hasValue ? undefined : "text-muted-foreground"}>
           {displayText}
         </span>
-        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+        <IconPlaceholder
+          className="pointer-events-none size-4 text-muted-foreground"
+          hugeicons="ArrowDown01Icon"
+          lucide="ChevronDownIcon"
+          phosphor="CaretDownIcon"
+          remixicon="RiArrowDownSLine"
+          tabler="IconChevronDown"
+        />
       </PopoverTrigger>
       <PopoverContent
         align="start"

@@ -22,9 +22,9 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface ConditionPickerProps {
   className?: string;
@@ -83,11 +83,16 @@ function ConditionPicker({
         }
       >
         <span>{selected?.label ?? condition}</span>
-        <ChevronDownIcon
+        <IconPlaceholder
           className={cn(
             "pointer-events-none text-muted-foreground",
             inline ? "size-3" : "size-4"
           )}
+          hugeicons="ArrowDown01Icon"
+          lucide="ChevronDownIcon"
+          phosphor="CaretDownIcon"
+          remixicon="RiArrowDownSLine"
+          tabler="IconChevronDown"
         />
       </PopoverTrigger>
       <PopoverContent

@@ -16,12 +16,12 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { ChevronDownIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { SimpleFilterEditor } from "@/registry/base-nova/components/dataview/filter/simple-filter-editor";
 import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/filter/simple-filter-picker";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 interface FilterBulkEditorProps {
@@ -137,7 +137,14 @@ function FilterBulkEditor({
                     {property.name ?? String(property.id)}
                   </span>
                   <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
-                    <ChevronDownIcon className="size-4 text-muted-foreground" />
+                    <IconPlaceholder
+                      className="size-4 text-muted-foreground"
+                      hugeicons="ArrowDown01Icon"
+                      lucide="ChevronDownIcon"
+                      phosphor="CaretDownIcon"
+                      remixicon="RiArrowDownSLine"
+                      tabler="IconChevronDown"
+                    />
                   </CommandShortcut>
                 </PopoverTrigger>
                 <PopoverContent
@@ -176,7 +183,13 @@ function FilterBulkEditor({
                 />
               }
             >
-              <PlusIcon />
+              <IconPlaceholder
+                hugeicons="PlusSignIcon"
+                lucide="PlusIcon"
+                phosphor="PlusIcon"
+                remixicon="RiAddLine"
+                tabler="IconPlus"
+              />
               <span>{labels.addFilter}</span>
             </PopoverTrigger>
             <PopoverContent
@@ -196,7 +209,13 @@ function FilterBulkEditor({
             className="cn-dataview-popup-inner text-destructive"
             onSelect={handleDeleteAll}
           >
-            <Trash2Icon />
+            <IconPlaceholder
+              hugeicons="Delete02Icon"
+              lucide="Trash2Icon"
+              phosphor="TrashIcon"
+              remixicon="RiDeleteBinLine"
+              tabler="IconTrash"
+            />
             <span>{labels.deleteFilter}</span>
           </CommandItem>
         </CommandGroup>

@@ -9,11 +9,11 @@ import {
   useToolbarContext,
 } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
-import { ListFilterIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { flushSync } from "react-dom";
 import { FilterTrigger } from "@/registry/base-nova/components/dataview/filter/filter-trigger";
 import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/filter/simple-filter-picker";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface NotionFilterToolProps {
   /** Classes for the toolbar button */
@@ -80,7 +80,13 @@ function NotionFilterTool({
         size="icon"
         variant="ghost"
       >
-        <ListFilterIcon />
+        <IconPlaceholder
+          hugeicons="FilterHorizontalIcon"
+          lucide="ListFilterIcon"
+          phosphor="FunnelSimpleIcon"
+          remixicon="RiFilter3Line"
+          tabler="IconFilter2"
+        />
       </Button>
     );
   }

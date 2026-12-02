@@ -2,8 +2,8 @@
 
 import type { PaginationContext } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
-import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { useIntersectionObserver } from "@/registry/base-nova/hooks/dataview/use-intersection-observer";
 
 type InfiniteScrollPaginationProps = Partial<PaginationContext> & {
@@ -50,7 +50,14 @@ export function InfiniteScrollPagination({
       )}
       {isFetchingNextPage && (
         <div className="flex items-center gap-2 text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <IconPlaceholder
+            className="h-4 w-4 animate-spin"
+            hugeicons="Loading03Icon"
+            lucide="LoaderCircleIcon"
+            phosphor="CircleNotchIcon"
+            remixicon="RiLoader2Line"
+            tabler="IconLoader2"
+          />
           <span className="text-sm">{labels.loading}</span>
         </div>
       )}

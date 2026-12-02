@@ -13,9 +13,9 @@ import {
   TooltipTrigger,
 } from "@sparkyidea/ui/components/tooltip";
 import type { Table } from "@tanstack/react-table";
-import { XIcon } from "lucide-react";
 import { useCallback } from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface DataActionBarSelectionProps<TData> {
   /**
@@ -79,7 +79,13 @@ export function DataActionBarSelection<TData>({
             />
           }
         >
-          <XIcon />
+          <IconPlaceholder
+            hugeicons="Cancel01Icon"
+            lucide="XIcon"
+            phosphor="XIcon"
+            remixicon="RiCloseLine"
+            tabler="IconX"
+          />
         </TooltipTrigger>
         <TooltipContent className="flex items-center gap-2" sideOffset={10}>
           {labels.clearSelection}

@@ -3,8 +3,8 @@
 import type { PaginationContext } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
-import { ArrowDown, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 type LoadMorePaginationProps = Partial<PaginationContext> & {
   /** Additional class names */
@@ -46,12 +46,26 @@ export function LoadMorePagination({
       >
         {isFetchingNextPage ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <IconPlaceholder
+              className="h-4 w-4 animate-spin"
+              hugeicons="Loading03Icon"
+              lucide="LoaderCircleIcon"
+              phosphor="CircleNotchIcon"
+              remixicon="RiLoader2Line"
+              tabler="IconLoader2"
+            />
             {labels.loading}
           </>
         ) : (
           <>
-            <ArrowDown className="h-4 w-4" />
+            <IconPlaceholder
+              className="h-4 w-4"
+              hugeicons="ArrowDown02Icon"
+              lucide="ArrowDownIcon"
+              phosphor="ArrowDownIcon"
+              remixicon="RiArrowDownLine"
+              tabler="IconArrowDown"
+            />
             {labels.loadMore}
           </>
         )}

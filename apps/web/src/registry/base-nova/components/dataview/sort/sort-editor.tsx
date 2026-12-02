@@ -18,11 +18,11 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { GripVerticalIcon, XIcon } from "lucide-react";
 import { useCallback, useState } from "react";
 import { cn } from "@/lib/utils";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 import { DirectionPicker } from "@/registry/base-nova/components/dataview/sort/direction-picker";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SortEditorProps {
   /** Additional class names */
@@ -121,7 +121,14 @@ function SortEditor({
           {...attributes}
           {...listeners}
         >
-          <GripVerticalIcon className="text-muted-foreground" />
+          <IconPlaceholder
+            className="text-muted-foreground"
+            hugeicons="DragDropVerticalIcon"
+            lucide="GripVerticalIcon"
+            phosphor="DotsSixVerticalIcon"
+            remixicon="RiDraggable"
+            tabler="IconGripVertical"
+          />
         </Button>
       )}
 
@@ -187,7 +194,13 @@ function SortEditor({
         size="icon-xs"
         variant="ghost"
       >
-        <XIcon />
+        <IconPlaceholder
+          hugeicons="Cancel01Icon"
+          lucide="XIcon"
+          phosphor="XIcon"
+          remixicon="RiCloseLine"
+          tabler="IconX"
+        />
       </Button>
     </div>
   );

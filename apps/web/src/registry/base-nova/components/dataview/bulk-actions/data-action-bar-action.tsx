@@ -6,9 +6,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@sparkyidea/ui/components/tooltip";
-import { Loader } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 type DataActionBarActionProps = ComponentProps<typeof Button> & {
   /**
@@ -46,7 +46,18 @@ export function DataActionBarAction({
       variant="outline"
       {...props}
     >
-      {isPending ? <Loader className="animate-spin" /> : children}
+      {isPending ? (
+        <IconPlaceholder
+          className="animate-spin"
+          hugeicons="Loading03Icon"
+          lucide="LoaderIcon"
+          phosphor="SpinnerIcon"
+          remixicon="RiLoader4Line"
+          tabler="IconLoader"
+        />
+      ) : (
+        children
+      )}
     </Button>
   );
 

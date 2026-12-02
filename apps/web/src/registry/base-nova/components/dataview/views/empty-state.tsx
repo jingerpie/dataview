@@ -1,8 +1,8 @@
 "use client";
 
 import { useDataViewLabels } from "@jingerpie/dataview-react";
-import { SearchX } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface EmptyStateProps {
   className?: string;
@@ -24,7 +24,14 @@ export function EmptyState({ className }: EmptyStateProps) {
       data-slot="dataview-empty-state"
     >
       <div className="mb-4 rounded-full bg-muted p-3">
-        <SearchX className="h-6 w-6 text-muted-foreground" />
+        <IconPlaceholder
+          className="h-6 w-6 text-muted-foreground"
+          hugeicons="SearchRemoveIcon"
+          lucide="SearchXIcon"
+          phosphor="MagnifyingGlassMinusIcon"
+          remixicon="RiSearchLine"
+          tabler="IconSearchOff"
+        />
       </div>
       <h3 className="font-semibold text-lg">{labels.emptyTitle}</h3>
       {labels.emptyDescription && (

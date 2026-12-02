@@ -10,8 +10,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@sparkyidea/ui/components/dropdown-menu";
-import { ChevronDownIcon, CopyPlusIcon, PlusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface AddFilterButtonProps {
   /** Whether adding a group is allowed (false at max depth) */
@@ -69,20 +69,46 @@ export function AddFilterButton({
               )}
               variant="ghost"
             >
-              <PlusIcon />
+              <IconPlaceholder
+                hugeicons="PlusSignIcon"
+                lucide="PlusIcon"
+                phosphor="PlusIcon"
+                remixicon="RiAddLine"
+                tabler="IconPlus"
+              />
               <span>{labels.addFilterRule}</span>
-              <ChevronDownIcon />
+              <IconPlaceholder
+                hugeicons="ArrowDown01Icon"
+                lucide="ChevronDownIcon"
+                phosphor="CaretDownIcon"
+                remixicon="RiArrowDownSLine"
+                tabler="IconChevronDown"
+              />
             </Button>
           }
         />
         <DropdownMenuContent align="start" className="w-auto">
           <DropdownMenuItem onClick={handleAddRule}>
-            <PlusIcon className="size-4" />
+            <IconPlaceholder
+              className="size-4"
+              hugeicons="PlusSignIcon"
+              lucide="PlusIcon"
+              phosphor="PlusIcon"
+              remixicon="RiAddLine"
+              tabler="IconPlus"
+            />
             <span>{labels.addFilterRule}</span>
           </DropdownMenuItem>
 
           <DropdownMenuItem onClick={onAddGroup}>
-            <CopyPlusIcon className="size-4" />
+            <IconPlaceholder
+              className="size-4"
+              hugeicons="Copy02Icon"
+              lucide="CopyPlusIcon"
+              phosphor="CopySimpleIcon"
+              remixicon="RiFileCopy2Line"
+              tabler="IconCopyPlus"
+            />
             <div className="flex flex-col">
               <span>{labels.addFilterGroup}</span>
               <span className="text-muted-foreground text-xs">
@@ -106,7 +132,13 @@ export function AddFilterButton({
       onClick={handleAddRule}
       variant="ghost"
     >
-      <PlusIcon />
+      <IconPlaceholder
+        hugeicons="PlusSignIcon"
+        lucide="PlusIcon"
+        phosphor="PlusIcon"
+        remixicon="RiAddLine"
+        tabler="IconPlus"
+      />
       <span>{labels.addFilterRule}</span>
     </Button>
   );

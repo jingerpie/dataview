@@ -13,8 +13,8 @@ import {
   CommandList,
   CommandShortcut,
 } from "@sparkyidea/ui/components/command";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 interface SettingsVisibilityProps {
@@ -69,7 +69,23 @@ function SettingsVisibility({
                 <CommandShortcut
                   className={`${COMMAND_ITEM_TRAILING_CLASS} text-current`}
                 >
-                  {isVisible ? <EyeIcon /> : <EyeOffIcon />}
+                  {isVisible ? (
+                    <IconPlaceholder
+                      hugeicons="ViewIcon"
+                      lucide="EyeIcon"
+                      phosphor="EyeIcon"
+                      remixicon="RiEyeLine"
+                      tabler="IconEye"
+                    />
+                  ) : (
+                    <IconPlaceholder
+                      hugeicons="ViewOffIcon"
+                      lucide="EyeOffIcon"
+                      phosphor="EyeSlashIcon"
+                      remixicon="RiEyeOffLine"
+                      tabler="IconEyeOff"
+                    />
+                  )}
                 </CommandShortcut>
               </CommandItem>
             );

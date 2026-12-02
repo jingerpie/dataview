@@ -18,7 +18,6 @@ import {
   useViewSetup,
 } from "@jingerpie/dataview-react";
 import { Accordion } from "@sparkyidea/ui/components/accordion";
-import { AlertCircle } from "lucide-react";
 import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -33,6 +32,7 @@ import {
 import { GallerySkeleton } from "@/registry/base-nova/components/dataview/skeletons/gallery-skeleton";
 import { DataCard } from "@/registry/base-nova/components/dataview/views/data-card";
 import { InfiniteScrollGroupsSentinel } from "@/registry/base-nova/components/dataview/views/infinite-scroll-groups-sentinel";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { getGalleryCardDimensions } from "@/registry/base-nova/lib/dataview/get-card-sizes";
 
 export interface GalleryViewProps<TData> {
@@ -180,7 +180,14 @@ export function GalleryView<
         )}
         data-slot="dataview-error"
       >
-        <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
+        <IconPlaceholder
+          className="mb-4 h-12 w-12 text-destructive"
+          hugeicons="AlertCircleIcon"
+          lucide="CircleAlertIcon"
+          phosphor="WarningCircleIcon"
+          remixicon="RiErrorWarningLine"
+          tabler="IconAlertCircle"
+        />
         <p className="font-medium text-destructive">
           {labels.invalidGalleryConfig}
         </p>

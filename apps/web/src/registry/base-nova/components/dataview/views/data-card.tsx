@@ -9,12 +9,12 @@ import {
 } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Card, CardContent } from "@sparkyidea/ui/components/card";
-import { ImageIcon } from "lucide-react";
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import { CardPinOverlay } from "@/registry/base-nova/components/dataview/views/card-pins";
 import { DataCell } from "@/registry/base-nova/components/dataview/views/data-cell";
 import { PropertyNameLabel } from "@/registry/base-nova/components/dataview/views/property-name-label";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { useDataViewImage } from "@/registry/base-nova/lib/dataview/image";
 import {
   getShowNameValueClasses,
@@ -186,7 +186,14 @@ export function DataCard<TData>({
             />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <ImageIcon className="h-12 w-12 text-muted-foreground/30" />
+              <IconPlaceholder
+                className="h-12 w-12 text-muted-foreground/30"
+                hugeicons="Image01Icon"
+                lucide="ImageIcon"
+                phosphor="ImageIcon"
+                remixicon="RiImageLine"
+                tabler="IconPhoto"
+              />
             </div>
           )}
           {overlay}

@@ -25,7 +25,6 @@ import type {
   RowSelectionState,
   Table as TanStackTable,
 } from "@tanstack/react-table";
-import { AlertCircle } from "lucide-react";
 import { Suspense, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { DataActionBar } from "@/registry/base-nova/components/dataview/bulk-actions/data-action-bar";
@@ -46,6 +45,7 @@ import { DataCell } from "@/registry/base-nova/components/dataview/views/data-ce
 import { InfiniteScrollGroupsSentinel } from "@/registry/base-nova/components/dataview/views/infinite-scroll-groups-sentinel";
 import { ScrollSyncBar } from "@/registry/base-nova/components/dataview/views/scroll-sync-bar";
 import { DataTable } from "@/registry/base-nova/components/dataview/views/table-view/data-table";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { useScrollSync } from "@/registry/base-nova/hooks/dataview/use-scroll-sync";
 
 export interface TableViewProps<TData> {
@@ -300,7 +300,14 @@ export function TableView<
         )}
         data-slot="dataview-error"
       >
-        <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
+        <IconPlaceholder
+          className="mb-4 h-12 w-12 text-destructive"
+          hugeicons="AlertCircleIcon"
+          lucide="CircleAlertIcon"
+          phosphor="WarningCircleIcon"
+          remixicon="RiErrorWarningLine"
+          tabler="IconAlertCircle"
+        />
         <p className="font-medium text-destructive">
           {labels.invalidTableConfig}
         </p>

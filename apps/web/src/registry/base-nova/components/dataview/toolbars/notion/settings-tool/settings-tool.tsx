@@ -21,17 +21,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import {
-  ArrowDownUpIcon,
-  ArrowLeftIcon,
-  ChevronRightIcon,
-  ColumnsIcon,
-  EyeIcon,
-  FilterIcon,
-  GroupIcon,
-  PaletteIcon,
-  Settings2,
-} from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { SettingsColor } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-color";
@@ -40,6 +29,7 @@ import { SettingsFilter } from "@/registry/base-nova/components/dataview/toolbar
 import { SettingsGroup } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-group";
 import { SettingsSort } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-sort";
 import { SettingsVisibility } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-visibility";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 type ActiveSection =
@@ -171,7 +161,13 @@ function NotionSettingsTool({
             />
           }
         >
-          <Settings2 />
+          <IconPlaceholder
+            hugeicons="SlidersHorizontalIcon"
+            lucide="Settings2Icon"
+            phosphor="SlidersHorizontalIcon"
+            remixicon="RiEqualizerLine"
+            tabler="IconAdjustmentsHorizontal"
+          />
         </PopoverTrigger>
       );
     }
@@ -182,7 +178,13 @@ function NotionSettingsTool({
         data-slot="dataview-settings-tool"
         render={<Button variant="outline" />}
       >
-        <Settings2 />
+        <IconPlaceholder
+          hugeicons="SlidersHorizontalIcon"
+          lucide="Settings2Icon"
+          phosphor="SlidersHorizontalIcon"
+          remixicon="RiEqualizerLine"
+          tabler="IconAdjustmentsHorizontal"
+        />
         <span>{labels.settings}</span>
       </PopoverTrigger>
     );
@@ -198,13 +200,26 @@ function NotionSettingsTool({
               onSelect={() => setActiveSection("visibility")}
               value="visibility"
             >
-              <EyeIcon />
+              <IconPlaceholder
+                hugeicons="ViewIcon"
+                lucide="EyeIcon"
+                phosphor="EyeIcon"
+                remixicon="RiEyeLine"
+                tabler="IconEye"
+              />
               <span className="flex-1">{labels.propertyVisibility}</span>
               <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
                 {visibleCount > 0 && (
                   <span className="text-muted-foreground">{visibleCount}</span>
                 )}
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
+                <IconPlaceholder
+                  className="size-4 text-muted-foreground"
+                  hugeicons="ArrowRight01Icon"
+                  lucide="ChevronRightIcon"
+                  phosphor="CaretRightIcon"
+                  remixicon="RiArrowRightSLine"
+                  tabler="IconChevronRight"
+                />
               </CommandShortcut>
             </CommandItem>
           )}
@@ -215,13 +230,26 @@ function NotionSettingsTool({
               onSelect={() => setActiveSection("filter")}
               value="filter"
             >
-              <FilterIcon />
+              <IconPlaceholder
+                hugeicons="FilterIcon"
+                lucide="FilterIcon"
+                phosphor="FunnelIcon"
+                remixicon="RiFilterLine"
+                tabler="IconFilter"
+              />
               <span className="flex-1">{labels.filter}</span>
               <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
                 {filterCount > 0 && (
                   <span className="text-muted-foreground">{filterCount}</span>
                 )}
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
+                <IconPlaceholder
+                  className="size-4 text-muted-foreground"
+                  hugeicons="ArrowRight01Icon"
+                  lucide="ChevronRightIcon"
+                  phosphor="CaretRightIcon"
+                  remixicon="RiArrowRightSLine"
+                  tabler="IconChevronRight"
+                />
               </CommandShortcut>
             </CommandItem>
           )}
@@ -232,13 +260,26 @@ function NotionSettingsTool({
               onSelect={() => setActiveSection("sort")}
               value="sort"
             >
-              <ArrowDownUpIcon />
+              <IconPlaceholder
+                hugeicons="ArrowUpDownIcon"
+                lucide="ArrowDownUpIcon"
+                phosphor="ArrowsDownUpIcon"
+                remixicon="RiArrowUpDownLine"
+                tabler="IconArrowsSort"
+              />
               <span className="flex-1">{labels.sort}</span>
               <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
                 {sortCount > 0 && (
                   <span className="text-muted-foreground">{sortCount}</span>
                 )}
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
+                <IconPlaceholder
+                  className="size-4 text-muted-foreground"
+                  hugeicons="ArrowRight01Icon"
+                  lucide="ChevronRightIcon"
+                  phosphor="CaretRightIcon"
+                  remixicon="RiArrowRightSLine"
+                  tabler="IconChevronRight"
+                />
               </CommandShortcut>
             </CommandItem>
           )}
@@ -249,7 +290,13 @@ function NotionSettingsTool({
               onSelect={() => setActiveSection("column")}
               value="column"
             >
-              <ColumnsIcon />
+              <IconPlaceholder
+                hugeicons="LayoutTwoColumnIcon"
+                lucide="Columns2Icon"
+                phosphor="ColumnsIcon"
+                remixicon="RiLayoutColumnLine"
+                tabler="IconColumns"
+              />
               <span className="flex-1">{labels.column}</span>
               <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
                 {columnProperty && (
@@ -257,7 +304,14 @@ function NotionSettingsTool({
                     {columnProperty}
                   </span>
                 )}
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
+                <IconPlaceholder
+                  className="size-4 text-muted-foreground"
+                  hugeicons="ArrowRight01Icon"
+                  lucide="ChevronRightIcon"
+                  phosphor="CaretRightIcon"
+                  remixicon="RiArrowRightSLine"
+                  tabler="IconChevronRight"
+                />
               </CommandShortcut>
             </CommandItem>
           )}
@@ -268,13 +322,26 @@ function NotionSettingsTool({
               onSelect={() => setActiveSection("group")}
               value="group"
             >
-              <GroupIcon />
+              <IconPlaceholder
+                hugeicons="Layers01Icon"
+                lucide="GroupIcon"
+                phosphor="StackIcon"
+                remixicon="RiStackLine"
+                tabler="IconStack2"
+              />
               <span className="flex-1">{labels.group}</span>
               <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
                 {groupProperty && (
                   <span className="text-muted-foreground">{groupProperty}</span>
                 )}
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
+                <IconPlaceholder
+                  className="size-4 text-muted-foreground"
+                  hugeicons="ArrowRight01Icon"
+                  lucide="ChevronRightIcon"
+                  phosphor="CaretRightIcon"
+                  remixicon="RiArrowRightSLine"
+                  tabler="IconChevronRight"
+                />
               </CommandShortcut>
             </CommandItem>
           )}
@@ -285,10 +352,23 @@ function NotionSettingsTool({
               onSelect={() => setActiveSection("color")}
               value="conditional-color"
             >
-              <PaletteIcon />
+              <IconPlaceholder
+                hugeicons="PaintBoardIcon"
+                lucide="PaletteIcon"
+                phosphor="PaletteIcon"
+                remixicon="RiPaletteLine"
+                tabler="IconPalette"
+              />
               <span className="flex-1">{labels.color}</span>
               <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
+                <IconPlaceholder
+                  className="size-4 text-muted-foreground"
+                  hugeicons="ArrowRight01Icon"
+                  lucide="ChevronRightIcon"
+                  phosphor="CaretRightIcon"
+                  remixicon="RiArrowRightSLine"
+                  tabler="IconChevronRight"
+                />
               </CommandShortcut>
             </CommandItem>
           )}
@@ -419,7 +499,14 @@ function NotionSettingsTool({
               size="icon-xs"
               variant="ghost"
             >
-              <ArrowLeftIcon className="size-4" />
+              <IconPlaceholder
+                className="size-4"
+                hugeicons="ArrowLeft02Icon"
+                lucide="ArrowLeftIcon"
+                phosphor="ArrowLeftIcon"
+                remixicon="RiArrowLeftLine"
+                tabler="IconArrowLeft"
+              />
             </Button>
             <span className="font-medium text-sm">
               {getSectionTitles(labels)[activeSection]}

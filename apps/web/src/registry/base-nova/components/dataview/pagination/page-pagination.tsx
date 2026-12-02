@@ -11,9 +11,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@sparkyidea/ui/components/select";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 type PagePaginationProps = Partial<PaginationContext> & {
   /** Additional class names */
@@ -84,7 +84,14 @@ export function PagePagination({
               size="icon"
               variant="outline"
             >
-              <ChevronLeftIcon className="size-4" />
+              <IconPlaceholder
+                className="size-4"
+                hugeicons="ArrowLeft01Icon"
+                lucide="ChevronLeftIcon"
+                phosphor="CaretLeftIcon"
+                remixicon="RiArrowLeftSLine"
+                tabler="IconChevronLeft"
+              />
             </Button>
             <Button
               aria-label={labels.nextPage}
@@ -93,7 +100,14 @@ export function PagePagination({
               size="icon"
               variant="outline"
             >
-              <ChevronRightIcon className="size-4" />
+              <IconPlaceholder
+                className="size-4"
+                hugeicons="ArrowRight01Icon"
+                lucide="ChevronRightIcon"
+                phosphor="CaretRightIcon"
+                remixicon="RiArrowRightSLine"
+                tabler="IconChevronRight"
+              />
             </Button>
           </nav>
           {displayStart !== undefined && displayEnd !== undefined && (

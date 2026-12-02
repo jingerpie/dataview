@@ -1,8 +1,8 @@
 "use client";
 
 import type { StatusConfig } from "@jingerpie/dataview-core";
-import { CircleDashed } from "lucide-react";
 import { PropertyBadge } from "@/registry/base-nova/components/dataview/properties/property-badge";
+import { StatusIcon } from "@/registry/base-nova/lib/dataview/property-icons";
 
 interface StatusPropertyProps {
   className?: string;
@@ -37,13 +37,11 @@ export function StatusProperty({
         data-slot="dataview-property-status"
         size={size}
       >
-        <CircleDashed className="size-3 text-current" />
+        <StatusIcon className="size-3 text-current" />
         {stringValue}
       </PropertyBadge>
     );
   }
-
-  const Icon = groupInfo.icon ?? CircleDashed;
 
   return (
     <PropertyBadge
@@ -52,7 +50,7 @@ export function StatusProperty({
       data-slot="dataview-property-status"
       size={size}
     >
-      <Icon className="size-3 text-current" />
+      <StatusIcon className="size-3 text-current" icon={groupInfo.icon} />
       {stringValue}
     </PropertyBadge>
   );

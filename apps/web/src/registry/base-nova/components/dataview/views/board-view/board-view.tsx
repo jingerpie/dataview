@@ -23,7 +23,6 @@ import {
   useDisplayProperties,
 } from "@jingerpie/dataview-react";
 import { Accordion } from "@sparkyidea/ui/components/accordion";
-import { AlertCircle } from "lucide-react";
 import { Suspense, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Pagination } from "@/registry/base-nova/components/dataview/pagination/pagination";
@@ -42,6 +41,7 @@ import { DataCell } from "@/registry/base-nova/components/dataview/views/data-ce
 import { EmptyState } from "@/registry/base-nova/components/dataview/views/empty-state";
 import { InfiniteScrollGroupsSentinel } from "@/registry/base-nova/components/dataview/views/infinite-scroll-groups-sentinel";
 import { ScrollSyncBar } from "@/registry/base-nova/components/dataview/views/scroll-sync-bar";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { useScrollSync } from "@/registry/base-nova/hooks/dataview/use-scroll-sync";
 import { getBadgeBgTransparentClass } from "@/registry/base-nova/lib/dataview/badge-colors";
 import { getBoardCardDimensions } from "@/registry/base-nova/lib/dataview/get-card-sizes";
@@ -310,7 +310,14 @@ export function BoardView<
         )}
         data-slot="dataview-error"
       >
-        <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
+        <IconPlaceholder
+          className="mb-4 h-12 w-12 text-destructive"
+          hugeicons="AlertCircleIcon"
+          lucide="CircleAlertIcon"
+          phosphor="WarningCircleIcon"
+          remixicon="RiErrorWarningLine"
+          tabler="IconAlertCircle"
+        />
         <p className="font-medium text-destructive">
           {labels.invalidBoardConfig}
         </p>

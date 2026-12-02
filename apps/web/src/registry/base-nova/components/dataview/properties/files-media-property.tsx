@@ -2,9 +2,9 @@
 
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Skeleton } from "@sparkyidea/ui/components/skeleton";
-import { FileIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { useDataViewImage } from "@/registry/base-nova/lib/dataview/image";
 
 const IMAGE_EXTENSION_REGEX = /\.(jpg|jpeg|png|gif|webp|svg|bmp)(\?|#|$)/i;
@@ -75,7 +75,14 @@ function renderFile(
         rel="noopener noreferrer"
         target="_blank"
       >
-        <FileIcon className="h-4 w-4 text-muted-foreground" />
+        <IconPlaceholder
+          className="h-4 w-4 text-muted-foreground"
+          hugeicons="File01Icon"
+          lucide="FileIcon"
+          phosphor="FileIcon"
+          remixicon="RiFileLine"
+          tabler="IconFile"
+        />
       </a>
     );
   }

@@ -4,9 +4,9 @@ import type { PropertyMeta, WhereExpression } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import { Separator } from "@sparkyidea/ui/components/separator";
-import { TrashIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { FilterGroup } from "@/registry/base-nova/components/dataview/filter/advanced-filter-group";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface AdvancedFilterEditorProps {
   /** Additional class names */
@@ -65,7 +65,13 @@ function AdvancedFilterEditor({
         onClick={handleDeleteFilter}
         variant="ghost"
       >
-        <TrashIcon />
+        <IconPlaceholder
+          hugeicons="Delete01Icon"
+          lucide="TrashIcon"
+          phosphor="TrashSimpleIcon"
+          remixicon="RiDeleteBin2Line"
+          tabler="IconTrash"
+        />
         <span>{labels.deleteFilter}</span>
       </Button>
     </div>
