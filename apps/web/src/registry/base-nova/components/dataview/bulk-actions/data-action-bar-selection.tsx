@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   ButtonGroup,
   ButtonGroupText,
@@ -41,6 +42,7 @@ export function DataActionBarSelection<TData>({
   selectedCount: selectedCountProp,
   onClearSelection,
 }: DataActionBarSelectionProps<TData>) {
+  const labels = useDataViewLabels();
   const selectedCount = table
     ? table.getFilteredSelectedRowModel().rows.length
     : (selectedCountProp ?? 0);
@@ -56,12 +58,13 @@ export function DataActionBarSelection<TData>({
   return (
     <ButtonGroup>
       <ButtonGroupText className="h-7 whitespace-nowrap">
-        {selectedCount} selected
+        {labels.selectedCount(selectedCount)}
       </ButtonGroupText>
       <Tooltip>
         <TooltipTrigger
           render={
             <Button
+              aria-label={labels.clearSelection}
               onClick={handleClearSelection}
               size="icon-sm"
               variant="outline"
@@ -71,7 +74,7 @@ export function DataActionBarSelection<TData>({
           <XIcon />
         </TooltipTrigger>
         <TooltipContent className="flex items-center gap-2" sideOffset={10}>
-          Clear selection
+          {labels.clearSelection}
           <Kbd>Esc</Kbd>
         </TooltipContent>
       </Tooltip>

@@ -8,6 +8,7 @@ import type {
 } from "@jingerpie/dataview-core";
 import { createRuleFromProperty } from "@jingerpie/dataview-core";
 import {
+  useDataViewLabels,
   useFilterParams,
   useSimpleFilterChip,
   useSortParams,
@@ -68,6 +69,7 @@ export function ChipsBar({
   const { addFilter } = useFilterParams();
   const { open: openFilterChip } = useSimpleFilterChip();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   // Flush the close so the popover exits at its original position before the filter shifts the trigger
   const handlePickFilter = useCallback(
@@ -176,7 +178,7 @@ export function ChipsBar({
         size="sm"
         variant="ghost"
       >
-        Reset
+        {labels.reset}
       </Button>
     </div>
   );

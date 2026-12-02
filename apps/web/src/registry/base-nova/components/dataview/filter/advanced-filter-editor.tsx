@@ -1,6 +1,7 @@
 "use client";
 
 import type { PropertyMeta, WhereExpression } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Separator } from "@sparkyidea/ui/components/separator";
 import { TrashIcon } from "lucide-react";
 import { FilterGroup } from "@/registry/base-nova/components/dataview/filter/advanced-filter-group";
@@ -32,6 +33,7 @@ function AdvancedFilterEditor({
   onFilterChange,
   onDeleteAll,
 }: AdvancedFilterEditorProps) {
+  const labels = useDataViewLabels();
   const handleDeleteFilter = () => {
     onDeleteAll?.();
   };
@@ -57,7 +59,7 @@ function AdvancedFilterEditor({
         variant="destructive"
       >
         <TrashIcon />
-        <span>Delete filter</span>
+        <span>{labels.deleteFilter}</span>
       </Button>
     </div>
   );

@@ -8,6 +8,7 @@ import type {
   WhereRule,
 } from "@jingerpie/dataview-core";
 import { extractSelectValues } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   Popover,
   PopoverContent,
@@ -59,6 +60,7 @@ function SelectBody({
   onClearAll,
 }: SelectBodyProps) {
   const [search, setSearch] = useState("");
+  const labels = useDataViewLabels();
 
   // Preserve insertion order by mapping selectedValues to options
   const selectedOptions = selectedValues
@@ -78,6 +80,7 @@ function SelectBody({
     <Command className="p-0" shouldFilter={false}>
       {/* Chips + search input */}
       <CommandChips
+        clearAllLabel={labels.clearAll}
         onClearAll={selectedOptions.length > 0 ? onClearAll : undefined}
       >
         {selectedOptions.map((option) => {
@@ -87,6 +90,7 @@ function SelectBody({
               className={getBadgeClasses(color)}
               key={option.value}
               onRemove={() => onRemove(option.value)}
+              removeLabel={labels.remove}
             >
               {option.name ?? option.value}
             </CommandChip>
@@ -94,16 +98,14 @@ function SelectBody({
         })}
         <CommandChipsInput
           onValueChange={setSearch}
-          placeholder={
-            selectedOptions.length > 0 ? "" : "Select one or more options..."
-          }
+          placeholder={selectedOptions.length > 0 ? "" : labels.selectOptions}
           value={search}
         />
       </CommandChips>
 
       {/* Options list */}
       <CommandList>
-        <CommandEmpty>No options found.</CommandEmpty>
+        <CommandEmpty>{labels.noOptions}</CommandEmpty>
         <CommandGroup>
           {filteredOptions.map((option) => {
             const color = (option.color ?? "gray") as BadgeColor;
@@ -145,6 +147,7 @@ function SelectAdvanceFilter({
   const config = property.config as SelectConfig | undefined;
   const options: SelectOption[] = config?.options ?? [];
   const selectedValues = extractSelectValues(rule.value);
+  const labels = useDataViewLabels();
 
   // Map selected values to options to get colors
   const selectedOptions = selectedValues
@@ -187,7 +190,7 @@ function SelectAdvanceFilter({
             })}
           </div>
         ) : (
-          <span className="text-muted-foreground">Select an option</span>
+          <span className="text-muted-foreground">{labels.selectOption}</span>
         )}
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
       </PopoverTrigger>

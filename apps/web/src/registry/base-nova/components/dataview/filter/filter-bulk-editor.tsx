@@ -2,7 +2,7 @@
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
 import { isWhereRule, type WhereRule } from "@jingerpie/dataview-core";
-import { useFilterParams } from "@jingerpie/dataview-react";
+import { useDataViewLabels, useFilterParams } from "@jingerpie/dataview-react";
 import {
   Popover,
   PopoverContent,
@@ -37,6 +37,7 @@ interface FilterBulkEditorProps {
  */
 function FilterBulkEditor({ properties, onDeleteAll }: FilterBulkEditorProps) {
   const { filter, setFilter, clearFilter } = useFilterParams();
+  const labels = useDataViewLabels();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [editingPropertyId, setEditingPropertyId] = useState<string | null>(
     null
@@ -151,7 +152,7 @@ function FilterBulkEditor({ properties, onDeleteAll }: FilterBulkEditorProps) {
               }
             >
               <PlusIcon />
-              <span>Add filter</span>
+              <span>{labels.addFilter}</span>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-56 p-0">
               <SimpleFilterPicker
@@ -162,7 +163,7 @@ function FilterBulkEditor({ properties, onDeleteAll }: FilterBulkEditorProps) {
           </Popover>
           <CommandItem className="text-destructive" onSelect={handleDeleteAll}>
             <Trash2Icon />
-            <span>Delete filter</span>
+            <span>{labels.deleteFilter}</span>
           </CommandItem>
         </CommandGroup>
       </CommandList>

@@ -2,6 +2,7 @@
 
 import type { PropertyMeta, WhereRule } from "@jingerpie/dataview-core";
 import { createRuleFromProperty } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -39,6 +40,8 @@ export function AddFilterButton({
   onAddGroup,
   className,
 }: AddFilterButtonProps) {
+  const labels = useDataViewLabels();
+
   // Create rule with first filterable property as default
   const handleAddRule = () => {
     const firstProperty = properties.find(
@@ -63,7 +66,7 @@ export function AddFilterButton({
               variant="ghost"
             >
               <PlusIcon />
-              <span>Add filter rule</span>
+              <span>{labels.addFilterRule}</span>
               <ChevronDownIcon />
             </Button>
           }
@@ -71,15 +74,15 @@ export function AddFilterButton({
         <DropdownMenuContent align="start" className="w-auto">
           <DropdownMenuItem onClick={handleAddRule}>
             <PlusIcon className="size-4" />
-            <span>Add filter rule</span>
+            <span>{labels.addFilterRule}</span>
           </DropdownMenuItem>
 
           <DropdownMenuItem onClick={onAddGroup}>
             <CopyPlusIcon className="size-4" />
             <div className="flex flex-col">
-              <span>Add filter group</span>
+              <span>{labels.addFilterGroup}</span>
               <span className="text-muted-foreground text-xs">
-                A group to nest more filters
+                {labels.addFilterGroupDescription}
               </span>
             </div>
           </DropdownMenuItem>
@@ -96,7 +99,7 @@ export function AddFilterButton({
       variant="ghost"
     >
       <PlusIcon />
-      <span>Add filter rule</span>
+      <span>{labels.addFilterRule}</span>
     </Button>
   );
 }

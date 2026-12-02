@@ -8,6 +8,7 @@ import type {
   WhereRule,
 } from "@jingerpie/dataview-core";
 import { extractSelectValues } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   Popover,
   PopoverContent,
@@ -103,11 +104,13 @@ function StatusBody({
   onToggleGroup,
   onClearAll,
 }: StatusBodyProps) {
+  const labels = useDataViewLabels();
+
   return (
     <Command className="p-0" shouldFilter={false}>
       {/* Options list - grouped */}
       <CommandList>
-        <CommandEmpty>No options found.</CommandEmpty>
+        <CommandEmpty>{labels.noOptions}</CommandEmpty>
         <CommandGroup>
           {groups.map((group) => {
             const groupCheckState = getGroupCheckState(
@@ -176,7 +179,7 @@ function StatusBody({
             onClick={onClearAll}
             variant="ghost"
           >
-            Clear selection
+            {labels.clearSelection}
           </Button>
         </div>
       )}
@@ -197,6 +200,7 @@ function StatusAdvanceFilter({
   const groups = config?.groups ?? [];
   const options = flattenStatusOptions(config);
   const selectedValues = extractSelectValues(rule.value);
+  const labels = useDataViewLabels();
 
   // Map selected values to options to get colors
   const selectedOptions = selectedValues
@@ -246,7 +250,7 @@ function StatusAdvanceFilter({
             })}
           </div>
         ) : (
-          <span className="text-muted-foreground">Select an option</span>
+          <span className="text-muted-foreground">{labels.selectOption}</span>
         )}
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
       </PopoverTrigger>

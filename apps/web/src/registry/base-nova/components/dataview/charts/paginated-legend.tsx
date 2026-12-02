@@ -1,6 +1,9 @@
 "use client";
 
-import { useDebouncedCallback } from "@jingerpie/dataview-react";
+import {
+  useDataViewLabels,
+  useDebouncedCallback,
+} from "@jingerpie/dataview-react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import type { LegendPayload } from "recharts";
@@ -51,6 +54,7 @@ export function PaginatedLegend({
   className,
 }: PaginatedLegendProps) {
   // Refs
+  const labels = useDataViewLabels();
   const viewportRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -277,7 +281,7 @@ export function PaginatedLegend({
       {hasOverflow && (
         <div className="flex items-center justify-center gap-2 pt-1">
           <Button
-            aria-label="Scroll up"
+            aria-label={labels.scrollUp}
             className="h-5 w-5 p-0"
             disabled={!canScrollUp}
             onClick={handleScrollUp}
@@ -287,7 +291,7 @@ export function PaginatedLegend({
             <ChevronUp className="h-3 w-3" />
           </Button>
           <Button
-            aria-label="Scroll down"
+            aria-label={labels.scrollDown}
             className="h-5 w-5 p-0"
             disabled={!canScrollDown}
             onClick={handleScrollDown}

@@ -1,7 +1,7 @@
 "use client";
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
-import { useColumnParams } from "@jingerpie/dataview-react";
+import { useColumnParams, useDataViewLabels } from "@jingerpie/dataview-react";
 import { GroupEditor } from "@/registry/base-nova/components/dataview/group/group-editor";
 import { GroupPicker } from "@/registry/base-nova/components/dataview/group/group-picker";
 import { GroupShowAsPicker } from "@/registry/base-nova/components/dataview/group/group-show-as-picker";
@@ -34,6 +34,7 @@ function SettingsColumn({
   subSection = null,
 }: SettingsColumnProps) {
   const { hasColumn } = useColumnParams();
+  const labels = useDataViewLabels();
 
   // Render property picker sub-section
   if (subSection === "property") {
@@ -64,7 +65,7 @@ function SettingsColumn({
   // Main settings view (when column is set)
   return (
     <GroupEditor
-      label="Column by"
+      label={labels.columnBy}
       mode="column"
       onGroupByClick={() => onSubSectionChange?.("property")}
       onShowAsClick={() => onSubSectionChange?.("showAs")}

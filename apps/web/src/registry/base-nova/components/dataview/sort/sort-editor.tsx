@@ -3,7 +3,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { PropertyMeta, SortQuery } from "@jingerpie/dataview-core";
-import { useSortParams } from "@jingerpie/dataview-react";
+import { useDataViewLabels, useSortParams } from "@jingerpie/dataview-react";
 import {
   Popover,
   PopoverContent,
@@ -61,6 +61,7 @@ function SortEditor({
 }: SortEditorProps) {
   const { updateSort, removeSort } = useSortParams();
   const [open, setOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   const property = properties.find((p) => String(p.id) === sort.property);
 
@@ -109,6 +110,7 @@ function SortEditor({
       {/* Drag Handle */}
       {draggable && (
         <Button
+          aria-label={labels.dragToReorder}
           className="cursor-grab touch-none"
           size="icon-xs"
           variant="ghost"
@@ -130,8 +132,8 @@ function SortEditor({
           </PopoverTrigger>
           <PopoverContent align="start" className="w-48 p-0">
             <Command className="p-0">
-              <CommandInput placeholder="Search fields..." />
-              <CommandEmpty>No fields found.</CommandEmpty>
+              <CommandInput placeholder={labels.searchFields} />
+              <CommandEmpty>{labels.noFields}</CommandEmpty>
               <CommandList>
                 <CommandGroup>
                   {properties.map((prop) => (
@@ -163,7 +165,7 @@ function SortEditor({
 
       {/* Remove Button */}
       <Button
-        aria-label="Remove sort"
+        aria-label={labels.removeSort}
         onClick={handleRemove}
         size="icon-xs"
         variant="ghost"

@@ -3,6 +3,7 @@
 import type { PropertyMeta } from "@jingerpie/dataview-core";
 import {
   type GroupingMode,
+  useDataViewLabels,
   useGroupingParams,
 } from "@jingerpie/dataview-react";
 import { CheckIcon } from "lucide-react";
@@ -45,6 +46,7 @@ function GroupPicker({
   properties,
 }: GroupPickerProps) {
   const { property, setConfig, clearConfig } = useGroupingParams(mode);
+  const labels = useDataViewLabels();
 
   // Filter and sort properties that can be grouped
   // Excludes formula, button, filesMedia (can't group by these)
@@ -117,14 +119,14 @@ function GroupPicker({
 
   return (
     <Command className="p-0">
-      <CommandInput placeholder="Search for a property..." />
-      <CommandEmpty>No groupable properties found.</CommandEmpty>
+      <CommandInput placeholder={labels.searchForProperty} />
+      <CommandEmpty>{labels.noGroupableProperties}</CommandEmpty>
       <CommandList>
         <CommandGroup>
           {/* None option to clear grouping (not shown for column mode since board requires column) */}
           {mode !== "column" && (
             <CommandItem onSelect={handleSelectNone} value="none">
-              <span className="text-muted-foreground">None</span>
+              <span className="text-muted-foreground">{labels.none}</span>
               {!property && <CheckIcon className="ml-auto size-4" />}
             </CommandItem>
           )}

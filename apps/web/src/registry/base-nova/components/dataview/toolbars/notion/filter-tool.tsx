@@ -3,6 +3,7 @@
 import type { PropertyMeta } from "@jingerpie/dataview-core";
 import { createRuleFromProperty } from "@jingerpie/dataview-core";
 import {
+  useDataViewLabels,
   useFilterParams,
   useSimpleFilterChip,
 } from "@jingerpie/dataview-react";
@@ -31,6 +32,7 @@ function FilterTool({ properties, onToggle }: FilterToolProps) {
   const { filter, addFilter } = useFilterParams();
   const { open: openFilterChip } = useSimpleFilterChip();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   const hasFilters = filter && filter.length > 0;
 
@@ -50,7 +52,12 @@ function FilterTool({ properties, onToggle }: FilterToolProps) {
   // If filters exist, render a plain button that toggles row2
   if (hasFilters && onToggle) {
     return (
-      <Button onClick={onToggle} size="icon" variant="ghost">
+      <Button
+        aria-label={labels.filter}
+        onClick={onToggle}
+        size="icon"
+        variant="ghost"
+      >
         <ListFilterIcon />
       </Button>
     );

@@ -9,6 +9,7 @@ import {
   getFilterConditions,
   getFilterConditionsForProperty,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   Popover,
   PopoverContent,
@@ -46,10 +47,19 @@ function ConditionPicker({
   className,
 }: ConditionPickerProps) {
   const [open, setOpen] = useState(false);
-  const items =
+  const labels = useDataViewLabels();
+  const items = (
     property && property.type === "rollup"
       ? getFilterConditionsForProperty(property)
-      : getFilterConditions(propertyType);
+      : getFilterConditions(propertyType)
+  ).map((item) => ({
+    ...item,
+    label: labels.condition({
+      label: item.label,
+      operator: item.value,
+      propertyType,
+    }),
+  }));
   const selected = items.find((item) => item.value === condition);
 
   const handleSelect = (value: string) => {

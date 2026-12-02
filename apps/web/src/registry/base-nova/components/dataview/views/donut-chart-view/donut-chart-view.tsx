@@ -7,6 +7,7 @@ import type {
 import {
   useChartTransform,
   useChartViewContext,
+  useDataViewLabels,
 } from "@jingerpie/dataview-react";
 import { AlertCircle } from "lucide-react";
 import { DonutChartInner } from "@/registry/base-nova/components/dataview/views/donut-chart-view/donut-chart";
@@ -39,12 +40,14 @@ export function DonutChartView<
   const height = getChartHeight(config.style.height);
   const colors = getChartColors(config.style.color, chartData.length);
 
+  const labels = useDataViewLabels();
+
   if (validationError) {
     return (
       <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <p className="font-medium text-destructive">
-          Invalid chart configuration
+          {labels.invalidChartConfig}
         </p>
         <p className="mt-2 text-muted-foreground text-sm">{validationError}</p>
       </div>

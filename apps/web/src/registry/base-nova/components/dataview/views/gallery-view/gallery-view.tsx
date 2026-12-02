@@ -13,6 +13,7 @@ import type {
 import {
   DEFAULT_LIMIT,
   useDataViewContext,
+  useDataViewLabels,
   useDisplayProperties,
   useViewSetup,
 } from "@jingerpie/dataview-react";
@@ -166,13 +167,15 @@ export function GalleryView<
   const useInfinitePagination =
     pagination === "loadMore" || pagination === "infiniteScroll";
 
+  const labels = useDataViewLabels();
+
   // Error state
   if (validationError || propertyValidationError) {
     return (
       <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <p className="font-medium text-destructive">
-          Invalid gallery configuration
+          {labels.invalidGalleryConfig}
         </p>
         <p className="mt-2 text-muted-foreground text-sm">
           {validationError || propertyValidationError}

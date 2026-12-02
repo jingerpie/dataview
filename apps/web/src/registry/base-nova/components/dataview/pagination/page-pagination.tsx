@@ -1,6 +1,7 @@
 "use client";
 
 import type { PaginationContext } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ export function PagePagination({
   displayEnd,
 }: PagePaginationProps) {
   const [isSticky, setIsSticky] = useState(false);
+  const labels = useDataViewLabels();
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -66,11 +68,11 @@ export function PagePagination({
       >
         <div className="flex items-center gap-3">
           <nav
-            aria-label="pagination"
+            aria-label={labels.pagination}
             className="flex w-auto items-center gap-1"
           >
             <Button
-              aria-label="Go to previous page"
+              aria-label={labels.previousPage}
               disabled={!hasPrev || isFetching}
               onClick={onPrev}
               size="icon"
@@ -79,7 +81,7 @@ export function PagePagination({
               <ChevronLeftIcon className="size-4" />
             </Button>
             <Button
-              aria-label="Go to next page"
+              aria-label={labels.nextPage}
               disabled={!hasNext || isFetching}
               onClick={onNext}
               size="icon"
@@ -95,14 +97,16 @@ export function PagePagination({
                   {displayStart}-{displayEnd}
                 </>
               ) : (
-                "No items"
+                labels.noItems
               )}
             </div>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground text-sm">Rows per page</span>
+          <span className="text-muted-foreground text-sm">
+            {labels.rowsPerPage}
+          </span>
           <Select
             onValueChange={(value) =>
               onLimitChange?.(Number(value) as 10 | 25 | 50 | 100)

@@ -6,6 +6,7 @@ import {
   parseValue,
   toDateOnlyString,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Input } from "@sparkyidea/ui/components/input";
 import {
   Popover,
@@ -46,6 +47,7 @@ function RangeDatePickerContent({ value, onChange }: RangeDatePickerProps) {
   const [toDraft, setToDraft] = useState<string | null>(null);
   const [fromValid, setFromValid] = useState(true);
   const [toValid, setToValid] = useState(true);
+  const labels = useDataViewLabels();
 
   // Parse values to Date (value is [from, to] array)
   const fromDate = parseValue(value?.[0] ?? undefined);
@@ -139,7 +141,7 @@ function RangeDatePickerContent({ value, onChange }: RangeDatePickerProps) {
           onBlur={handleFromBlur}
           onChange={handleFromChange}
           onKeyDown={handleFromKeyDown}
-          placeholder="Starting"
+          placeholder={labels.rangeStart}
           type="text"
           value={fromDisplay}
         />
@@ -151,7 +153,7 @@ function RangeDatePickerContent({ value, onChange }: RangeDatePickerProps) {
           onBlur={handleToBlur}
           onChange={handleToChange}
           onKeyDown={handleToKeyDown}
-          placeholder="Ending"
+          placeholder={labels.rangeEnd}
           type="text"
           value={toDisplay}
         />
@@ -177,6 +179,7 @@ function RangeDatePickerContent({ value, onChange }: RangeDatePickerProps) {
  */
 function RangeDatePicker({ value, onChange }: RangeDatePickerProps) {
   const [open, setOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   const fromDate = parseValue(value?.[0] ?? undefined);
   const toDate = parseValue(value?.[1] ?? undefined);
@@ -185,7 +188,7 @@ function RangeDatePicker({ value, onChange }: RangeDatePickerProps) {
   // Format display text
   const displayText = hasValue
     ? `${fromDate ? formatDateForDisplay(fromDate) : "..."} - ${toDate ? formatDateForDisplay(toDate) : "..."}`
-    : "Select a range";
+    : labels.selectRange;
 
   return (
     <Popover onOpenChange={setOpen} open={open}>

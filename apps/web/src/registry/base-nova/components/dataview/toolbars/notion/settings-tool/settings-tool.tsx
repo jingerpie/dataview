@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  type DataViewLabels,
+  useDataViewLabels,
   useFilterParams,
   useSortParams,
   useToolbarContext,
@@ -74,18 +76,20 @@ interface SettingsToolProps {
   variant?: "default" | "icon";
 }
 
-const sectionTitles: Record<Exclude<ActiveSection, null>, string> = {
-  visibility: "Property visibility",
-  filter: "Filter",
-  sort: "Sort",
-  column: "Column",
-  "column-property": "Column by",
-  "column-showAs": "Show as",
-  group: "Group",
-  "group-property": "Group by",
-  "group-showAs": "Show as",
-  color: "Color",
-};
+const getSectionTitles = (
+  labels: DataViewLabels
+): Record<Exclude<ActiveSection, null>, string> => ({
+  visibility: labels.propertyVisibility,
+  filter: labels.filter,
+  sort: labels.sort,
+  column: labels.column,
+  "column-property": labels.columnBy,
+  "column-showAs": labels.showAs,
+  group: labels.group,
+  "group-property": labels.groupBy,
+  "group-showAs": labels.showAs,
+  color: labels.color,
+});
 
 /**
  * Settings tool for the Notion toolbar.
@@ -105,6 +109,7 @@ function SettingsTool({
   variant = "default",
 }: SettingsToolProps) {
   const { properties, propertyVisibility } = useToolbarContext();
+  const labels = useDataViewLabels();
 
   const [open, setOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<ActiveSection>(null);
@@ -127,7 +132,15 @@ function SettingsTool({
   const renderTrigger = () => {
     if (variant === "icon") {
       return (
-        <PopoverTrigger render={<Button size="icon" variant="ghost" />}>
+        <PopoverTrigger
+          render={
+            <Button
+              aria-label={labels.openSettings}
+              size="icon"
+              variant="ghost"
+            />
+          }
+        >
           <Settings2 />
         </PopoverTrigger>
       );
@@ -136,7 +149,7 @@ function SettingsTool({
     return (
       <PopoverTrigger render={<Button variant="outline" />}>
         <Settings2 />
-        <span>Settings</span>
+        <span>{labels.settings}</span>
       </PopoverTrigger>
     );
   };
@@ -144,14 +157,14 @@ function SettingsTool({
   const renderMainMenu = () => (
     <Command className="p-0">
       <CommandList>
-        <CommandGroup heading="View settings">
+        <CommandGroup heading={labels.viewSettings}>
           {enableVisibility && (
             <CommandItem
               onSelect={() => setActiveSection("visibility")}
               value="visibility"
             >
               <EyeIcon />
-              <span className="flex-1">Property visibility</span>
+              <span className="flex-1">{labels.propertyVisibility}</span>
               {visibleCount > 0 && (
                 <span className="text-muted-foreground">{visibleCount}</span>
               )}
@@ -165,7 +178,7 @@ function SettingsTool({
               value="filter"
             >
               <FilterIcon />
-              <span className="flex-1">Filter</span>
+              <span className="flex-1">{labels.filter}</span>
               {filterCount > 0 && (
                 <span className="text-muted-foreground">{filterCount}</span>
               )}
@@ -176,7 +189,7 @@ function SettingsTool({
           {enableSort && (
             <CommandItem onSelect={() => setActiveSection("sort")} value="sort">
               <ArrowDownUpIcon />
-              <span className="flex-1">Sort</span>
+              <span className="flex-1">{labels.sort}</span>
               {sortCount > 0 && (
                 <span className="text-muted-foreground">{sortCount}</span>
               )}
@@ -190,7 +203,7 @@ function SettingsTool({
               value="column"
             >
               <ColumnsIcon />
-              <span className="flex-1">Column</span>
+              <span className="flex-1">{labels.column}</span>
               {columnProperty && (
                 <span className="text-muted-foreground">{columnProperty}</span>
               )}
@@ -204,7 +217,7 @@ function SettingsTool({
               value="group"
             >
               <GroupIcon />
-              <span className="flex-1">Group</span>
+              <span className="flex-1">{labels.group}</span>
               {groupProperty && (
                 <span className="text-muted-foreground">{groupProperty}</span>
               )}
@@ -218,7 +231,7 @@ function SettingsTool({
               value="conditional-color"
             >
               <PaletteIcon />
-              <span className="flex-1">Color</span>
+              <span className="flex-1">{labels.color}</span>
               <ChevronRightIcon className="size-4 text-muted-foreground" />
             </CommandItem>
           )}
@@ -335,6 +348,7 @@ function SettingsTool({
         {activeSection && (
           <div className="flex items-center gap-2 px-2 pt-2">
             <Button
+              aria-label={labels.back}
               onClick={() => setActiveSection(getBackTarget())}
               size="icon-xs"
               variant="ghost"
@@ -342,7 +356,7 @@ function SettingsTool({
               <ArrowLeftIcon className="size-4" />
             </Button>
             <span className="font-medium text-sm">
-              {sectionTitles[activeSection]}
+              {getSectionTitles(labels)[activeSection]}
             </span>
           </div>
         )}

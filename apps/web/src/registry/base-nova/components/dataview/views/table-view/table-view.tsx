@@ -14,6 +14,7 @@ import type {
 import {
   DEFAULT_LIMIT,
   useDataViewContext,
+  useDataViewLabels,
   useDisplayProperties,
   useViewSetup,
 } from "@jingerpie/dataview-react";
@@ -130,6 +131,7 @@ export function TableView<
   const stickyEnabled = stickyHeaderProp?.enabled ?? false;
   const stickyOffset = stickyHeaderProp?.offset ?? 0;
   const scrollSync = useScrollSync();
+  const labels = useDataViewLabels();
   const { register: registerScroll } = scrollSync;
 
   // Get data and properties from context
@@ -221,7 +223,7 @@ export function TableView<
         id: "__row_select__",
         header: ({ table }) => (
           <Checkbox
-            aria-label="Select all"
+            aria-label={labels.selectAll}
             checked={table.getIsAllPageRowsSelected()}
             indeterminate={
               !table.getIsAllPageRowsSelected() &&
@@ -234,7 +236,7 @@ export function TableView<
         ),
         cell: ({ row }) => (
           <Checkbox
-            aria-label="Select row"
+            aria-label={labels.selectRow}
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
           />
@@ -249,7 +251,7 @@ export function TableView<
     allColumns.push(...propertyColumns);
 
     return allColumns;
-  }, [displayProperties, properties, enableRowSelection]);
+  }, [displayProperties, properties, enableRowSelection, labels]);
 
   // Generate action bar if bulkActions provided
   const actionBar = useMemo(() => {
@@ -292,7 +294,7 @@ export function TableView<
       <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <p className="font-medium text-destructive">
-          Invalid table configuration
+          {labels.invalidTableConfig}
         </p>
         <p className="mt-2 text-muted-foreground text-sm">
           {validationError || propertyValidationError}

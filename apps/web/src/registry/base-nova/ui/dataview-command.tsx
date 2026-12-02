@@ -183,10 +183,13 @@ function CommandChips({
   children,
   onClearAll,
   showClearAll = true,
+  clearAllLabel = "Clear all",
   ...props
 }: React.ComponentPropsWithRef<"div"> & {
   onClearAll?: () => void;
   showClearAll?: boolean;
+  /** Accessible name for the clear-all button */
+  clearAllLabel?: string;
 }) {
   return (
     <div className="p-1.5 pb-1" data-slot="command-chips-wrapper">
@@ -203,6 +206,7 @@ function CommandChips({
         </div>
         {showClearAll && onClearAll && (
           <Button
+            aria-label={clearAllLabel}
             className="size-5.5 text-muted-foreground"
             data-slot="command-chips-clear"
             onClick={onClearAll}
@@ -222,11 +226,14 @@ function CommandChip({
   showRemove = true,
   onRemove,
   disabled,
+  removeLabel = "Remove",
   ...props
 }: React.ComponentPropsWithRef<"div"> & {
   showRemove?: boolean;
   onRemove?: () => void;
   disabled?: boolean;
+  /** Accessible name for the remove button */
+  removeLabel?: string;
 }) {
   return (
     <div
@@ -241,6 +248,7 @@ function CommandChip({
       {children}
       {showRemove && (
         <Button
+          aria-label={removeLabel}
           className="-ml-1 opacity-50 hover:opacity-100"
           data-slot="command-chip-remove"
           disabled={disabled}

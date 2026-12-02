@@ -7,6 +7,7 @@ import {
 } from "@jingerpie/dataview-core";
 import {
   useAdvanceFilterBuilder,
+  useDataViewLabels,
   useFilterParams,
 } from "@jingerpie/dataview-react";
 import {
@@ -48,6 +49,7 @@ export function SimpleFilterActions({
 }: SimpleFilterActionsProps) {
   const { filter, setFilter, removeFilter } = useFilterParams();
   const openAdvanceFilterBuilder = useAdvanceFilterBuilder().open;
+  const labels = useDataViewLabels();
 
   // Remove this rule from filter array - uses immediate removeFilter
   const handleRemove = useCallback(() => {
@@ -97,16 +99,16 @@ export function SimpleFilterActions({
         render={<Button className={cn("size-6", className)} variant="ghost" />}
       >
         <MoreHorizontalIcon />
-        <span className="sr-only">Actions</span>
+        <span className="sr-only">{labels.actions}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-auto" side="bottom">
         <DropdownMenuItem onClick={handleRemove} variant="destructive">
           <TrashIcon />
-          Delete filter
+          {labels.deleteFilter}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={handleAddToAdvanced}>
           <ListFilterIcon />
-          Add to advanced filter
+          {labels.addToAdvancedFilter}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

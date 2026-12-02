@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  type DataViewLabels,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
 import { cn } from "@/lib/utils";
 import {
   Select,
@@ -10,9 +14,9 @@ import {
   SelectValue,
 } from "@/registry/base-nova/ui/dataview-select";
 
-const DIRECTION_ITEMS = [
-  { label: "Ascending", value: "asc" },
-  { label: "Descending", value: "desc" },
+const getDirectionItems = (labels: DataViewLabels) => [
+  { label: labels.ascending, value: "asc" },
+  { label: labels.descending, value: "desc" },
 ];
 
 interface DirectionPickerProps {
@@ -32,9 +36,12 @@ function DirectionPicker({
   onValueChange,
   className,
 }: DirectionPickerProps) {
+  const labels = useDataViewLabels();
+  const directionItems = getDirectionItems(labels);
+
   return (
     <Select
-      items={DIRECTION_ITEMS}
+      items={directionItems}
       onValueChange={(v) => onValueChange(v as "asc" | "desc")}
       value={value}
     >
@@ -43,7 +50,7 @@ function DirectionPicker({
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
-          {DIRECTION_ITEMS.map((item) => (
+          {directionItems.map((item) => (
             <SelectItem key={item.value} value={item.value}>
               {item.label}
             </SelectItem>

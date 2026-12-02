@@ -1,6 +1,7 @@
 "use client";
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   Popover,
   PopoverContent,
@@ -38,6 +39,7 @@ function AdvancedFilterPicker({
   onPropertyChange,
 }: AdvancedFilterPickerProps) {
   const [open, setOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   // Filter out formula/button properties and sort alphabetically
   const availableProperties = useMemo(() => {
@@ -65,15 +67,15 @@ function AdvancedFilterPicker({
             <span>{value.name ?? String(value.id)}</span>
           </>
         ) : (
-          "Select property..."
+          labels.selectProperty
         )}
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-56 p-0">
         <Command className="p-0">
-          <CommandInput placeholder="Filter by..." />
+          <CommandInput placeholder={labels.filterBy} />
           <CommandList>
-            <CommandEmpty>No properties found.</CommandEmpty>
+            <CommandEmpty>{labels.noProperties}</CommandEmpty>
             <CommandGroup>
               {availableProperties.map((property) => (
                 <CommandItem

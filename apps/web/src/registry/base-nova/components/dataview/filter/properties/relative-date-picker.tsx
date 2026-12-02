@@ -6,6 +6,10 @@ import {
   type RelativeToTodayValue,
   type RelativeUnit,
 } from "@jingerpie/dataview-core";
+import {
+  type DataViewLabels,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
 import { Input } from "@sparkyidea/ui/components/input";
 import { useState } from "react";
 import { Calendar } from "@/registry/base-nova/ui/dataview-calendar";
@@ -25,17 +29,17 @@ interface RelativeDatePickerProps {
   value: RelativeToTodayValue | undefined;
 }
 
-const directionItems = [
-  { label: "Past", value: "past" },
-  { label: "This", value: "this" },
-  { label: "Next", value: "next" },
+const getDirectionItems = (labels: DataViewLabels) => [
+  { label: labels.relativePast, value: "past" },
+  { label: labels.relativeThis, value: "this" },
+  { label: labels.relativeNext, value: "next" },
 ];
 
-const unitItems = [
-  { label: "day", value: "day" },
-  { label: "week", value: "week" },
-  { label: "month", value: "month" },
-  { label: "year", value: "year" },
+const getUnitItems = (labels: DataViewLabels) => [
+  { label: labels.unitDay, value: "day" },
+  { label: labels.unitWeek, value: "week" },
+  { label: labels.unitMonth, value: "month" },
+  { label: labels.unitYear, value: "year" },
 ];
 
 // ============================================================================
@@ -55,6 +59,9 @@ function RelativeDateDropdowns({
 }: RelativeDateDropdownsProps) {
   // Value is [direction, count, unit]
   const [direction, count, unit] = value ?? ["this", 1, "week"];
+  const labels = useDataViewLabels();
+  const directionItems = getDirectionItems(labels);
+  const unitItems = getUnitItems(labels);
 
   // Show count input only for past/next (not "this")
   const showCount = direction !== "this";

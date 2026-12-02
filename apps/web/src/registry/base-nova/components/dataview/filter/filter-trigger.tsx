@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   Popover,
   PopoverContent,
@@ -51,6 +52,7 @@ function FilterTrigger({
   onOpenChange,
 }: FilterTriggerProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   // Support both controlled and uncontrolled modes
   const isControlled = controlledOpen !== undefined;
@@ -65,19 +67,27 @@ function FilterTrigger({
         return (
           <PopoverTrigger render={<Button size="sm" variant="ghost" />}>
             <PlusIcon />
-            <span>Filter</span>
+            <span>{labels.filter}</span>
           </PopoverTrigger>
         );
 
       case "icon":
         return (
-          <PopoverTrigger render={<Button size="icon" variant="ghost" />}>
+          <PopoverTrigger
+            render={
+              <Button
+                aria-label={labels.openFilter}
+                size="icon"
+                variant="ghost"
+              />
+            }
+          >
             <ListFilterIcon />
           </PopoverTrigger>
         );
 
       default: {
-        const ruleText = count === 1 ? "1 rule" : `${count} rules`;
+        const ruleText = labels.ruleCount(count);
         return (
           <PopoverTrigger
             render={

@@ -1,6 +1,9 @@
 "use client";
 
-import { useToolbarContext } from "@jingerpie/dataview-react";
+import {
+  useDataViewLabels,
+  useToolbarContext,
+} from "@jingerpie/dataview-react";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
 import {
   Command,
@@ -26,6 +29,7 @@ function SettingsVisibility({
 }: SettingsVisibilityProps) {
   const { properties, propertyVisibility, toggleProperty } =
     useToolbarContext();
+  const labels = useDataViewLabels();
 
   // Filter out hidden and excluded properties
   const availableProperties = properties.filter(
@@ -36,8 +40,8 @@ function SettingsVisibility({
 
   return (
     <Command className="p-0">
-      <CommandInput placeholder="Search properties..." />
-      <CommandEmpty>No properties found.</CommandEmpty>
+      <CommandInput placeholder={labels.searchProperties} />
+      <CommandEmpty>{labels.noProperties}</CommandEmpty>
       <CommandList>
         <CommandGroup>
           {availableProperties.map((property) => {

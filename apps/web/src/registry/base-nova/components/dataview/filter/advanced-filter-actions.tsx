@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,28 +34,30 @@ export function AdvancedFilterActions({
   onUnwrap,
   className,
 }: AdvancedFilterActionsProps) {
+  const labels = useDataViewLabels();
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={<Button className={className} size="icon" variant="ghost" />}
       >
         <MoreHorizontalIcon className="size-4" />
-        <span className="sr-only">Actions</span>
+        <span className="sr-only">{labels.actions}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto">
         <DropdownMenuItem onClick={onRemove} variant="destructive">
           <TrashIcon className="size-4" />
-          <span>Remove</span>
+          <span>{labels.remove}</span>
         </DropdownMenuItem>
         <DropdownMenuItem onClick={onDuplicate}>
           <CopyIcon className="size-4" />
-          <span>Duplicate</span>
+          <span>{labels.duplicate}</span>
         </DropdownMenuItem>
 
         {onUnwrap && (
           <DropdownMenuItem onClick={onUnwrap}>
             <Repeat2 className="size-4" />
-            <span>Unwrap group</span>
+            <span>{labels.unwrapGroup}</span>
           </DropdownMenuItem>
         )}
 
@@ -62,9 +65,9 @@ export function AdvancedFilterActions({
           <DropdownMenuItem onClick={onWrapInGroup}>
             <Repeat2 className="size-4" />
             <div className="flex flex-col">
-              <span>Wrap in group</span>
+              <span>{labels.wrapInGroup}</span>
               <span className="text-muted-foreground text-xs">
-                Create a filter group around this
+                {labels.wrapInGroupDescription}
               </span>
             </div>
           </DropdownMenuItem>

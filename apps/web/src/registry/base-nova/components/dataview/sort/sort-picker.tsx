@@ -1,7 +1,7 @@
 "use client";
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
-import { useSortParams } from "@jingerpie/dataview-react";
+import { useDataViewLabels, useSortParams } from "@jingerpie/dataview-react";
 import { useCallback, useMemo } from "react";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 import {
@@ -34,6 +34,7 @@ interface SortPickerProps {
  */
 function SortPicker({ properties, onAddSort }: SortPickerProps) {
   const { sort: sorts, addSort } = useSortParams();
+  const labels = useDataViewLabels();
 
   // Get already-used property IDs
   const usedPropertyIds = useMemo(() => sorts.map((s) => s.property), [sorts]);
@@ -63,8 +64,8 @@ function SortPicker({ properties, onAddSort }: SortPickerProps) {
 
   return (
     <Command className="p-0">
-      <CommandInput placeholder="Sort by..." />
-      <CommandEmpty>No properties found.</CommandEmpty>
+      <CommandInput placeholder={labels.sortBy} />
+      <CommandEmpty>{labels.noProperties}</CommandEmpty>
       <CommandList>
         <CommandGroup>
           {availableProperties.map((property) => (

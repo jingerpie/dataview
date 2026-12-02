@@ -5,6 +5,7 @@ import type {
   ChartDataPoint,
   GridLineType,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   CartesianGrid,
   Line,
@@ -50,6 +51,7 @@ export function LineChartInner({
   groupKeys = [],
 }: LineChartInnerProps) {
   const isMultiSeries = groupKeys.length > 0;
+  const labels = useDataViewLabels();
 
   const {
     legendProps: lineProps,
@@ -77,7 +79,7 @@ export function LineChartInner({
       })()
     : {
         value: {
-          label: "Value",
+          label: labels.chartValue,
           color: colors[0],
         },
       };
@@ -114,7 +116,7 @@ export function LineChartInner({
             label={
               axisName === "xAxis" || axisName === "both"
                 ? {
-                    value: xAxisLabel || "Missing X Axis Label",
+                    value: xAxisLabel || labels.missingXAxisLabel,
                     position: "insideBottom",
                     offset: -16,
                     style: { textAnchor: "middle" },
@@ -132,7 +134,7 @@ export function LineChartInner({
             label={
               axisName === "yAxis" || axisName === "both"
                 ? {
-                    value: yAxisLabel || "Missing Y Axis Label",
+                    value: yAxisLabel || labels.missingYAxisLabel,
                     angle: -90,
                     position: "insideLeft",
                     offset: 0,

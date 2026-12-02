@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { SearchX } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,8 @@ interface EmptyStateProps {
  * Shows when there's no data to display
  */
 export function EmptyState({ className }: EmptyStateProps) {
+  const labels = useDataViewLabels();
+
   return (
     <div
       className={cn(
@@ -22,10 +25,12 @@ export function EmptyState({ className }: EmptyStateProps) {
       <div className="mb-4 rounded-full bg-muted p-3">
         <SearchX className="h-6 w-6 text-muted-foreground" />
       </div>
-      <h3 className="font-semibold text-lg">No Data Found</h3>
-      <p className="mt-2 max-w-sm text-muted-foreground text-sm">
-        There is no data to show you right now
-      </p>
+      <h3 className="font-semibold text-lg">{labels.emptyTitle}</h3>
+      {labels.emptyDescription && (
+        <p className="mt-2 max-w-sm text-muted-foreground text-sm">
+          {labels.emptyDescription}
+        </p>
+      )}
     </div>
   );
 }

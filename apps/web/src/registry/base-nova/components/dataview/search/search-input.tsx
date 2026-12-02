@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Input } from "@sparkyidea/ui/components/input";
 import { SearchIcon, XIcon } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
@@ -35,10 +36,11 @@ interface SearchInputProps {
 export function SearchInput({
   value,
   onChange,
-  placeholder = "Type to search...",
+  placeholder,
   className,
   variant = "default",
 }: SearchInputProps) {
+  const labels = useDataViewLabels();
   const [expanded, setExpanded] = useState(false);
   const [localValue, setLocalValue] = useState(value);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -107,7 +109,7 @@ export function SearchInput({
   if (!expanded) {
     return variant === "icon" ? (
       <Button
-        aria-label="Open search"
+        aria-label={labels.openSearch}
         className={className}
         onClick={handleExpand}
         size="icon"
@@ -117,13 +119,13 @@ export function SearchInput({
       </Button>
     ) : (
       <Button
-        aria-label="Open search"
+        aria-label={labels.openSearch}
         className={className}
         onClick={handleExpand}
         variant="outline"
       >
         <SearchIcon className="size-4" />
-        <span>Search</span>
+        <span>{labels.search}</span>
       </Button>
     );
   }
@@ -143,14 +145,14 @@ export function SearchInput({
         onBlur={handleBlur}
         onChange={(e) => handleChange(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder}
+        placeholder={placeholder ?? labels.searchPlaceholder}
         ref={inputRef}
         type="text"
         value={localValue}
       />
       {localValue && (
         <Button
-          aria-label="Clear search"
+          aria-label={labels.clearSearch}
           className="absolute right-1"
           onClick={handleClear}
           size="icon-sm"

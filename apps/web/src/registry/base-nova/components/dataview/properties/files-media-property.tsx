@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Skeleton } from "@sparkyidea/ui/components/skeleton";
 import { FileIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -20,12 +21,14 @@ export function FilesMediaProperty({
   value,
   className,
 }: FilesMediaPropertyProps) {
+  const labels = useDataViewLabels();
+
   if (!value) {
     return null;
   }
 
   if (typeof value === "string") {
-    return renderFile(value, className);
+    return renderFile(value, labels.openFile, className);
   }
 
   if (Array.isArray(value)) {
@@ -37,7 +40,7 @@ export function FilesMediaProperty({
       <div className={cn("flex gap-2", className)}>
         {value.map((url) => (
           <div className="shrink-0" key={url}>
-            {renderFile(url)}
+            {renderFile(url, labels.openFile)}
           </div>
         ))}
       </div>
@@ -47,10 +50,11 @@ export function FilesMediaProperty({
   return <span className={cn("text-sm", className)}>{String(value)}</span>;
 }
 
-function renderFile(url: string, className?: string) {
+function renderFile(url: string, fileLabel: string, className?: string) {
   if (!checkIsImage(url)) {
     return (
       <a
+        aria-label={fileLabel}
         className={cn(
           "inline-flex h-[26px] w-[26px] items-center justify-center rounded border border-border bg-muted hover:bg-muted/80",
           className
@@ -75,6 +79,7 @@ interface ImageThumbnailProps {
 
 function ImageThumbnail({ url, className }: ImageThumbnailProps) {
   const Image = useDataViewImage();
+  const labels = useDataViewLabels();
   const [isLoaded, setIsLoaded] = useState(false);
   const linkRef = useRef<HTMLAnchorElement>(null);
 
@@ -101,7 +106,7 @@ function ImageThumbnail({ url, className }: ImageThumbnailProps) {
     >
       {!isLoaded && <Skeleton className="absolute inset-0 rounded" />}
       <Image
-        alt="Media"
+        alt={labels.media}
         className={cn(
           "h-[26px] w-auto object-contain transition-opacity",
           isLoaded ? "opacity-100" : "opacity-0"

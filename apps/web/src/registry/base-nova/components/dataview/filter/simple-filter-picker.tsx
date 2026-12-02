@@ -4,6 +4,7 @@ import type { PropertyMeta } from "@jingerpie/dataview-core";
 import { createRuleFromProperty, isWhereRule } from "@jingerpie/dataview-core";
 import {
   useAdvanceFilterBuilder,
+  useDataViewLabels,
   useFilterParams,
 } from "@jingerpie/dataview-react";
 import { PlusIcon } from "lucide-react";
@@ -48,6 +49,7 @@ function SimpleFilterPicker({
 }: SimpleFilterPickerProps) {
   const { filter, addFilter } = useFilterParams();
   const { open: openAdvancedFilter } = useAdvanceFilterBuilder();
+  const labels = useDataViewLabels();
 
   // Get used property IDs from current simple filters
   const usedPropertyIds = useMemo(() => {
@@ -106,8 +108,8 @@ function SimpleFilterPicker({
 
   return (
     <Command className="p-0">
-      <CommandInput placeholder="Filter by..." />
-      <CommandEmpty>No properties found.</CommandEmpty>
+      <CommandInput placeholder={labels.filterBy} />
+      <CommandEmpty>{labels.noProperties}</CommandEmpty>
       <CommandList>
         <CommandGroup>
           {availableProperties.map((property) => (
@@ -128,7 +130,7 @@ function SimpleFilterPicker({
       <CommandGroup>
         <CommandItem onSelect={handleAdvancedClick}>
           <PlusIcon />
-          <span>Add advanced filter</span>
+          <span>{labels.addAdvancedFilter}</span>
         </CommandItem>
       </CommandGroup>
     </Command>

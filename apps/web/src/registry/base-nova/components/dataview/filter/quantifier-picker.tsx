@@ -2,6 +2,10 @@
 
 import type { Quantifier } from "@jingerpie/dataview-core";
 import {
+  type DataViewLabels,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -17,10 +21,12 @@ import {
   CommandList,
 } from "@/registry/base-nova/ui/dataview-command";
 
-const QUANTIFIER_OPTIONS: { label: string; value: Quantifier }[] = [
-  { label: "Any", value: "any" },
-  { label: "None", value: "none" },
-  { label: "Every", value: "every" },
+const getQuantifierOptions = (
+  labels: DataViewLabels
+): { label: string; value: Quantifier }[] => [
+  { label: labels.quantifierAny, value: "any" },
+  { label: labels.quantifierNone, value: "none" },
+  { label: labels.quantifierEvery, value: "every" },
 ];
 
 interface QuantifierPickerProps {
@@ -38,7 +44,9 @@ function QuantifierPicker({
   className,
 }: QuantifierPickerProps) {
   const [open, setOpen] = useState(false);
-  const selected = QUANTIFIER_OPTIONS.find((o) => o.value === quantifier);
+  const labels = useDataViewLabels();
+  const quantifierOptions = getQuantifierOptions(labels);
+  const selected = quantifierOptions.find((o) => o.value === quantifier);
 
   const handleSelect = (value: Quantifier) => {
     onQuantifierChange(value);
@@ -68,7 +76,7 @@ function QuantifierPicker({
         <Command className="p-0" value={selected?.label}>
           <CommandList>
             <CommandGroup>
-              {QUANTIFIER_OPTIONS.map((option) => (
+              {quantifierOptions.map((option) => (
                 <CommandItem
                   key={option.value}
                   onSelect={() => handleSelect(option.value)}

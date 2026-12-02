@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Loader2 } from "lucide-react";
 import { useLoadMoreSentinel } from "@/registry/base-nova/hooks/dataview/use-load-more-sentinel";
 
@@ -16,6 +17,7 @@ export function InfiniteScrollGroupsSentinel({
   onLoadMore,
 }: InfiniteScrollGroupsSentinelProps) {
   const ref = useLoadMoreSentinel({ hasNext, isFetching, onLoadMore });
+  const labels = useDataViewLabels();
 
   if (!(hasNext || isFetching)) {
     return null;
@@ -26,7 +28,7 @@ export function InfiniteScrollGroupsSentinel({
       {isFetching && (
         <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="size-4 animate-spin" />
-          <span className="text-sm">Loading more groups...</span>
+          <span className="text-sm">{labels.loadingMoreGroups}</span>
         </div>
       )}
     </div>

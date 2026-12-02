@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   Popover,
   PopoverContent,
@@ -49,6 +50,7 @@ function SortTrigger({
   onOpenChange,
 }: SortTriggerProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   // Support both controlled and uncontrolled modes
   const isControlled = controlledOpen !== undefined;
@@ -63,19 +65,27 @@ function SortTrigger({
         return (
           <PopoverTrigger render={<Button variant="outline" />}>
             <PlusIcon />
-            <span>Sort</span>
+            <span>{labels.sort}</span>
           </PopoverTrigger>
         );
 
       case "icon":
         return (
-          <PopoverTrigger render={<Button size="icon" variant="ghost" />}>
+          <PopoverTrigger
+            render={
+              <Button
+                aria-label={labels.openSort}
+                size="icon"
+                variant="ghost"
+              />
+            }
+          >
             <SortAscIcon />
           </PopoverTrigger>
         );
 
       default: {
-        const sortText = count === 1 ? "1 sort" : `${count} sorts`;
+        const sortText = labels.sortCount(count);
         return (
           <PopoverTrigger
             render={

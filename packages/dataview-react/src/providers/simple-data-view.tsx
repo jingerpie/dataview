@@ -9,6 +9,7 @@ import type {
 import { type ReactNode, useCallback, useMemo } from "react";
 import { DataViewProvider, type DefaultsConfig } from "./data-view-provider";
 import type { DataViewStateAdapter } from "./data-view-state";
+import type { DataViewLabels } from "./labels-context";
 
 /**
  * Shorthand group config that omits `propertyType`; the provider infers it
@@ -64,6 +65,8 @@ export interface SimpleDataViewProviderProps<
   defaults?: Omit<DefaultsConfig, "group" | "limit"> & {
     group?: SimpleGroupConfig;
   };
+  /** Override any user-facing string. See DataViewProvider. */
+  labels?: Partial<DataViewLabels>;
   properties: TProperties;
   propertyVisibility?: TProperties[number]["id"][];
   /** Where view state lives. See DataViewProvider. */
@@ -78,6 +81,7 @@ export function SimpleDataViewProvider<
   children,
   data,
   defaults,
+  labels,
   properties,
   propertyVisibility,
   state,
@@ -297,6 +301,7 @@ export function SimpleDataViewProvider<
     <DataViewProvider
       controller={controller}
       defaults={mergedDefaults}
+      labels={labels}
       properties={properties}
       propertyVisibility={propertyVisibility}
       state={state}

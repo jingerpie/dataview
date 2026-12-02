@@ -2,7 +2,9 @@
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
 import {
+  type DataViewLabels,
   type GroupingMode,
+  useDataViewLabels,
   useGroupingParams,
 } from "@jingerpie/dataview-react";
 import {
@@ -36,24 +38,23 @@ interface GroupEditorProps {
 // Property types that support "Show As" options
 type ShowAsGroupType = "status" | "date" | "text" | "number";
 
-const SHOW_AS_OPTIONS: Record<
-  ShowAsGroupType,
-  { value: string; label: string }[]
-> = {
+const getShowAsOptions = (
+  labels: DataViewLabels
+): Record<ShowAsGroupType, { value: string; label: string }[]> => ({
   status: [
-    { value: "option", label: "Option" },
-    { value: "group", label: "Group" },
+    { value: "option", label: labels.showAsOption },
+    { value: "group", label: labels.showAsGroup },
   ],
   date: [
-    { value: "day", label: "Day" },
-    { value: "week", label: "Week" },
-    { value: "month", label: "Month" },
-    { value: "year", label: "Year" },
-    { value: "relative", label: "Relative" },
+    { value: "day", label: labels.showAsDay },
+    { value: "week", label: labels.showAsWeek },
+    { value: "month", label: labels.showAsMonth },
+    { value: "year", label: labels.showAsYear },
+    { value: "relative", label: labels.showAsRelative },
   ],
   text: [
-    { value: "exact", label: "Exact" },
-    { value: "alphabetical", label: "Alphabetical" },
+    { value: "exact", label: labels.showAsExact },
+    { value: "alphabetical", label: labels.showAsAlphabetical },
   ],
   number: [
     { value: "1", label: "1s" },
@@ -61,12 +62,14 @@ const SHOW_AS_OPTIONS: Record<
     { value: "100", label: "100s" },
     { value: "1000", label: "1000s" },
   ],
-};
+});
 
-const SORT_ORDER_LABELS: Record<string, string> = {
-  asc: "Ascending",
-  desc: "Descending",
-};
+const getSortOrderLabels = (
+  labels: DataViewLabels
+): Record<string, string> => ({
+  asc: labels.ascending,
+  desc: labels.descending,
+});
 
 /**
  * Group editor showing all group settings.
@@ -80,13 +83,14 @@ const SORT_ORDER_LABELS: Record<string, string> = {
  * Can be used for both primary group and sub-group via the `mode` prop.
  */
 function GroupEditor({
-  label = "Group by",
+  label,
   mode = "group",
   onGroupByClick,
   onShowAsClick,
   properties = [],
 }: GroupEditorProps) {
   const [sortOpen, setSortOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   const { config, property, type, sortOrder, hideEmpty, setHideEmpty } =
     useGroupingParams(mode);
@@ -97,12 +101,13 @@ function GroupEditor({
     : null;
 
   // Get display name for current group
-  const groupName = selectedProperty?.name ?? property ?? "None";
+  const groupName = selectedProperty?.name ?? property ?? labels.none;
 
   // Get show-as options based on group type
+  const allShowAsOptions = getShowAsOptions(labels);
   const showAsOptions =
-    type && type in SHOW_AS_OPTIONS
-      ? SHOW_AS_OPTIONS[type as ShowAsGroupType]
+    type && type in allShowAsOptions
+      ? allShowAsOptions[type as ShowAsGroupType]
       : null;
 
   // Get current show-as value using canonical propertyType discriminant
@@ -131,7 +136,7 @@ function GroupEditor({
     currentShowAs;
 
   // Get current sort order label
-  const currentSortLabel = SORT_ORDER_LABELS[sortOrder] ?? sortOrder;
+  const currentSortLabel = getSortOrderLabels(labels)[sortOrder] ?? sortOrder;
 
   return (
     <Command className="p-0">
@@ -139,7 +144,7 @@ function GroupEditor({
         <CommandGroup>
           {/* Group by property */}
           <CommandItem onSelect={onGroupByClick} value="group-by">
-            <span className="flex-1">{label}</span>
+            <span className="flex-1">{label ?? labels.groupBy}</span>
             <span className="text-muted-foreground text-sm">{groupName}</span>
             <ChevronRightIcon className="size-4 text-muted-foreground" />
           </CommandItem>
@@ -147,7 +152,7 @@ function GroupEditor({
           {/* Show As (only for types that support it) */}
           {showAsOptions && (
             <CommandItem onSelect={onShowAsClick} value="show-as">
-              <span className="flex-1">Show as</span>
+              <span className="flex-1">{labels.showAs}</span>
               <span className="text-muted-foreground text-sm">
                 {currentShowAsLabel}
               </span>
@@ -166,7 +171,7 @@ function GroupEditor({
                 />
               }
             >
-              <span className="flex-1">Sort</span>
+              <span className="flex-1">{labels.sort}</span>
               <span className="text-muted-foreground text-sm">
                 {currentSortLabel}
               </span>
@@ -185,7 +190,7 @@ function GroupEditor({
             onSelect={() => setHideEmpty(!hideEmpty)}
             value="hide-empty"
           >
-            <span className="flex-1">Hide empty groups</span>
+            <span className="flex-1">{labels.hideEmptyGroups}</span>
             <div
               className={`h-5 w-9 rounded-full transition-colors ${
                 hideEmpty ? "bg-primary" : "bg-muted"

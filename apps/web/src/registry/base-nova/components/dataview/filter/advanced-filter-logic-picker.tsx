@@ -1,6 +1,10 @@
 "use client";
 
 import {
+  type DataViewLabels,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
+import {
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -16,10 +20,19 @@ import {
   CommandList,
 } from "@/registry/base-nova/ui/dataview-command";
 
-const LOGIC_OPTIONS = [
-  { value: "and", label: "And", description: "All filters must match" },
-  { value: "or", label: "Or", description: "At least one filter must match" },
-] as const;
+const getLogicOptions = (labels: DataViewLabels) =>
+  [
+    {
+      value: "and",
+      label: labels.logicAnd,
+      description: labels.logicAndDescription,
+    },
+    {
+      value: "or",
+      label: labels.logicOr,
+      description: labels.logicOrDescription,
+    },
+  ] as const;
 
 interface LogicPickerProps {
   /** Additional class names */
@@ -48,6 +61,8 @@ function LogicPicker({
   className,
 }: LogicPickerProps) {
   const [open, setOpen] = useState(false);
+  const labels = useDataViewLabels();
+  const logicOptions = getLogicOptions(labels);
 
   // First item shows "Where"
   if (isFirst) {
@@ -58,7 +73,7 @@ function LogicPicker({
           className
         )}
       >
-        Where
+        {labels.where}
       </span>
     );
   }
@@ -68,16 +83,16 @@ function LogicPicker({
     return (
       <span
         className={cn(
-          "inline-flex min-w-17 items-center justify-end pr-2 font-medium text-muted-foreground text-sm capitalize",
+          "inline-flex min-w-17 items-center justify-end pr-2 font-medium text-muted-foreground text-sm",
           className
         )}
       >
-        {logic}
+        {logic === "and" ? labels.logicAnd : labels.logicOr}
       </span>
     );
   }
 
-  const selected = LOGIC_OPTIONS.find((opt) => opt.value === logic);
+  const selected = logicOptions.find((opt) => opt.value === logic);
 
   const handleSelect = (value: string) => {
     onLogicChange(value as "and" | "or");
@@ -97,7 +112,7 @@ function LogicPicker({
         <Command className="p-0" value={selected?.label}>
           <CommandList>
             <CommandGroup>
-              {LOGIC_OPTIONS.map((option) => (
+              {logicOptions.map((option) => (
                 <CommandItem
                   className="flex flex-col items-start gap-0"
                   key={option.value}

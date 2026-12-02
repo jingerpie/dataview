@@ -5,6 +5,7 @@ import type {
   ChartDataPoint,
   GridLineType,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { useMemo } from "react";
 import {
   Bar,
@@ -52,6 +53,7 @@ export function VerticalBarChartInner({
   showLegend = true,
 }: VerticalBarChartInnerProps) {
   const isStacked = groupKeys.length > 0;
+  const labels = useDataViewLabels();
   const chartData = data;
 
   const {
@@ -80,7 +82,7 @@ export function VerticalBarChartInner({
       })()
     : (() => {
         const config: Record<string, { label: string; color?: string }> = {
-          value: { label: "Value" },
+          value: { label: labels.chartValue },
         };
         for (let index = 0; index < data.length; index++) {
           const item = data[index];
@@ -141,7 +143,7 @@ export function VerticalBarChartInner({
             label={
               axisName === "xAxis" || axisName === "both"
                 ? {
-                    value: xAxisLabel || "Missing X Axis Label",
+                    value: xAxisLabel || labels.missingXAxisLabel,
                     position: "insideBottom",
                     offset: -16,
                     style: { textAnchor: "middle" },
@@ -158,7 +160,7 @@ export function VerticalBarChartInner({
             label={
               axisName === "yAxis" || axisName === "both"
                 ? {
-                    value: yAxisLabel || "Missing Y Axis Label",
+                    value: yAxisLabel || labels.missingYAxisLabel,
                     angle: -90,
                     position: "insideLeft",
                     offset: 0,

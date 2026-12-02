@@ -1,7 +1,9 @@
 "use client";
 
 import {
+  type DataViewLabels,
   type GroupingMode,
+  useDataViewLabels,
   useGroupingParams,
 } from "@jingerpie/dataview-react";
 import { CheckIcon } from "lucide-react";
@@ -15,9 +17,11 @@ import {
 
 type GroupSortOrder = "asc" | "desc";
 
-const DIRECTION_OPTIONS: { value: GroupSortOrder; label: string }[] = [
-  { value: "asc", label: "Ascending" },
-  { value: "desc", label: "Descending" },
+const getDirectionOptions = (
+  labels: DataViewLabels
+): { value: GroupSortOrder; label: string }[] => [
+  { value: "asc", label: labels.ascending },
+  { value: "desc", label: labels.descending },
 ];
 
 interface GroupDirectionPickerProps {
@@ -42,6 +46,7 @@ function GroupDirectionPicker({
   onSetDirection,
 }: GroupDirectionPickerProps) {
   const { sortOrder, setSortOrder } = useGroupingParams(mode);
+  const labels = useDataViewLabels();
 
   const handleSelect = useCallback(
     (direction: GroupSortOrder) => {
@@ -55,7 +60,7 @@ function GroupDirectionPicker({
     <Command className="p-0">
       <CommandList>
         <CommandGroup>
-          {DIRECTION_OPTIONS.map((option) => (
+          {getDirectionOptions(labels).map((option) => (
             <CommandItem
               key={option.value}
               onSelect={() => handleSelect(option.value)}

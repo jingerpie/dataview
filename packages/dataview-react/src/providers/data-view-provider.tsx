@@ -29,6 +29,7 @@ import {
   type PaginationOutput,
 } from "./data-view-context";
 import type { DataViewStateAdapter } from "./data-view-state";
+import { type DataViewLabels, LabelsProvider } from "./labels-context";
 import { InfiniteQueryBridge, PageQueryBridge } from "./query-bridge";
 import { QueryParamsProvider } from "./query-params-context";
 import { ToolbarContextProvider } from "./toolbar-context";
@@ -111,6 +112,8 @@ export interface DataViewProviderProps<
   counts?: Partial<ViewCounts>;
   /** URL defaults - values used when URL has no corresponding parameter */
   defaults?: DefaultsConfig;
+  /** Override any user-facing string the DataView UI renders. */
+  labels?: Partial<DataViewLabels>;
   properties: TProperties;
   propertyVisibility?: TProperties[number]["id"][];
   /**
@@ -141,6 +144,7 @@ export function DataViewProvider<
   controller,
   counts,
   defaults,
+  labels,
   properties,
   propertyVisibility,
   state,
@@ -188,7 +192,7 @@ export function DataViewProvider<
     >
       <ToolbarContextProvider properties={propertyMetas}>
         <DataViewSetupContext.Provider value={setup}>
-          {children}
+          <LabelsProvider labels={labels}>{children}</LabelsProvider>
         </DataViewSetupContext.Provider>
       </ToolbarContextProvider>
     </QueryParamsProvider>

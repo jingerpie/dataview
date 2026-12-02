@@ -4,6 +4,7 @@ import type {
   ChartDataPoint,
   DataLabelFormatType,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { useMemo } from "react";
 import {
   Cell,
@@ -38,6 +39,7 @@ export function DonutChartInner({
   dataLabelFormat = "none",
 }: DonutChartInnerProps) {
   const groupKeys = data.map((item) => item.name);
+  const labels = useDataViewLabels();
 
   const {
     legendProps: pieProps,
@@ -176,7 +178,7 @@ export function DonutChartInner({
                           x={viewBox.cx}
                           y={(viewBox.cy || 0) + 24}
                         >
-                          Total
+                          {labels.chartTotal}
                         </tspan>
                       </text>
                     );

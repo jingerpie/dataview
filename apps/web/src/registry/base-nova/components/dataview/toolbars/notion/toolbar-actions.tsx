@@ -2,6 +2,7 @@
 
 import type { GroupConfigInput, PropertyMeta } from "@jingerpie/dataview-core";
 import {
+  useDataViewLabels,
   useQueryParamsState,
   useSearchParams,
   useToolbarContext,
@@ -73,7 +74,7 @@ interface NotionToolbarActionsProps {
  * ```
  */
 export function NotionToolbarActions({
-  "aria-label": ariaLabel = "View controls",
+  "aria-label": ariaLabel,
   className,
   columnProperty,
   enableColumn = false,
@@ -85,6 +86,7 @@ export function NotionToolbarActions({
   properties: propProperties,
 }: NotionToolbarActionsProps) {
   const { properties: ctxProperties, toggleChipsRow } = useToolbarContext();
+  const labels = useDataViewLabels();
   // Get query params (group, column) from QueryParamsContext
   const queryParams = useQueryParamsState();
 
@@ -123,7 +125,7 @@ export function NotionToolbarActions({
 
   return (
     <div
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? labels.toolbar}
       aria-orientation="horizontal"
       className={cn("flex items-center", className)}
       role="toolbar"
@@ -137,12 +139,7 @@ export function NotionToolbarActions({
       )}
 
       {enableSearch && (
-        <SearchInput
-          onChange={onSearchChange}
-          placeholder="Type to search..."
-          value={search}
-          variant="icon"
-        />
+        <SearchInput onChange={onSearchChange} value={search} variant="icon" />
       )}
 
       {enableSettings && (

@@ -7,6 +7,7 @@ import {
   resolveCardPins,
   resolveShowName,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Card, CardContent } from "@sparkyidea/ui/components/card";
 import { ImageIcon } from "lucide-react";
 import { useMemo } from "react";
@@ -101,6 +102,7 @@ export function DataCard<TData>({
   className,
 }: DataCardProps<TData>) {
   const Image = useDataViewImage();
+  const labels = useDataViewLabels();
   const isCompact = cardLayout === "compact";
   // Handle cardPreview - resolve through property.id for correct data access
   const previewProperty = cardPreview
@@ -170,7 +172,7 @@ export function DataCard<TData>({
               alt={String(
                 (item as Record<string, unknown>).title ??
                   (item as Record<string, unknown>).name ??
-                  "Preview image"
+                  labels.previewImage
               )}
               className={cn(
                 "absolute inset-0 h-full w-full transition-opacity",

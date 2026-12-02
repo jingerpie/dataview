@@ -5,7 +5,10 @@ import type {
   PropertyMeta,
   WhereRule,
 } from "@jingerpie/dataview-core";
-import { useDebouncedCallback } from "@jingerpie/dataview-react";
+import {
+  useDataViewLabels,
+  useDebouncedCallback,
+} from "@jingerpie/dataview-react";
 import { Input } from "@sparkyidea/ui/components/input";
 import { useEffect, useRef, useState } from "react";
 
@@ -131,6 +134,7 @@ function TextAdvanceFilter({
 }: TextFilterValueProps) {
   const isNumber = property.type === "number";
   const scale = getScale(property);
+  const labels = useDataViewLabels();
   const displayValue = isNumber
     ? toDisplayValue(rule.value, scale)
     : String(rule.value ?? "");
@@ -144,7 +148,7 @@ function TextAdvanceFilter({
           ? toStoredValue(value, scale, onValueChange)
           : onValueChange(value || undefined)
       }
-      placeholder="Enter value..."
+      placeholder={labels.enterValue}
       type={isNumber ? "number" : "text"}
       value={displayValue}
     />
@@ -162,6 +166,7 @@ function TextValueEditor({
 }: TextFilterValueProps) {
   const isNumber = property.type === "number";
   const scale = getScale(property);
+  const labels = useDataViewLabels();
   const displayValue = isNumber
     ? toDisplayValue(rule.value, scale)
     : String(rule.value ?? "");
@@ -176,7 +181,7 @@ function TextValueEditor({
             ? toStoredValue(value, scale, onValueChange)
             : onValueChange(value || undefined)
         }
-        placeholder="Enter value..."
+        placeholder={labels.enterValue}
         type={isNumber ? "number" : "text"}
         value={displayValue}
       />

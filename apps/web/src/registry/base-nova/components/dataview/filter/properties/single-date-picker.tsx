@@ -7,6 +7,10 @@ import {
   toDateOnlyString,
 } from "@jingerpie/dataview-core";
 import {
+  type DataViewLabels,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
+import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -53,27 +57,28 @@ type DatePreset =
   | "one_month_from_now"
   | "custom";
 
-const DATE_PRESET_ITEMS: { value: DatePreset; label: string }[] = [
-  { value: "today", label: "Today" },
-  { value: "tomorrow", label: "Tomorrow" },
-  { value: "yesterday", label: "Yesterday" },
-  { value: "one_week_ago", label: "One week ago" },
-  { value: "one_week_from_now", label: "One week from now" },
-  { value: "one_month_ago", label: "One month ago" },
-  { value: "one_month_from_now", label: "One month from now" },
-  { value: "custom", label: "Custom date" },
-];
+/** Preset labels for display in input field and dropdown */
+const getPresetLabels = (
+  labels: DataViewLabels
+): Record<Exclude<DatePreset, "custom">, string> => ({
+  today: labels.today,
+  tomorrow: labels.tomorrow,
+  yesterday: labels.yesterday,
+  one_week_ago: labels.oneWeekAgo,
+  one_week_from_now: labels.oneWeekFromNow,
+  one_month_ago: labels.oneMonthAgo,
+  one_month_from_now: labels.oneMonthFromNow,
+});
 
-/** Preset labels for display in input field */
-const PRESET_LABELS: Record<Exclude<DatePreset, "custom">, string> = {
-  today: "Today",
-  tomorrow: "Tomorrow",
-  yesterday: "Yesterday",
-  one_week_ago: "One week ago",
-  one_week_from_now: "One week from now",
-  one_month_ago: "One month ago",
-  one_month_from_now: "One month from now",
-};
+const PRESET_VALUES: Exclude<DatePreset, "custom">[] = [
+  "today",
+  "tomorrow",
+  "yesterday",
+  "one_week_ago",
+  "one_week_from_now",
+  "one_month_ago",
+  "one_month_from_now",
+];
 
 /**
  * SingleDatePicker props shared between filter UI and inline editors.
@@ -142,11 +147,13 @@ function SingleDatePickerBody({
   const [draft, setDraft] = useState<string | null>(null);
   const [isValid, setIsValid] = useState(true);
   const [displayMonth, setDisplayMonth] = useState<Date>(() => new Date());
+  const labels = useDataViewLabels();
+  const presetLabels = getPresetLabels(labels);
 
   const dateValue = parseValue(value);
   const isPresetMode = preset !== null && draft === null;
   const displayValue = isPresetMode
-    ? PRESET_LABELS[preset]
+    ? presetLabels[preset]
     : (draft ?? (dateValue ? formatDateForDisplay(dateValue) : ""));
 
   // Sync displayMonth when value changes externally
@@ -223,9 +230,10 @@ function SingleDatePickerBody({
   };
 
   /** Presets without "custom" for dropdown */
-  const presetOptions = DATE_PRESET_ITEMS.filter(
-    (item) => item.value !== "custom"
-  ) as { value: Exclude<DatePreset, "custom">; label: string }[];
+  const presetOptions = PRESET_VALUES.map((presetValue) => ({
+    value: presetValue,
+    label: presetLabels[presetValue],
+  }));
 
   return (
     <div className="flex flex-col items-center">
@@ -236,14 +244,14 @@ function SingleDatePickerBody({
             onBlur={handleBlur}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            placeholder="Select or type a date..."
+            placeholder={labels.selectOrTypeDate}
             readOnly={isPresetMode}
             value={displayValue}
           />
           <InputGroupAddon align="inline-end" className="gap-0">
             {displayValue && !isPresetMode && (
               <InputGroupButton
-                aria-label="Clear date"
+                aria-label={labels.clearDate}
                 onClick={handleClear}
                 size="icon-xs"
                 variant="ghost"
@@ -256,7 +264,7 @@ function SingleDatePickerBody({
               <DropdownMenuTrigger
                 render={
                   <InputGroupButton
-                    aria-label="Select a date"
+                    aria-label={labels.selectDate}
                     size="icon-xs"
                     variant="ghost"
                   />
@@ -280,7 +288,7 @@ function SingleDatePickerBody({
                   checked={preset === null && draft !== null}
                   onCheckedChange={() => handlePresetSelect("custom")}
                 >
-                  Custom date
+                  {labels.customDate}
                 </DropdownMenuCheckboxItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -329,13 +337,14 @@ function SingleDatePickerContent({ value, onChange }: SingleDatePickerProps) {
  */
 function SingleDatePicker({ value, onChange }: SingleDatePickerProps) {
   const [open, setOpen] = useState(false);
+  const labels = useDataViewLabels();
   const dateValue = parseValue(value);
 
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger render={<Button variant="outline" />}>
         <span className={dateValue ? undefined : "text-muted-foreground"}>
-          {dateValue ? formatDateForDisplay(dateValue) : "Select a date"}
+          {dateValue ? formatDateForDisplay(dateValue) : labels.selectDate}
         </span>
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
       </PopoverTrigger>

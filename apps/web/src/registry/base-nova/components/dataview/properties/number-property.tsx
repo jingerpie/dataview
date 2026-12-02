@@ -2,6 +2,7 @@
 
 import type { NumberConfig } from "@jingerpie/dataview-core";
 import { getUserLocale } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -44,6 +45,7 @@ export function NumberProperty({
   const userLocale = getUserLocale();
 
   // Memoize formatted value - must be called unconditionally
+  const labels = useDataViewLabels();
   const formattedValue = useMemo(() => {
     switch (numberFormat) {
       case "numberWithCommas":
@@ -127,13 +129,13 @@ export function NumberProperty({
       <div className="flex items-center gap-2">
         {showNumber && <span className="text-sm">{formattedValue}</span>}
         <svg
-          aria-label={`Progress: ${clampedPercentage}%`}
+          aria-label={labels.progress(clampedPercentage)}
           className="-rotate-90 transform"
           height="22"
           role="img"
           width="22"
         >
-          <title>{`Progress: ${clampedPercentage}%`}</title>
+          <title>{labels.progress(clampedPercentage)}</title>
           <circle
             className={isSubtle ? undefined : "text-muted"}
             cx="11"

@@ -1,6 +1,10 @@
 "use client";
 
-import { type TabOption, usePresetTabs } from "@jingerpie/dataview-react";
+import {
+  type TabOption,
+  useDataViewLabels,
+  usePresetTabs,
+} from "@jingerpie/dataview-react";
 import { Tabs, TabsList, TabsTrigger } from "@sparkyidea/ui/components/tabs";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -79,16 +83,17 @@ export function PresetTabs({
     options,
   });
 
+  const labels = useDataViewLabels();
   const isLine = variant === "line";
   const hasTrailing = trailing !== null && trailing !== undefined;
 
   const select = mobileSelect ? (
     <Select onValueChange={handleValueChange} value={activeLabel}>
       <SelectTrigger
-        aria-label={ariaLabel ?? "View"}
+        aria-label={ariaLabel ?? labels.view}
         className="flex w-fit sm:hidden"
       >
-        <SelectValue placeholder="Select a view" />
+        <SelectValue placeholder={labels.selectView} />
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (

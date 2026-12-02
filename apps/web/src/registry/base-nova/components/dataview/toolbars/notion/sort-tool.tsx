@@ -1,7 +1,11 @@
 "use client";
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
-import { useSortBuilder, useSortParams } from "@jingerpie/dataview-react";
+import {
+  useDataViewLabels,
+  useSortBuilder,
+  useSortParams,
+} from "@jingerpie/dataview-react";
 import { SortAscIcon } from "lucide-react";
 import { useState } from "react";
 import { SortPicker } from "@/registry/base-nova/components/dataview/sort/sort-picker";
@@ -26,11 +30,17 @@ function SortTool({ properties, onToggle }: SortToolProps) {
   const { sort: sorts } = useSortParams();
   const { open: openSortBuilder } = useSortBuilder();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   // If sorts exist, render a plain button that toggles row2
   if (sorts.length > 0 && onToggle) {
     return (
-      <Button onClick={onToggle} size="icon" variant="ghost">
+      <Button
+        aria-label={labels.sort}
+        onClick={onToggle}
+        size="icon"
+        variant="ghost"
+      >
         <SortAscIcon />
       </Button>
     );

@@ -5,6 +5,7 @@ import type {
   ChartDataPoint,
   GridLineType,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { useMemo } from "react";
 import {
   Bar,
@@ -52,6 +53,7 @@ export function HorizontalBarChartInner({
   showLegend = true,
 }: HorizontalBarChartInnerProps) {
   const isStacked = groupKeys.length > 0;
+  const labels = useDataViewLabels();
   const chartData = data;
 
   const {
@@ -80,7 +82,7 @@ export function HorizontalBarChartInner({
       })()
     : (() => {
         const config: Record<string, { label: string; color?: string }> = {
-          value: { label: "Value" },
+          value: { label: labels.chartValue },
         };
         for (let index = 0; index < data.length; index++) {
           const item = data[index];
@@ -146,7 +148,7 @@ export function HorizontalBarChartInner({
             label={
               axisName === "xAxis" || axisName === "both"
                 ? {
-                    value: xAxisLabel || "Missing X Axis Label",
+                    value: xAxisLabel || labels.missingXAxisLabel,
                     position: "insideBottom",
                     offset: -16,
                     style: { textAnchor: "middle" },
@@ -164,7 +166,7 @@ export function HorizontalBarChartInner({
             label={
               axisName === "yAxis" || axisName === "both"
                 ? {
-                    value: yAxisLabel || "Missing Y Axis Label",
+                    value: yAxisLabel || labels.missingYAxisLabel,
                     angle: -90,
                     position: "insideLeft",
                     offset: 0,

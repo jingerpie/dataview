@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import type { PropertyMeta } from "@jingerpie/dataview-core";
-import { useSortParams } from "@jingerpie/dataview-react";
+import { useDataViewLabels, useSortParams } from "@jingerpie/dataview-react";
 import {
   Popover,
   PopoverContent,
@@ -49,6 +49,7 @@ interface SortBulkEditorProps {
 function SortBulkEditor({ properties, onDeleteAll }: SortBulkEditorProps) {
   const { sort: sorts, setSort, clearSort } = useSortParams();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -116,7 +117,7 @@ function SortBulkEditor({ properties, onDeleteAll }: SortBulkEditorProps) {
               }
             >
               <PlusIcon />
-              <span>Add sort</span>
+              <span>{labels.addSort}</span>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-56 p-0">
               <SortPicker
@@ -127,7 +128,7 @@ function SortBulkEditor({ properties, onDeleteAll }: SortBulkEditorProps) {
           </Popover>
           <CommandItem className="text-destructive" onSelect={handleDeleteAll}>
             <Trash2Icon />
-            <span>Delete sort</span>
+            <span>{labels.deleteSort}</span>
           </CommandItem>
         </CommandGroup>
       </CommandList>

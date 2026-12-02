@@ -5,6 +5,7 @@ import type {
   ChartDataPoint,
   GridLineType,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   Area,
   CartesianGrid,
@@ -53,6 +54,7 @@ export function AreaChartInner({
   groupKeys = [],
 }: AreaChartInnerProps) {
   const isStacked = groupKeys.length > 0;
+  const labels = useDataViewLabels();
 
   const {
     legendProps: areaProps,
@@ -82,7 +84,7 @@ export function AreaChartInner({
       })()
     : {
         value: {
-          label: "Value",
+          label: labels.chartValue,
           color: colors[0],
         },
       };
@@ -152,7 +154,7 @@ export function AreaChartInner({
             label={
               axisName === "xAxis" || axisName === "both"
                 ? {
-                    value: xAxisLabel || "Missing X Axis Label",
+                    value: xAxisLabel || labels.missingXAxisLabel,
                     position: "insideBottom",
                     offset: -16,
                     style: { textAnchor: "middle" },
@@ -170,7 +172,7 @@ export function AreaChartInner({
             label={
               axisName === "yAxis" || axisName === "both"
                 ? {
-                    value: yAxisLabel || "Missing Y Axis Label",
+                    value: yAxisLabel || labels.missingYAxisLabel,
                     angle: -90,
                     position: "insideLeft",
                     offset: 0,

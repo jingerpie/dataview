@@ -19,6 +19,7 @@ import type {
 import {
   DEFAULT_LIMIT,
   useBoardModel,
+  useDataViewLabels,
   useDisplayProperties,
 } from "@jingerpie/dataview-react";
 import { AlertCircle } from "lucide-react";
@@ -297,13 +298,15 @@ export function BoardView<
     return registerScroll(el);
   }, [registerScroll]);
 
+  const labels = useDataViewLabels();
+
   // Error state
   if (propertyValidationError) {
     return (
       <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <p className="font-medium text-destructive">
-          Invalid board configuration
+          {labels.invalidBoardConfig}
         </p>
         <p className="mt-2 text-muted-foreground text-sm">
           {propertyValidationError}

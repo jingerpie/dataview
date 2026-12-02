@@ -30,6 +30,7 @@ export * from "./providers/chart-view-provider";
 export * from "./providers/data-view-context";
 export * from "./providers/data-view-provider";
 export * from "./providers/data-view-state";
+export * from "./providers/labels-context";
 export * from "./providers/query-bridge";
 export * from "./providers/query-params-context";
 export * from "./providers/simple-data-view";

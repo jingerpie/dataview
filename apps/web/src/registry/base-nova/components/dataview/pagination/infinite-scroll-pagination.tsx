@@ -1,6 +1,7 @@
 "use client";
 
 import type { PaginationContext } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Loader2 } from "lucide-react";
 import { useIntersectionObserver } from "@/registry/base-nova/hooks/dataview/use-intersection-observer";
 
@@ -17,6 +18,7 @@ export function InfiniteScrollPagination({
   isFetchingNextPage = false,
   error,
 }: InfiniteScrollPaginationProps) {
+  const labels = useDataViewLabels();
   const { targetRef } = useIntersectionObserver({
     rootMargin: "100px",
     recheckOn: [isFetchingNextPage],
@@ -34,11 +36,13 @@ export function InfiniteScrollPagination({
 
   return (
     <div className="flex items-center justify-center py-4" ref={targetRef}>
-      {error && <p className="text-destructive text-sm">Failed to load</p>}
+      {error && (
+        <p className="text-destructive text-sm">{labels.failedToLoad}</p>
+      )}
       {isFetchingNextPage && (
         <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="h-4 w-4 animate-spin" />
-          <span className="text-sm">Loading...</span>
+          <span className="text-sm">{labels.loading}</span>
         </div>
       )}
     </div>
