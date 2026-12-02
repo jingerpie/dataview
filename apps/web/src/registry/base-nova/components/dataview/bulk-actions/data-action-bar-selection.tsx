@@ -1,6 +1,9 @@
 "use client";
 
-import { useDataViewLabels } from "@jingerpie/dataview-react";
+import {
+  useActionBarSelection,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import {
   ButtonGroup,
@@ -13,7 +16,6 @@ import {
   TooltipTrigger,
 } from "@sparkyidea/ui/components/tooltip";
 import type { Table } from "@tanstack/react-table";
-import { useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
@@ -50,17 +52,11 @@ export function DataActionBarSelection<TData>({
   onClearSelection,
 }: DataActionBarSelectionProps<TData>) {
   const labels = useDataViewLabels();
-  const selectedCount = table
-    ? table.getFilteredSelectedRowModel().rows.length
-    : (selectedCountProp ?? 0);
-
-  const handleClearSelection = useCallback(() => {
-    if (table) {
-      table.toggleAllRowsSelected(false);
-    } else if (onClearSelection) {
-      onClearSelection();
-    }
-  }, [table, onClearSelection]);
+  const { selectedCount, clearSelection } = useActionBarSelection({
+    table,
+    selectedCount: selectedCountProp,
+    onClearSelection,
+  });
 
   return (
     <ButtonGroup className={cn(className)}>
@@ -73,7 +69,7 @@ export function DataActionBarSelection<TData>({
           render={
             <Button
               aria-label={labels.clearSelection}
-              onClick={handleClearSelection}
+              onClick={clearSelection}
               size="icon-sm"
               variant="outline"
             />

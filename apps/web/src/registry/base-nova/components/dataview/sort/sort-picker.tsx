@@ -1,6 +1,9 @@
 "use client";
 
-import type { PropertyMeta } from "@jingerpie/dataview-core";
+import {
+  getSortableProperties,
+  type PropertyMeta,
+} from "@jingerpie/dataview-core";
 import { useDataViewLabels, useSortParams } from "@jingerpie/dataview-react";
 import {
   Command,
@@ -39,23 +42,15 @@ function SortPicker({ className, properties, onAddSort }: SortPickerProps) {
   const { sort: sorts, addSort } = useSortParams();
   const labels = useDataViewLabels();
 
-  // Get already-used property IDs
-  const usedPropertyIds = useMemo(() => sorts.map((s) => s.property), [sorts]);
-
-  // Filter and sort properties
-  const availableProperties = useMemo(() => {
-    const filtered = properties.filter(
-      (p) =>
-        p.type !== "formula" &&
-        p.type !== "button" &&
-        p.enableSort !== false &&
-        !usedPropertyIds.includes(String(p.id))
-    );
-
-    return [...filtered].sort((a, b) =>
-      (a.name ?? String(a.id)).localeCompare(b.name ?? String(b.id))
-    );
-  }, [properties, usedPropertyIds]);
+  // Sortable properties without a sort yet, sorted by name
+  const availableProperties = useMemo(
+    () =>
+      getSortableProperties(
+        properties,
+        sorts.map((s) => s.property)
+      ),
+    [properties, sorts]
+  );
 
   const handleSelect = useCallback(
     (property: PropertyMeta) => {

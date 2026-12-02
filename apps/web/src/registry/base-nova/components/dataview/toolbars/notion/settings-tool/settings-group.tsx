@@ -1,22 +1,23 @@
 "use client";
 
-import type { PropertyMeta } from "@jingerpie/dataview-core";
+import type {
+  PropertyMeta,
+  SettingsSubSection,
+} from "@jingerpie/dataview-core";
 import { useGroupParams } from "@jingerpie/dataview-react";
 import { GroupEditor } from "@/registry/base-nova/components/dataview/group/group-editor";
 import { GroupPicker } from "@/registry/base-nova/components/dataview/group/group-picker";
 import { GroupShowAsPicker } from "@/registry/base-nova/components/dataview/group/group-show-as-picker";
 
-type SubSection = "property" | "showAs" | null;
-
 interface SettingsGroupProps {
   /** Additional class names, forwarded to the section's root component */
   className?: string;
   /** Callback when navigating to property picker (to update parent header) */
-  onSubSectionChange?: (section: SubSection) => void;
+  onSubSectionChange?: (section: SettingsSubSection) => void;
   /** Available properties for grouping */
   properties?: readonly PropertyMeta[];
   /** Current sub-section (controlled by parent) */
-  subSection?: SubSection;
+  subSection?: SettingsSubSection;
 }
 
 /**

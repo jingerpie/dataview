@@ -1,8 +1,10 @@
 "use client";
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
-import { isWhereRule, type WhereRule } from "@jingerpie/dataview-core";
-import { useDataViewLabels, useFilterParams } from "@jingerpie/dataview-react";
+import {
+  useDataViewLabels,
+  useFilterBulkEditor,
+} from "@jingerpie/dataview-react";
 import {
   Command,
   CommandGroup,
@@ -16,7 +18,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { useCallback, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 import { SimpleFilterEditor } from "@/registry/base-nova/components/dataview/filter/simple-filter-editor";
 import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/filter/simple-filter-picker";
@@ -48,51 +49,18 @@ function FilterBulkEditor({
   properties,
   onDeleteAll,
 }: FilterBulkEditorProps) {
-  const { filter, setFilter, clearFilter } = useFilterParams();
   const labels = useDataViewLabels();
-  const [pickerOpen, setPickerOpen] = useState(false);
-  const [editingPropertyId, setEditingPropertyId] = useState<string | null>(
-    null
-  );
-
-  // Get simple filter rules (WhereRule at root level)
-  const simpleFilters = useMemo(() => {
-    if (!filter) {
-      return [];
-    }
-    return filter
-      .map((node, index) => ({ node, index }))
-      .filter((item): item is { node: WhereRule; index: number } =>
-        isWhereRule(item.node)
-      );
-  }, [filter]);
-
-  const handleDeleteAll = () => {
-    clearFilter();
-    onDeleteAll?.();
-  };
-
-  const handleRuleChange = useCallback(
-    (propertyId: string, updatedRule: WhereRule) => {
-      if (!filter) {
-        return;
-      }
-      const newFilter = filter.map((node) => {
-        if (isWhereRule(node) && node.property === propertyId) {
-          return updatedRule;
-        }
-        return node;
-      });
-      setFilter(newFilter);
-    },
-    [filter, setFilter]
-  );
-
-  const handleFilterAdded = (property: PropertyMeta) => {
-    setPickerOpen(false);
-    // Open the editor for the newly added filter
-    setEditingPropertyId(String(property.id));
-  };
+  const {
+    deleteAll,
+    editingPropertyId,
+    onFilterAdded,
+    pickerOpen,
+    rules,
+    setEditingPropertyId,
+    setPickerOpen,
+    toggleEditing,
+    updateRule,
+  } = useFilterBulkEditor(onDeleteAll);
 
   return (
     <Command
@@ -102,7 +70,7 @@ function FilterBulkEditor({
       <CommandList>
         {/* Filter list */}
         <CommandGroup>
-          {simpleFilters.map(({ node: rule }) => {
+          {rules.map((rule) => {
             const property = properties.find(
               (p) => String(p.id) === rule.property
             );
@@ -125,9 +93,7 @@ function FilterBulkEditor({
                   render={
                     <CommandItem
                       className="cn-dataview-popup-inner"
-                      onSelect={() =>
-                        setEditingPropertyId(isOpen ? null : rule.property)
-                      }
+                      onSelect={() => toggleEditing(rule.property)}
                       value={String(property.name ?? property.id)}
                     />
                   }
@@ -157,7 +123,7 @@ function FilterBulkEditor({
                   <SimpleFilterEditor
                     onClose={() => setEditingPropertyId(null)}
                     onRuleChange={(updatedRule) =>
-                      handleRuleChange(rule.property, updatedRule)
+                      updateRule(rule.property, updatedRule)
                     }
                     property={property}
                     rule={rule}
@@ -178,7 +144,7 @@ function FilterBulkEditor({
               render={
                 <CommandItem
                   className="cn-dataview-popup-inner"
-                  onSelect={() => setPickerOpen((prev) => !prev)}
+                  onSelect={() => setPickerOpen(!pickerOpen)}
                   value="add-filter"
                 />
               }
@@ -200,14 +166,14 @@ function FilterBulkEditor({
               )}
             >
               <SimpleFilterPicker
-                onAddFilter={handleFilterAdded}
+                onAddFilter={onFilterAdded}
                 properties={properties}
               />
             </PopoverContent>
           </Popover>
           <CommandItem
             className="cn-dataview-popup-inner text-destructive"
-            onSelect={handleDeleteAll}
+            onSelect={deleteAll}
           >
             <IconPlaceholder
               hugeicons="Delete02Icon"

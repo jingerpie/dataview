@@ -1,14 +1,19 @@
 "use client";
 
-import type {
-  BadgeColor,
-  PropertyMeta,
-  StatusConfig,
-  StatusGroup,
-  WhereRule,
+import {
+  flattenStatusOptions,
+  getGroupCheckState,
+  getStatusGroups,
+  type PropertyMeta,
+  resolveSelectedOptions,
+  type StatusGroup,
+  type WhereRule,
 } from "@jingerpie/dataview-core";
-import { extractSelectValues } from "@jingerpie/dataview-core";
-import { useDataViewLabels } from "@jingerpie/dataview-react";
+import {
+  type MultiValueFilterState,
+  useDataViewLabels,
+  useMultiValueFilter,
+} from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import { Checkbox } from "@sparkyidea/ui/components/checkbox";
 import {
@@ -46,33 +51,6 @@ interface StatusFilterValueProps {
   rule: WhereRule;
 }
 
-interface StatusOption {
-  color: BadgeColor;
-  group: string;
-  icon?: StatusGroup["icon"];
-  value: string;
-}
-
-// ============================================================================
-// Helper: Flatten groups into options with color
-// ============================================================================
-
-function flattenStatusOptions(
-  config: StatusConfig | undefined
-): StatusOption[] {
-  if (!config?.groups) {
-    return [];
-  }
-  return config.groups.flatMap((group) =>
-    group.options.map((value) => ({
-      value,
-      color: group.color,
-      group: group.name,
-      icon: group.icon,
-    }))
-  );
-}
-
 // ============================================================================
 // StatusBody - Shared content
 // ============================================================================
@@ -81,39 +59,17 @@ interface StatusBodyProps {
   className?: string;
   "data-slot": string;
   groups: StatusGroup[];
-  onClearAll: () => void;
-  onToggle: (value: string) => void;
-  onToggleGroup: (groupOptions: string[], checked: boolean) => void;
-  selectedValues: string[];
-}
-
-function getGroupCheckState(
-  groupOptions: string[],
-  selectedValues: string[]
-): boolean | "indeterminate" {
-  const selectedCount = groupOptions.filter((opt) =>
-    selectedValues.includes(opt)
-  ).length;
-
-  if (selectedCount === 0) {
-    return false;
-  }
-  if (selectedCount === groupOptions.length) {
-    return true;
-  }
-  return "indeterminate";
+  selection: MultiValueFilterState;
 }
 
 function StatusBody({
   className,
   "data-slot": dataSlot,
   groups,
-  selectedValues,
-  onToggle,
-  onToggleGroup,
-  onClearAll,
+  selection,
 }: StatusBodyProps) {
   const labels = useDataViewLabels();
+  const { selectedValues, toggle, toggleGroup, clearAll } = selection;
 
   return (
     <Command
@@ -138,7 +94,7 @@ function StatusBody({
                 <CommandItem
                   className="cn-dataview-popup-inner"
                   onSelect={() =>
-                    onToggleGroup(group.options, groupCheckState !== true)
+                    toggleGroup(group.options, groupCheckState !== true)
                   }
                   value={`group-${group.name}`}
                 >
@@ -162,7 +118,7 @@ function StatusBody({
                     <CommandItem
                       className="cn-dataview-popup-inner pl-4"
                       key={optionValue}
-                      onSelect={() => onToggle(optionValue)}
+                      onSelect={() => toggle(optionValue)}
                       value={optionValue}
                     >
                       <Checkbox
@@ -194,7 +150,7 @@ function StatusBody({
           <Separator className="mb-1" />
           <Button
             className="w-full justify-start"
-            onClick={onClearAll}
+            onClick={clearAll}
             variant="ghost"
           >
             {labels.clearSelection}
@@ -219,37 +175,15 @@ function StatusAdvanceFilter({
   /** Classes for the popover content */
   contentClassName?: string;
 }) {
-  const config = property.config as StatusConfig | undefined;
-  const groups = config?.groups ?? [];
-  const options = flattenStatusOptions(config);
-  const selectedValues = extractSelectValues(rule.value);
+  const groups = getStatusGroups(property.config);
+  const selection = useMultiValueFilter(rule.value, onValueChange);
   const labels = useDataViewLabels();
 
   // Map selected values to options to get colors
-  const selectedOptions = selectedValues
-    .map((v) => options.find((o) => o.value === v))
-    .filter((o): o is StatusOption => o !== undefined);
-
-  const handleToggle = (value: string) => {
-    const newValues = selectedValues.includes(value)
-      ? selectedValues.filter((v) => v !== value)
-      : [...selectedValues, value];
-    onValueChange(newValues);
-  };
-
-  const handleToggleGroup = (groupOptions: string[], checked: boolean) => {
-    if (checked) {
-      const newValues = [...new Set([...selectedValues, ...groupOptions])];
-      onValueChange(newValues);
-    } else {
-      const newValues = selectedValues.filter((v) => !groupOptions.includes(v));
-      onValueChange(newValues);
-    }
-  };
-
-  const handleClearAll = () => {
-    onValueChange([]);
-  };
+  const selectedOptions = resolveSelectedOptions(
+    selection.selectedValues,
+    flattenStatusOptions(groups)
+  );
 
   return (
     <Popover>
@@ -299,10 +233,7 @@ function StatusAdvanceFilter({
         <StatusBody
           data-slot="dataview-status-advance-filter-content"
           groups={groups}
-          onClearAll={handleClearAll}
-          onToggle={handleToggle}
-          onToggleGroup={handleToggleGroup}
-          selectedValues={selectedValues}
+          selection={selection}
         />
       </PopoverContent>
     </Popover>
@@ -319,40 +250,14 @@ function StatusValueEditor({
   property,
   onValueChange,
 }: StatusFilterValueProps) {
-  const config = property.config as StatusConfig | undefined;
-  const groups = config?.groups ?? [];
-  const selectedValues = extractSelectValues(rule.value);
-
-  const handleToggle = (value: string) => {
-    const newValues = selectedValues.includes(value)
-      ? selectedValues.filter((v) => v !== value)
-      : [...selectedValues, value];
-    onValueChange(newValues);
-  };
-
-  const handleToggleGroup = (groupOptions: string[], checked: boolean) => {
-    if (checked) {
-      const newValues = [...new Set([...selectedValues, ...groupOptions])];
-      onValueChange(newValues);
-    } else {
-      const newValues = selectedValues.filter((v) => !groupOptions.includes(v));
-      onValueChange(newValues);
-    }
-  };
-
-  const handleClearAll = () => {
-    onValueChange([]);
-  };
+  const selection = useMultiValueFilter(rule.value, onValueChange);
 
   return (
     <StatusBody
       className={className}
       data-slot="dataview-status-value-editor"
-      groups={groups}
-      onClearAll={handleClearAll}
-      onToggle={handleToggle}
-      onToggleGroup={handleToggleGroup}
-      selectedValues={selectedValues}
+      groups={getStatusGroups(property.config)}
+      selection={selection}
     />
   );
 }

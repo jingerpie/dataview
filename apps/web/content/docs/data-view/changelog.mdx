@@ -1,0 +1,106 @@
+---
+title: Changelog
+description: Changes to the registry components and the headless packages, and how to upgrade copied code
+---
+
+DataView ships in two parts that change together. The npm packages (`@jingerpie/dataview-core`, `@jingerpie/dataview-react`, `@jingerpie/dataview-drizzle`) update with a version bump. The registry components are copied into your app, so you upgrade them yourself. This page lists every change you can see in copied code, and how to move your copy forward.
+
+Each release has versioned registry URLs (`/r/<version>/<item>.json`) next to the latest ones (`/r/<item>.json`). A registry release expects the npm packages of the same release. Install both together.
+
+## Unreleased
+
+This release needs new npm package versions. The updated registry files import hooks and helpers that the current `0.1.0-alpha.1` packages don't have. Upgrade `@jingerpie/dataview-core` and `@jingerpie/dataview-react` together with the registry files.
+
+### Breaking changes
+
+**Removed registry items.** DataView no longer ships its own copies of stock shadcn primitives. It uses the `button`, `select`, `command`, `checkbox`, `badge`, `accordion`, `calendar` and `table` already in your project, so they follow your shadcn style. `shadcn add` installs any that are missing.
+
+| Removed item | Replacement |
+|--------------|-------------|
+| `dataview-button` | Stock `button` |
+| `dataview-select` | Stock `select` |
+| `dataview-command` | Stock `command` and the DataView `CommandChips` (`components/dataview/shared/command-chips.tsx`) |
+| `dataview-checkbox` | Stock `checkbox` and the DataView `TriStateCheckbox` (`components/dataview/shared/tri-state-checkbox.tsx`) |
+| `dataview-badge` | Stock `badge` and the new `property-badge` item |
+| `dataview-accordion` | Stock `accordion` |
+| `dataview-calendar` | Stock `calendar`. The read-only range calendar is part of the date filter. |
+| `dataview-table` | Stock `table` and the DataView `DataTableRoot` (`components/dataview/views/table-view/data-table-root.tsx`) |
+
+`dataview-chart` (`components/ui/dataview-chart.tsx`) stays.
+
+**Notion toolbar slots.** `NotionToolbar` and `NotionToolbarActions` take a `slots` prop instead of flags. Leave a slot out to get the built-in part, pass `null` to hide it, or pass a node to replace it.
+
+| Before | After |
+|--------|-------|
+| `enableFilter={false}` | `slots={{ filter: null }}` |
+| `enableSort={false}` | `slots={{ sort: null }}` |
+| `enableSearch={false}` | `slots={{ search: null }}` |
+| `enableSettings` | `slots={{ settings: <NotionSettingsTool /> }}` |
+| (chips row) | `slots={{ chips: null }}` hides it on `NotionToolbar` |
+| `enableColumn`, `groupProperty`, `columnProperty`, `properties` | Removed. The tools read them from context; `NotionSettingsTool` still takes `enableColumn`, `groupProperty` and `columnProperty` as overrides. |
+
+**Renamed components.**
+
+| Before | After |
+|--------|-------|
+| `FilterTool` | `NotionFilterTool` |
+| `SortTool` | `NotionSortTool` |
+| `SettingsTool` | `NotionSettingsTool` |
+| (inline search) | `NotionSearchTool` |
+
+**Icons.** Registry files no longer import `lucide-react`. They use your `iconLibrary` from `components.json` (`lucide`, `tabler`, `hugeicons`, `phosphor` or `remixicon`). This needs **shadcn CLI 3.8 or later**. `PROPERTY_TYPE_ICONS` and `getPropertyIcon` in `lib/dataview/property-icons.tsx` now return components typed `ComponentType<{ className?: string }>` instead of `LucideIcon`. The file moved from `property-icons.ts` to `property-icons.tsx`.
+
+**Classes and tokens.**
+
+- `cn-dataview-command-chip` is removed. Chips use `cn-dataview-command-chips` and `cn-dataview-popup-inner`.
+- Popover sizes moved into tokens. Every DataView `PopoverContent` has `cn-dataview-popup` plus one width token (`cn-dataview-popup-sm`, `-md`, `-lg`, `-xl`, `-auto`, `-auto-2xs`, `-auto-xs`, `-auto-md`, `-auto-xl`). Padded popups add `cn-dataview-popup-inset`. Surfaces inside a popup (menu items, inputs, chips) use `cn-dataview-popup-inner`.
+- The style maps (`style-<name>.css`) no longer carry `cn-badge-*`, `cn-button-*`, `cn-calendar`, `cn-command-*` and the other stock component tokens. Your stock components bring their own.
+- DataView classes no longer use `!` important modifiers or arbitrary radii, so your own classes win without `!`.
+
+### New
+
+- **Labels.** Every string the components show comes from one `DataViewLabels` dictionary. Pass a partial `labels` object to `DataViewProvider`, `SimpleDataViewProvider` or `LabelsProvider` to translate or reword it. Components read it with `useDataViewLabels()`. Icon-only controls (toolbar buttons, chip remove buttons, drag handles, the settings trigger) now have accessible names.
+- **Custom renderers.** A property can carry a `render` function, and `DataViewProvider` takes a `renderers` map keyed by property type. Cells use `property.render`, then `renderers[type]`, then the built-in renderer. See [Custom renderers](/docs/data-view/provider#custom-renderers).
+- **`useGroupingPropertyNames`** returns the display names of the group and board column properties from context.
+- **`property-badge`** registry item: the badge used by select, multi-select and status cells.
+- **Slots and class props.** Every DataView component sets `data-slot="dataview-<part>"` on its root, named after the component in kebab case (`NotionToolbar` is `dataview-toolbar`, `SortChip` is `dataview-sort-chip`, `TableView` is `dataview-table-view`, `TextProperty` is `dataview-property-text`). Inner parts have slots too, such as `dataview-chips-bar-chips`, `dataview-group-header`, `dataview-card`, `dataview-list-row`, `dataview-board-column`, `dataview-empty-state`, `dataview-filter-picker` and `dataview-sort-editor`. Every component takes `className`; components that open a popover also take `contentClassName`. Parts keep stock slots that stock selectors use (`popover-content`, `select-trigger`, `button-group`).
+- **Popup corners.** Two CSS variables, `--dataview-popup-radius` and `--dataview-popup-inset`, set the radius and padding of every DataView popup and the nested corners inside it. See [Customizing](/docs/data-view/installation#customizing).
+- **Headless editor hooks.** Filter, sort, group, settings, chips row, search and selection state moved out of the copied components into `@jingerpie/dataview-react` and `@jingerpie/dataview-core`. The copied files are now mostly markup, so future logic fixes reach you through an npm update instead of a re-copy. You can also build your own editors on these hooks:
+
+| Hook (`@jingerpie/dataview-react`) | Used by |
+|------------------------------------|---------|
+| `useFilterGroupEditor` | `FilterGroup` (advanced filter builder) |
+| `useFilterBulkEditor` | `FilterBulkEditor` |
+| `useSimpleFilterPicker` | `SimpleFilterPicker` |
+| `useSimpleFilterActions` | `SimpleFilterActions` |
+| `useMultiValueFilter` | Select and status filters |
+| `useSingleDateInput`, `useDateRangeInput`, `useRelativeDateInput` | Date filter pickers |
+| `useSyncedInputValue` | `SearchInput`, the debounced text filter input |
+| `useSortReorder` | `SortBulkEditor` (drag-and-drop order) |
+| `useGroupPropertyPicker`, `useGroupShowAs` | `GroupPicker`, `GroupShowAsPicker`, `GroupEditor` |
+| `useSettingsNavigation` | `NotionSettingsTool` |
+| `useToolbarChipsRow` | `NotionToolbarChips` |
+| `useActionBarSelection` | `DataActionBar`, `DataActionBarSelection` |
+
+Pure helpers behind them are exported from `@jingerpie/dataview-core`: property pickers (`getFilterableProperties`, `getSortableProperties`, `getGroupableProperties`, `getFirstFilterableProperty`), filter edits (`moveRuleToAdvancedFilter`, `replaceAdvancedFilter`, `replaceRootRule`, `replaceGroupItem`, `getFilterGroupCapabilities`, `isValuelessCondition`), multi-value selection (`toggleValue`, `toggleValues`, `getGroupCheckState`, `resolveSelectedOptions`, `filterOptionsBySearch`, `getSelectOptions`, `getStatusGroups`), number scaling (`parseTextFilterInput`, `toTextFilterDisplayValue`), dates (`DATE_PRESETS`, `getDateFromPreset`, `resolveDateDraft`, `formatDateRangeLabel`, `getRelativeDateDisplayRange`), grouping (`createGroupConfig`, `applyGroupShowAs`, `getGroupShowAsValue`, `GROUP_SHOW_AS_VALUES`), settings navigation, and `reorderByKey`.
+
+### Upgrading
+
+1. **Back up your edits.** Commit your work, or note what you changed in `components/dataview/`, `lib/dataview/`, `hooks/dataview/` and `components/ui/dataview-chart.tsx`. Re-adding overwrites those files.
+2. **Upgrade the npm packages** to the matching release:
+   ```bash
+   npm install @jingerpie/dataview-core@alpha @jingerpie/dataview-react@alpha
+   ```
+3. **Update the shadcn CLI** to 3.8 or later, and set `iconLibrary` in `components.json` if you don't use Lucide.
+4. **Re-add every item you use**, with `--overwrite`:
+   ```bash
+   npx shadcn@latest add @dataview/table-view @dataview/notion-toolbar --overwrite
+   ```
+   Then re-apply your edits from step 1. Most edits are markup and classes, which now sit in thinner files.
+5. **Delete files that no longer exist.** `shadcn add` never removes files, so remove these by hand:
+   - `components/ui/dataview-button.tsx`, `dataview-select.tsx`, `dataview-command.tsx`, `dataview-checkbox.tsx`, `dataview-badge.tsx`, `dataview-accordion.tsx`, `dataview-calendar.tsx`, `dataview-table.tsx` (keep `dataview-chart.tsx`)
+   - `lib/dataview/property-icons.ts` (replaced by `property-icons.tsx`; if both exist, imports resolve to the old `.ts` file)
+6. **Update toolbar usages.** Replace `enable*` props on `NotionToolbar` and `NotionToolbarActions` with `slots`, and rename `FilterTool`, `SortTool` and `SettingsTool` imports to `NotionFilterTool`, `NotionSortTool` and `NotionSettingsTool`.
+7. **Update your own code that imported removed files.** Replace imports of `@/components/ui/dataview-*` (except `dataview-chart`) with the stock primitives, and replace `LucideIcon` types from `property-icons` with `ComponentType<{ className?: string }>`.
+8. **Check overrides of removed classes.** Search your CSS for `cn-dataview-command-chip` and for `!` overrides you added to beat DataView classes; they are no longer needed.
+9. Run your typecheck and build.

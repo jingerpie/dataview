@@ -4,7 +4,7 @@ import type { PropertyMeta } from "@jingerpie/dataview-core";
 import {
   type GroupingMode,
   useDataViewLabels,
-  useGroupingParams,
+  useGroupPropertyPicker,
 } from "@jingerpie/dataview-react";
 import {
   Command,
@@ -14,7 +14,7 @@ import {
   CommandItem,
   CommandList,
 } from "@sparkyidea/ui/components/command";
-import { useCallback, useMemo } from "react";
+import { useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 
@@ -48,76 +48,22 @@ function GroupPicker({
   onSetGroup,
   properties,
 }: GroupPickerProps) {
-  const { property, setConfig, clearConfig } = useGroupingParams(mode);
+  const { clearGroup, groupableProperties, property, selectGroup } =
+    useGroupPropertyPicker(properties, mode);
   const labels = useDataViewLabels();
 
-  // Filter and sort properties that can be grouped
-  // Excludes formula, button, filesMedia (can't group by these)
-  const groupableProperties = useMemo(() => {
-    const filtered = properties.filter(
-      (p) =>
-        p.type !== "formula" &&
-        p.type !== "button" &&
-        p.type !== "filesMedia" &&
-        p.enableGroup !== false
-    );
-
-    return [...filtered].sort((a, b) =>
-      (a.name ?? String(a.id)).localeCompare(b.name ?? String(b.id))
-    );
-  }, [properties]);
-
   const handleSelectNone = useCallback(() => {
-    clearConfig();
+    clearGroup();
     onSetGroup?.(null);
-  }, [clearConfig, onSetGroup]);
+  }, [clearGroup, onSetGroup]);
 
   const handleSelect = useCallback(
     (prop: PropertyMeta) => {
-      // Build the group config based on property type using canonical structure
-      switch (prop.type) {
-        case "select":
-          setConfig({ propertyType: "select", propertyId: prop.id });
-          break;
-        case "multiSelect":
-          setConfig({ propertyType: "multiSelect", propertyId: prop.id });
-          break;
-        case "status":
-          setConfig({
-            propertyType: "status",
-            propertyId: prop.id,
-            showAs: "option",
-          });
-          break;
-        case "checkbox":
-          setConfig({ propertyType: "checkbox", propertyId: prop.id });
-          break;
-        case "date":
-          setConfig({
-            propertyType: "date",
-            propertyId: prop.id,
-            showAs: "day",
-          });
-          break;
-        case "number":
-          setConfig({ propertyType: "number", propertyId: prop.id });
-          break;
-        case "text":
-        case "url":
-        case "email":
-        case "phone":
-          setConfig({
-            propertyType: "text",
-            propertyId: prop.id,
-            showAs: "exact",
-          });
-          break;
-        default:
-          return;
+      if (selectGroup(prop)) {
+        onSetGroup?.(prop);
       }
-      onSetGroup?.(prop);
     },
-    [setConfig, onSetGroup]
+    [selectGroup, onSetGroup]
   );
 
   return (

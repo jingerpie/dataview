@@ -1,14 +1,9 @@
 "use client";
 
+import type { WhereRule } from "@jingerpie/dataview-core";
 import {
-  isWhereRule,
-  type WhereExpression,
-  type WhereRule,
-} from "@jingerpie/dataview-core";
-import {
-  useAdvanceFilterBuilder,
   useDataViewLabels,
-  useFilterParams,
+  useSimpleFilterActions,
 } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import {
@@ -17,7 +12,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@sparkyidea/ui/components/dropdown-menu";
-import { useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
@@ -47,51 +41,11 @@ export function SimpleFilterActions({
   onAddToAdvanced,
   className,
 }: SimpleFilterActionsProps) {
-  const { filter, setFilter, removeFilter } = useFilterParams();
-  const openAdvanceFilterBuilder = useAdvanceFilterBuilder().open;
   const labels = useDataViewLabels();
-
-  // Remove this rule from filter array - uses immediate removeFilter
-  const handleRemove = useCallback(() => {
-    removeFilter(rule.property);
-    onRemove?.();
-  }, [removeFilter, rule.property, onRemove]);
-
-  // Move rule to advanced filter, then open builder
-  const handleAddToAdvanced = useCallback(() => {
-    if (!filter) {
-      return;
-    }
-
-    // Find existing advanced filter or create new one
-    const advancedIndex = filter.findIndex((node) => !isWhereRule(node));
-    const items = filter.filter(
-      (node) => !isWhereRule(node) || node.property !== rule.property
-    );
-
-    if (advancedIndex === -1) {
-      // Create new advanced filter with this rule
-      items.unshift({ and: [rule] });
-    } else {
-      // Add to existing advanced filter
-      const existing = filter[advancedIndex] as WhereExpression;
-      const advancedItems = existing.and ?? existing.or ?? [];
-      const newAdvanced: WhereExpression = existing.and
-        ? { and: [...advancedItems, rule] }
-        : { or: [...advancedItems, rule] };
-      // Find the correct index in items (may have shifted due to filtered rule)
-      const advancedIndexInItems = items.findIndex(
-        (node) => !isWhereRule(node)
-      );
-      if (advancedIndexInItems !== -1) {
-        items[advancedIndexInItems] = newAdvanced;
-      }
-    }
-
-    setFilter(items.length > 0 ? items : null);
-    openAdvanceFilterBuilder();
-    onAddToAdvanced?.();
-  }, [filter, setFilter, rule, openAdvanceFilterBuilder, onAddToAdvanced]);
+  const { addToAdvanced, remove } = useSimpleFilterActions(rule, {
+    onAddToAdvanced,
+    onRemove,
+  });
 
   return (
     <DropdownMenu>
@@ -109,7 +63,7 @@ export function SimpleFilterActions({
         <span className="sr-only">{labels.actions}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-auto" side="bottom">
-        <DropdownMenuItem onClick={handleRemove} variant="destructive">
+        <DropdownMenuItem onClick={remove} variant="destructive">
           <IconPlaceholder
             hugeicons="Delete01Icon"
             lucide="TrashIcon"
@@ -119,7 +73,7 @@ export function SimpleFilterActions({
           />
           {labels.deleteFilter}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleAddToAdvanced}>
+        <DropdownMenuItem onClick={addToAdvanced}>
           <IconPlaceholder
             hugeicons="FilterHorizontalIcon"
             lucide="ListFilterIcon"

@@ -1,14 +1,19 @@
 "use client";
 
-import type {
-  BadgeColor,
-  PropertyMeta,
-  SelectConfig,
-  SelectOption,
-  WhereRule,
+import {
+  type BadgeColor,
+  filterOptionsBySearch,
+  getSelectOptions,
+  type PropertyMeta,
+  resolveSelectedOptions,
+  type SelectOption,
+  type WhereRule,
 } from "@jingerpie/dataview-core";
-import { extractSelectValues } from "@jingerpie/dataview-core";
-import { useDataViewLabels } from "@jingerpie/dataview-react";
+import {
+  type MultiValueFilterState,
+  useDataViewLabels,
+  useMultiValueFilter,
+} from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import { Checkbox } from "@sparkyidea/ui/components/checkbox";
 import {
@@ -52,36 +57,26 @@ interface SelectFilterValueProps {
 interface SelectBodyProps {
   className?: string;
   "data-slot": string;
-  onClearAll: () => void;
-  onRemove: (value: string) => void;
-  onToggle: (value: string) => void;
   options: SelectOption[];
-  selectedValues: string[];
+  selection: MultiValueFilterState;
 }
 
 function SelectBody({
   className,
   "data-slot": dataSlot,
   options,
-  selectedValues,
-  onToggle,
-  onRemove,
-  onClearAll,
+  selection,
 }: SelectBodyProps) {
   const [search, setSearch] = useState("");
   const labels = useDataViewLabels();
+  const { selectedValues, toggle, remove, clearAll } = selection;
 
   // Preserve insertion order by mapping selectedValues to options
-  const selectedOptions = selectedValues
-    .map((v) => options.find((o) => o.value === v))
-    .filter((o): o is SelectOption => o !== undefined);
-
-  const filteredOptions = options.filter((o) =>
-    (o.name ?? o.value).toLowerCase().includes(search.toLowerCase())
-  );
+  const selectedOptions = resolveSelectedOptions(selectedValues, options);
+  const filteredOptions = filterOptionsBySearch(options, search);
 
   const handleSelect = (value: string) => {
-    onToggle(value);
+    toggle(value);
     setSearch("");
   };
 
@@ -94,7 +89,7 @@ function SelectBody({
       {/* Chips + search input */}
       <CommandChips
         clearAllLabel={labels.clearAll}
-        onClearAll={selectedOptions.length > 0 ? onClearAll : undefined}
+        onClearAll={selectedOptions.length > 0 ? clearAll : undefined}
       >
         {selectedOptions.map((option) => {
           const color = (option.color ?? "gray") as BadgeColor;
@@ -102,7 +97,7 @@ function SelectBody({
             <CommandChip
               className={getBadgeClasses(color)}
               key={option.value}
-              onRemove={() => onRemove(option.value)}
+              onRemove={() => remove(option.value)}
               removeLabel={labels.remove}
             >
               {option.name ?? option.value}
@@ -163,30 +158,15 @@ function SelectAdvanceFilter({
   /** Classes for the popover content */
   contentClassName?: string;
 }) {
-  const config = property.config as SelectConfig | undefined;
-  const options: SelectOption[] = config?.options ?? [];
-  const selectedValues = extractSelectValues(rule.value);
+  const options = getSelectOptions(property.config);
+  const selection = useMultiValueFilter(rule.value, onValueChange);
   const labels = useDataViewLabels();
 
   // Map selected values to options to get colors
-  const selectedOptions = selectedValues
-    .map((v) => options.find((o) => o.value === v))
-    .filter((o): o is SelectOption => o !== undefined);
-
-  const handleToggle = (value: string) => {
-    const newValues = selectedValues.includes(value)
-      ? selectedValues.filter((v) => v !== value)
-      : [...selectedValues, value];
-    onValueChange(newValues);
-  };
-
-  const handleRemove = (value: string) => {
-    onValueChange(selectedValues.filter((v) => v !== value));
-  };
-
-  const handleClearAll = () => {
-    onValueChange([]);
-  };
+  const selectedOptions = resolveSelectedOptions(
+    selection.selectedValues,
+    options
+  );
 
   return (
     <Popover>
@@ -232,11 +212,8 @@ function SelectAdvanceFilter({
       >
         <SelectBody
           data-slot="dataview-select-advance-filter-content"
-          onClearAll={handleClearAll}
-          onRemove={handleRemove}
-          onToggle={handleToggle}
           options={options}
-          selectedValues={selectedValues}
+          selection={selection}
         />
       </PopoverContent>
     </Popover>
@@ -253,34 +230,14 @@ function SelectValueEditor({
   property,
   onValueChange,
 }: SelectFilterValueProps) {
-  const config = property.config as SelectConfig | undefined;
-  const options: SelectOption[] = config?.options ?? [];
-  const selectedValues = extractSelectValues(rule.value);
-
-  const handleToggle = (value: string) => {
-    const newValues = selectedValues.includes(value)
-      ? selectedValues.filter((v) => v !== value)
-      : [...selectedValues, value];
-    onValueChange(newValues);
-  };
-
-  const handleRemove = (value: string) => {
-    onValueChange(selectedValues.filter((v) => v !== value));
-  };
-
-  const handleClearAll = () => {
-    onValueChange([]);
-  };
+  const selection = useMultiValueFilter(rule.value, onValueChange);
 
   return (
     <SelectBody
       className={className}
       data-slot="dataview-select-value-editor"
-      onClearAll={handleClearAll}
-      onRemove={handleRemove}
-      onToggle={handleToggle}
-      options={options}
-      selectedValues={selectedValues}
+      options={getSelectOptions(property.config)}
+      selection={selection}
     />
   );
 }

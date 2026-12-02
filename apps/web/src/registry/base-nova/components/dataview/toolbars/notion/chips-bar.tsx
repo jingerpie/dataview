@@ -6,7 +6,11 @@ import type {
   WhereNode,
   WhereRule,
 } from "@jingerpie/dataview-core";
-import { createRuleFromProperty } from "@jingerpie/dataview-core";
+import {
+  createRuleFromProperty,
+  replaceAdvancedFilter,
+  replaceFilterNodeAt,
+} from "@jingerpie/dataview-core";
 import {
   useDataViewLabels,
   useFilterParams,
@@ -85,33 +89,15 @@ export function ChipsBar({
   );
 
   const handleRuleChange = (index: number, newRule: WhereRule) => {
-    if (!filter) {
-      return;
+    if (filter) {
+      onFilterChange(replaceFilterNodeAt(filter, index, newRule));
     }
-    const newFilter = [...filter];
-    newFilter[index] = newRule;
-    onFilterChange(newFilter);
   };
 
   const handleAdvancedFilterChange = (newAdvanced: WhereNode | null) => {
-    if (!filter || advancedFilterIndex === null) {
-      if (newAdvanced) {
-        onFilterChange([newAdvanced]);
-      } else {
-        onFilterChange(null);
-      }
-      return;
-    }
-
-    const items = [...filter];
-
-    if (newAdvanced === null) {
-      items.splice(advancedFilterIndex, 1);
-      onFilterChange(items.length > 0 ? items : null);
-    } else {
-      items[advancedFilterIndex] = newAdvanced;
-      onFilterChange(items);
-    }
+    onFilterChange(
+      replaceAdvancedFilter(filter, advancedFilterIndex, newAdvanced)
+    );
   };
 
   return (

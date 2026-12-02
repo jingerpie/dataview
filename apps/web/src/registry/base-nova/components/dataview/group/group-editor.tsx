@@ -6,6 +6,7 @@ import {
   type GroupingMode,
   useDataViewLabels,
   useGroupingParams,
+  useGroupShowAs,
 } from "@jingerpie/dataview-react";
 import {
   Command,
@@ -22,6 +23,7 @@ import {
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { GroupDirectionPicker } from "@/registry/base-nova/components/dataview/group/group-direction-picker";
+import { getGroupShowAsLabel } from "@/registry/base-nova/components/dataview/group/group-show-as-picker";
 import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
@@ -41,35 +43,6 @@ interface GroupEditorProps {
   /** Available properties (for resolving labels) */
   properties?: readonly PropertyMeta[];
 }
-
-// Property types that support "Show As" options
-type ShowAsGroupType = "status" | "date" | "text" | "number";
-
-const getShowAsOptions = (
-  labels: DataViewLabels
-): Record<ShowAsGroupType, { value: string; label: string }[]> => ({
-  status: [
-    { value: "option", label: labels.showAsOption },
-    { value: "group", label: labels.showAsGroup },
-  ],
-  date: [
-    { value: "day", label: labels.showAsDay },
-    { value: "week", label: labels.showAsWeek },
-    { value: "month", label: labels.showAsMonth },
-    { value: "year", label: labels.showAsYear },
-    { value: "relative", label: labels.showAsRelative },
-  ],
-  text: [
-    { value: "exact", label: labels.showAsExact },
-    { value: "alphabetical", label: labels.showAsAlphabetical },
-  ],
-  number: [
-    { value: "1", label: "1s" },
-    { value: "10", label: "10s" },
-    { value: "100", label: "100s" },
-    { value: "1000", label: "1000s" },
-  ],
-});
 
 const getSortOrderLabels = (
   labels: DataViewLabels
@@ -101,8 +74,9 @@ function GroupEditor({
   const [sortOpen, setSortOpen] = useState(false);
   const labels = useDataViewLabels();
 
-  const { config, property, type, sortOrder, hideEmpty, setHideEmpty } =
+  const { property, sortOrder, hideEmpty, setHideEmpty } =
     useGroupingParams(mode);
+  const showAs = useGroupShowAs(mode);
 
   // Get the selected property meta
   const selectedProperty = property
@@ -112,37 +86,13 @@ function GroupEditor({
   // Get display name for current group
   const groupName = selectedProperty?.name ?? property ?? labels.none;
 
-  // Get show-as options based on group type
-  const allShowAsOptions = getShowAsOptions(labels);
-  const showAsOptions =
-    type && type in allShowAsOptions
-      ? allShowAsOptions[type as ShowAsGroupType]
-      : null;
-
-  // Get current show-as value using canonical propertyType discriminant
-  const getCurrentShowAs = () => {
-    if (!config) {
-      return null;
-    }
-    switch (config.propertyType) {
-      case "status":
-        return config.showAs;
-      case "date":
-        return config.showAs;
-      case "text":
-        return config.showAs ?? "exact";
-      case "number":
-        // Number uses step value as the showAs identifier
-        return String(config.numberRange?.step ?? 100);
-      default:
-        return null;
-    }
-  };
-
-  const currentShowAs = getCurrentShowAs();
-  const currentShowAsLabel =
-    showAsOptions?.find((o) => o.value === currentShowAs)?.label ??
-    currentShowAs;
+  // Values outside the offered options (e.g. a custom number step) show raw
+  const { currentValue } = showAs;
+  const isOfferedShowAs =
+    currentValue !== null && showAs.values?.includes(currentValue);
+  const currentShowAsLabel = isOfferedShowAs
+    ? getGroupShowAsLabel(labels, currentValue)
+    : currentValue;
 
   // Get current sort order label
   const currentSortLabel = getSortOrderLabels(labels)[sortOrder] ?? sortOrder;
@@ -172,7 +122,7 @@ function GroupEditor({
           </CommandItem>
 
           {/* Show As (only for types that support it) */}
-          {showAsOptions && (
+          {showAs.values && (
             <CommandItem
               className="cn-dataview-popup-inner"
               onSelect={onShowAsClick}

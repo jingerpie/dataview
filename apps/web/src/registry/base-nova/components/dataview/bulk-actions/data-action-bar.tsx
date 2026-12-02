@@ -1,5 +1,6 @@
 "use client";
 
+import { useActionBarSelection } from "@jingerpie/dataview-react";
 import type { Table } from "@tanstack/react-table";
 import { type ReactNode, useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
@@ -69,21 +70,23 @@ export function DataActionBar<TData>({
     setMounted(true);
   }, []);
 
+  const { selectedCount, clearSelection } = useActionBarSelection({
+    table,
+    selectedCount: selectedCountProp,
+    onClearSelection,
+  });
+
   // Handle Escape key to clear selection
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        if (table) {
-          table.toggleAllRowsSelected(false);
-        } else if (onClearSelection) {
-          onClearSelection();
-        }
+        clearSelection();
       }
     }
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [table, onClearSelection]);
+  }, [clearSelection]);
 
   const container =
     containerProp ?? (mounted ? globalThis.document?.body : null);
@@ -93,10 +96,6 @@ export function DataActionBar<TData>({
   }
 
   // Auto-calculate visibility from table or selectedCount
-  const selectedCount = table
-    ? table.getFilteredSelectedRowModel().rows.length
-    : (selectedCountProp ?? 0);
-
   const visible = visibleProp ?? selectedCount > 0;
 
   return createPortal(

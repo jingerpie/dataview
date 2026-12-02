@@ -1,7 +1,10 @@
 "use client";
 
 import type { PropertyMeta, WhereRule } from "@jingerpie/dataview-core";
-import { createRuleFromProperty } from "@jingerpie/dataview-core";
+import {
+  createRuleFromProperty,
+  getFirstFilterableProperty,
+} from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import {
@@ -44,10 +47,7 @@ export function AddFilterButton({
 
   // Create rule with first filterable property as default
   const handleAddRule = () => {
-    const firstProperty = properties.find(
-      (p) =>
-        p.type !== "formula" && p.type !== "button" && p.enableFilter !== false
-    );
+    const firstProperty = getFirstFilterableProperty(properties);
     if (!firstProperty) {
       return;
     }

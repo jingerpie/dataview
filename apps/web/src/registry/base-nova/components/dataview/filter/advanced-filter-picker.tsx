@@ -1,6 +1,9 @@
 "use client";
 
-import type { PropertyMeta } from "@jingerpie/dataview-core";
+import {
+  getFilterableProperties,
+  type PropertyMeta,
+} from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import {
@@ -48,17 +51,10 @@ function AdvancedFilterPicker({
   const [open, setOpen] = useState(false);
   const labels = useDataViewLabels();
 
-  // Filter out formula/button properties and sort alphabetically
-  const availableProperties = useMemo(() => {
-    const filtered = properties.filter(
-      (p) =>
-        p.type !== "formula" && p.type !== "button" && p.enableFilter !== false
-    );
-
-    return [...filtered].sort((a, b) =>
-      (a.name ?? String(a.id)).localeCompare(b.name ?? String(b.id))
-    );
-  }, [properties]);
+  const availableProperties = useMemo(
+    () => getFilterableProperties(properties),
+    [properties]
+  );
 
   const handleSelect = (property: PropertyMeta) => {
     onPropertyChange(property);

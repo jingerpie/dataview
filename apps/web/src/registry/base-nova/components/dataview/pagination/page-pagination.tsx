@@ -1,6 +1,10 @@
 "use client";
 
-import type { PaginationContext } from "@jingerpie/dataview-core";
+import {
+  LIMIT_OPTIONS,
+  type PaginationContext,
+  validateLimit,
+} from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import {
@@ -129,7 +133,7 @@ export function PagePagination({
           </span>
           <Select
             onValueChange={(value) =>
-              onLimitChange?.(Number(value) as 10 | 25 | 50 | 100)
+              onLimitChange?.(validateLimit(Number(value), limit))
             }
             value={String(limit)}
           >
@@ -138,7 +142,7 @@ export function PagePagination({
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {[10, 25, 50, 100].map((size) => (
+                {LIMIT_OPTIONS.map((size) => (
                   <SelectItem key={size} value={String(size)}>
                     {size}
                   </SelectItem>

@@ -1,14 +1,11 @@
 "use client";
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
-import { analyzeFilter } from "@jingerpie/dataview-core";
 import {
-  useFilterParams,
-  useSortParams,
+  useToolbarChipsRow,
   useToolbarContext,
 } from "@jingerpie/dataview-react";
 import { Separator } from "@sparkyidea/ui/components/separator";
-import { useEffect, useMemo, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { ChipsBar } from "@/registry/base-nova/components/dataview/toolbars/notion/chips-bar";
 
@@ -35,36 +32,12 @@ export function NotionToolbarChips({
   className,
   properties: propProperties,
 }: NotionToolbarChipsProps) {
-  const {
-    chipsRowVisible,
-    properties: ctxProperties,
-    setChipsRowVisible,
-  } = useToolbarContext();
+  const { properties: ctxProperties } = useToolbarContext();
   const properties = propProperties ?? ctxProperties;
+  const { filter, filterAnalysis, isVisible, reset, setFilter } =
+    useToolbarChipsRow();
 
-  // State managed via hooks that read/write URL directly
-  const { filter, setFilter: onFilterChange, resetFilter } = useFilterParams();
-  const { sort: sorts, resetSort } = useSortParams();
-
-  // Analyze filter structure: simple rules at root → chips, first
-  // WhereExpression at root → advanced filter chip.
-  const filterAnalysis = useMemo(() => analyzeFilter(filter), [filter]);
-
-  // Empty arrays are considered "no filter/sort"
-  const hasActiveControls =
-    (filter !== null && filter.length > 0) || sorts.length > 0;
-
-  // Auto-expand when a filter or sort is added
-  const controlCount = (filter?.length ?? 0) + sorts.length;
-  const prevControlCount = useRef(controlCount);
-  useEffect(() => {
-    if (controlCount > prevControlCount.current) {
-      setChipsRowVisible(true);
-    }
-    prevControlCount.current = controlCount;
-  }, [controlCount, setChipsRowVisible]);
-
-  if (!(hasActiveControls && chipsRowVisible)) {
+  if (!isVisible) {
     return null;
   }
 
@@ -78,11 +51,8 @@ export function NotionToolbarChips({
         advancedFilter={filterAnalysis.advancedFilter}
         advancedFilterIndex={filterAnalysis.advancedFilterIndex}
         filter={filter}
-        onFilterChange={onFilterChange}
-        onReset={() => {
-          resetFilter();
-          resetSort();
-        }}
+        onFilterChange={setFilter}
+        onReset={reset}
         properties={properties}
         ruleCount={filterAnalysis.ruleCount}
         simpleFilterConditions={filterAnalysis.simpleConditions}

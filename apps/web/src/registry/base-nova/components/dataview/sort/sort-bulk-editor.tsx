@@ -10,13 +10,16 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import type { PropertyMeta } from "@jingerpie/dataview-core";
-import { useDataViewLabels, useSortParams } from "@jingerpie/dataview-react";
+import {
+  useDataViewLabels,
+  useSortParams,
+  useSortReorder,
+} from "@jingerpie/dataview-react";
 import {
   Command,
   CommandGroup,
@@ -28,7 +31,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import { cn } from "@/lib/utils";
 import { SortEditor } from "@/registry/base-nova/components/dataview/sort/sort-editor";
 import { SortPicker } from "@/registry/base-nova/components/dataview/sort/sort-picker";
@@ -57,7 +60,8 @@ function SortBulkEditor({
   properties,
   onDeleteAll,
 }: SortBulkEditorProps) {
-  const { sort: sorts, setSort, clearSort } = useSortParams();
+  const { sort: sorts, clearSort } = useSortParams();
+  const { ids: sortIds, reorder } = useSortReorder();
   const [pickerOpen, setPickerOpen] = useState(false);
   const labels = useDataViewLabels();
 
@@ -68,18 +72,13 @@ function SortBulkEditor({
     })
   );
 
-  const sortIds = useMemo(() => sorts.map((s) => s.property), [sorts]);
-
   const handleDragEnd = useCallback(
-    (event: DragEndEvent) => {
-      const { active, over } = event;
-      if (over && active.id !== over.id) {
-        const oldIndex = sorts.findIndex((s) => s.property === active.id);
-        const newIndex = sorts.findIndex((s) => s.property === over.id);
-        setSort(arrayMove(sorts, oldIndex, newIndex));
+    ({ active, over }: DragEndEvent) => {
+      if (over) {
+        reorder(String(active.id), String(over.id));
       }
     },
-    [sorts, setSort]
+    [reorder]
   );
 
   const handleDeleteAll = useCallback(() => {

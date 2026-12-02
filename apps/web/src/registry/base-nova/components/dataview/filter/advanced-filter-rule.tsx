@@ -7,6 +7,7 @@ import {
   createRuleFromProperty,
   getEffectiveType,
   isDisplayRollup,
+  isValuelessCondition,
   type PropertyMeta,
 } from "@jingerpie/dataview-core";
 import { cn } from "@/lib/utils";
@@ -175,7 +176,7 @@ interface ValueInputProps {
 
 function ValueInput({ rule, property, onValueChange }: ValueInputProps) {
   // Empty/Not Empty conditions don't need value input
-  if (rule.condition === "isEmpty" || rule.condition === "isNotEmpty") {
+  if (isValuelessCondition(rule.condition)) {
     return null;
   }
 

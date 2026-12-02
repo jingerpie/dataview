@@ -6,6 +6,7 @@ import {
   applyQuantifierChange,
   getEffectiveType,
   isDisplayRollup,
+  isValuelessCondition,
   type PropertyMeta,
 } from "@jingerpie/dataview-core";
 import { cn } from "@/lib/utils";
@@ -63,8 +64,7 @@ function SimpleFilterEditor({
   };
 
   // Check if value input should be hidden (isEmpty/isNotEmpty conditions)
-  const hideValueInput =
-    rule.condition === "isEmpty" || rule.condition === "isNotEmpty";
+  const hideValueInput = isValuelessCondition(rule.condition);
 
   return (
     <div

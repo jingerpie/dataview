@@ -1,6 +1,9 @@
 "use client";
 
-import { useDataViewLabels } from "@jingerpie/dataview-react";
+import {
+  useDataViewLabels,
+  useSyncedInputValue,
+} from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import { Input } from "@sparkyidea/ui/components/input";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
@@ -42,19 +45,9 @@ export function SearchInput({
 }: SearchInputProps) {
   const labels = useDataViewLabels();
   const [expanded, setExpanded] = useState(false);
-  const [localValue, setLocalValue] = useState(value);
+  // Local value re-syncs from `value` only on external changes
+  const [localValue, setLocalValue] = useSyncedInputValue(value, onChange);
   const inputRef = useRef<HTMLInputElement>(null);
-  // Track if we're the source of the change to prevent feedback loop
-  const isInternalChange = useRef(false);
-
-  // Sync from parent value only on external changes (navigation, programmatic updates)
-  // Skip sync if we triggered the change ourselves
-  useEffect(() => {
-    if (!isInternalChange.current) {
-      setLocalValue(value);
-    }
-    isInternalChange.current = false;
-  }, [value]);
 
   // Auto-expand when value exists
   useEffect(() => {
@@ -74,16 +67,8 @@ export function SearchInput({
     setExpanded(true);
   };
 
-  const handleChange = (newValue: string) => {
-    setLocalValue(newValue);
-    isInternalChange.current = true;
-    onChange(newValue);
-  };
-
   const handleClear = () => {
     setLocalValue("");
-    isInternalChange.current = true;
-    onChange("");
     inputRef.current?.focus();
   };
 
@@ -167,7 +152,7 @@ export function SearchInput({
       <Input
         className="h-8 pr-8 pl-8"
         onBlur={handleBlur}
-        onChange={(e) => handleChange(e.target.value)}
+        onChange={(e) => setLocalValue(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder ?? labels.searchPlaceholder}
         ref={inputRef}
