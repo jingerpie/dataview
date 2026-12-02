@@ -5,7 +5,10 @@ import {
 } from "@jingerpie/dataview-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Suspense } from "react";
-import { NotionToolbar } from "@/components/dataview/toolbars/notion/toolbar";
+import {
+  NotionSettingsTool,
+  NotionToolbar,
+} from "@/components/dataview/toolbars/notion/toolbar";
 import { GalleryView } from "@/components/dataview/views/gallery-view/gallery-view";
 import { TableView } from "@/components/dataview/views/table-view/table-view";
 
@@ -44,7 +47,7 @@ export function App({ queryClient = new QueryClient() }) {
       <Suspense fallback={<p>loading</p>}>
         <SimpleDataViewProvider data={data} properties={properties}>
           <div className="flex flex-col gap-2" data-view="table">
-            <NotionToolbar enableSettings />
+            <NotionToolbar slots={{ settings: <NotionSettingsTool /> }} />
             <DataViewContent>
               <TableView pagination="page" />
             </DataViewContent>

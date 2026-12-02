@@ -5,6 +5,7 @@ import {
   useDataViewLabels,
   useSortBuilder,
   useSortParams,
+  useToolbarContext,
 } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import { SortAscIcon } from "lucide-react";
@@ -12,37 +13,47 @@ import { useState } from "react";
 import { SortPicker } from "@/registry/base-nova/components/dataview/sort/sort-picker";
 import { SortTrigger } from "@/registry/base-nova/components/dataview/sort/sort-trigger";
 
-interface SortToolProps {
+interface NotionSortToolProps {
   /** Classes for the toolbar button */
   className?: string;
   /** Classes for the popover content */
   contentClassName?: string;
-  /** Callback when sorts exist and icon is clicked (toggle row2) */
+  /**
+   * Called when sorts exist and the icon is clicked.
+   * @default toggles the chips row (ToolbarContext)
+   */
   onToggle?: () => void;
-  /** Available properties to sort by */
-  properties: readonly PropertyMeta[];
+  /**
+   * Properties offered in the picker.
+   * @default the provider's properties (ToolbarContext)
+   */
+  properties?: readonly PropertyMeta[];
 }
 
 /**
- * Sort toolbar button.
+ * Sort toolbar button. Reads everything from context, so it works with no
+ * props — use it as `NotionToolbar` `slots.sort` content or wrap it.
  *
  * Behavior:
  * - If sorts exist → clicking toggles row2 (calls onToggle)
  * - If no sorts → clicking opens picker to add first sort
  */
-function SortTool({
+function NotionSortTool({
   className,
   contentClassName,
-  properties,
-  onToggle,
-}: SortToolProps) {
+  properties: propProperties,
+  onToggle: propOnToggle,
+}: NotionSortToolProps) {
+  const { properties: ctxProperties, toggleChipsRow } = useToolbarContext();
+  const properties = propProperties ?? ctxProperties;
+  const onToggle = propOnToggle ?? toggleChipsRow;
   const { sort: sorts } = useSortParams();
   const { open: openSortBuilder } = useSortBuilder();
   const [pickerOpen, setPickerOpen] = useState(false);
   const labels = useDataViewLabels();
 
   // If sorts exist, render a plain button that toggles row2
-  if (sorts.length > 0 && onToggle) {
+  if (sorts.length > 0) {
     return (
       <Button
         aria-label={labels.sort}
@@ -79,4 +90,4 @@ function SortTool({
   );
 }
 
-export { SortTool, type SortToolProps };
+export { NotionSortTool, type NotionSortToolProps };

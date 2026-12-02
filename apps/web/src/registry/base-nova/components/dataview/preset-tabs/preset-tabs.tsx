@@ -63,7 +63,10 @@ interface PresetTabsProps {
  * @example
  * ```tsx
  * <DataViewProvider …>
- *   <PresetTabs options={presets} trailing={<NotionToolbarActions enableSettings />} />
+ *   <PresetTabs
+ *     options={presets}
+ *     trailing={<NotionToolbarActions slots={{ settings: <NotionSettingsTool /> }} />}
+ *   />
  *   <NotionToolbarChips />
  *   <GalleryView … />
  * </DataViewProvider>

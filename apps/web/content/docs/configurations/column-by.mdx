@@ -31,7 +31,7 @@ Set default column config in `DataViewProvider`:
   }}
   properties={properties}
 >
-  <NotionToolbar enableSettings />
+  <NotionToolbar slots={{ settings: <NotionSettingsTool /> }} />
   <DataViewContent>
     <BoardView pagination="loadMore" />
   </DataViewContent>

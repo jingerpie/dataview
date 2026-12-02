@@ -28,7 +28,7 @@ const state = useNuqsDataViewState();
   state={state}
 >
   <div className="flex flex-col gap-2">
-    <NotionToolbar enableSettings />
+    <NotionToolbar slots={{ settings: <NotionSettingsTool /> }} />
     <DataViewContent>
       <TableView pagination="page" />
     </DataViewContent>
@@ -49,6 +49,8 @@ const state = useNuqsDataViewState();
 | `defaults` | `DefaultsConfig` | - | Values used when the URL has no matching parameter. `limit` defaults to 25 |
 | `state` | `DataViewStateAdapter` | in-memory | Where filter, sort, group, search, limit, and cursors live |
 | `propertyVisibility` | `string[]` | all | Visible property IDs |
+| `labels` | `Partial<DataViewLabels>` | English | Override any user-facing string |
+| `renderers` | `PropertyRenderers` | `{}` | Cell renderers keyed by property type (see [Custom renderers](#custom-renderers)) |
 
 ## State
 
@@ -92,3 +94,49 @@ import { DataViewImageProvider } from "@/lib/dataview/image";
 ```
 
 `MyImage` receives standard `<img>` props (`src`, `alt`, `className`, `loading`, `sizes`, `onLoad`) and sizes itself with the classes it is given.
+
+## Custom renderers
+
+Cells pick a renderer in this order:
+
+1. `property.render(value, item)` — for one property
+2. `renderers[property.type]` on the provider — for every property of a type
+3. the built-in renderer
+
+`render` and `renderers` apply everywhere a value is shown: table cells, list
+rows, cards, and group headers. Formula, button, and rollup properties keep
+their built-in behaviour unless they set `render`.
+
+### Per property: `render`
+
+```tsx
+const logProperties: DataViewProperty<LogEntry>[] = [
+  {
+    key: "level",
+    name: "Level",
+    type: "select",
+    render: (value) => <LevelBadge level={String(value)} />,
+  },
+  { key: "message", name: "Message", type: "text" },
+];
+```
+
+`value` is the raw `item[key]` (`unknown`, so narrow it) and `item` is the row.
+
+### Per type: `renderers`
+
+```tsx
+import type { PropertyRendererProps } from "@jingerpie/dataview-react";
+
+function MonoText({ value }: PropertyRendererProps) {
+  return <code className="text-xs">{value == null ? "" : String(value)}</code>;
+}
+
+<DataViewProvider controller={controller} properties={schema} renderers={{ text: MonoText }}>
+  …
+</DataViewProvider>
+```
+
+A renderer receives `{ value, item, property }`. `usePropertyRenderers()` reads
+the map (it returns `{}` outside a provider). `SimpleDataViewProvider` takes the
+same `renderers` prop.

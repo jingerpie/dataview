@@ -4,6 +4,7 @@ import {
   type DataViewLabels,
   useDataViewLabels,
   useFilterParams,
+  useGroupingPropertyNames,
   useSortParams,
   useToolbarContext,
 } from "@jingerpie/dataview-react";
@@ -54,14 +55,21 @@ type ActiveSection =
   | "color"
   | null;
 
-interface SettingsToolProps {
+interface NotionSettingsToolProps {
   /** Classes for the trigger button */
   className?: string;
-  /** Current column property name (board view only) */
+  /**
+   * Column property name shown in the menu (board view only).
+   * @default derived from the current column config
+   */
   columnProperty?: string;
   /** Classes for the popover content */
   contentClassName?: string;
-  /** Enable column setting (board view only) */
+  /**
+   * Enable column setting (board view only). Always on when a column
+   * config exists.
+   * @default false
+   */
   enableColumn?: boolean;
   /** Enable conditional color setting */
   enableConditionalColor?: boolean;
@@ -73,12 +81,16 @@ interface SettingsToolProps {
   enableSort?: boolean;
   /** Enable property visibility setting */
   enableVisibility?: boolean;
-  /** Current group property name */
+  /**
+   * Group property name shown in the menu.
+   * @default derived from the current group config
+   */
   groupProperty?: string;
   /**
    * Trigger variant:
    * - `default` - Settings icon with "Settings" label
    * - `icon` - Settings icon only, ghost button
+   * @default "icon"
    */
   variant?: "default" | "icon";
 }
@@ -99,25 +111,32 @@ const getSectionTitles = (
 });
 
 /**
- * Settings tool for the Notion toolbar.
+ * Settings tool for the Notion toolbar. Hidden in the toolbar by default —
+ * opt in with `slots={{ settings: <NotionSettingsTool /> }}`.
  *
- * Reads properties and visibility from ToolbarContext.
+ * Reads properties, visibility, and the group/column property names from
+ * context; the column section turns on by itself when a column config exists.
  * Each section renders its own Command component.
  */
-function SettingsTool({
+function NotionSettingsTool({
   className,
-  columnProperty,
+  columnProperty: propColumnProperty,
   contentClassName,
-  enableColumn = false,
+  enableColumn: propEnableColumn = false,
   enableConditionalColor = false,
   enableFilter = true,
   enableGroup = true,
   enableSort = true,
   enableVisibility = true,
-  groupProperty,
-  variant = "default",
-}: SettingsToolProps) {
+  groupProperty: propGroupProperty,
+  variant = "icon",
+}: NotionSettingsToolProps) {
   const { properties, propertyVisibility } = useToolbarContext();
+  const { columnPropertyName, groupPropertyName, hasColumn } =
+    useGroupingPropertyNames();
+  const columnProperty = propColumnProperty ?? columnPropertyName;
+  const groupProperty = propGroupProperty ?? groupPropertyName;
+  const enableColumn = propEnableColumn || hasColumn;
   const labels = useDataViewLabels();
 
   const [open, setOpen] = useState(false);
@@ -415,4 +434,4 @@ function SettingsTool({
   );
 }
 
-export { SettingsTool, type SettingsToolProps };
+export { NotionSettingsTool, type NotionSettingsToolProps };

@@ -27,10 +27,13 @@ import {
 const WEB = join(ROOT, "apps/web");
 const SHADCN = process.env.SHADCN_CLI ?? "shadcn@latest";
 
+// What `shadcn init` installs, plus DataView's peer packages. Stock shadcn
+// items assume class-variance-authority is already present.
 const COMMON_DEPS = [
   "@base-ui/react",
   "@tanstack/react-query",
   "chrono-node",
+  "class-variance-authority",
   "date-fns",
   "lucide-react",
   "react",

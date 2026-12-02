@@ -6,6 +6,7 @@ import {
   useDataViewLabels,
   useFilterParams,
   useSimpleFilterChip,
+  useToolbarContext,
 } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import { ListFilterIcon } from "lucide-react";
@@ -14,30 +15,40 @@ import { flushSync } from "react-dom";
 import { FilterTrigger } from "@/registry/base-nova/components/dataview/filter/filter-trigger";
 import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/filter/simple-filter-picker";
 
-interface FilterToolProps {
+interface NotionFilterToolProps {
   /** Classes for the toolbar button */
   className?: string;
   /** Classes for the popover content */
   contentClassName?: string;
-  /** Callback when filters exist and icon is clicked (toggle row2) */
+  /**
+   * Called when filters exist and the icon is clicked.
+   * @default toggles the chips row (ToolbarContext)
+   */
   onToggle?: () => void;
-  /** Available properties to filter by */
-  properties: readonly PropertyMeta[];
+  /**
+   * Properties offered in the picker.
+   * @default the provider's properties (ToolbarContext)
+   */
+  properties?: readonly PropertyMeta[];
 }
 
 /**
- * Filter toolbar button.
+ * Filter toolbar button. Reads everything from context, so it works with no
+ * props — use it as `NotionToolbar` `slots.filter` content or wrap it.
  *
  * Behavior:
  * - If filters exist → clicking toggles row2 (calls onToggle)
  * - If no filters → clicking opens picker to add first filter
  */
-function FilterTool({
+function NotionFilterTool({
   className,
   contentClassName,
-  properties,
-  onToggle,
-}: FilterToolProps) {
+  properties: propProperties,
+  onToggle: propOnToggle,
+}: NotionFilterToolProps) {
+  const { properties: ctxProperties, toggleChipsRow } = useToolbarContext();
+  const properties = propProperties ?? ctxProperties;
+  const onToggle = propOnToggle ?? toggleChipsRow;
   const { filter, addFilter } = useFilterParams();
   const { open: openFilterChip } = useSimpleFilterChip();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -59,7 +70,7 @@ function FilterTool({
   );
 
   // If filters exist, render a plain button that toggles row2
-  if (hasFilters && onToggle) {
+  if (hasFilters) {
     return (
       <Button
         aria-label={labels.filter}
@@ -91,4 +102,4 @@ function FilterTool({
   );
 }
 
-export { FilterTool, type FilterToolProps };
+export { NotionFilterTool, type NotionFilterToolProps };

@@ -24,7 +24,10 @@ import { Callout } from "fumadocs-ui/components/callout";
 ```tsx
 import { useInfiniteController } from "@jingerpie/dataview-react";
 import { DataViewContent, DataViewProvider } from "@jingerpie/dataview-react";
-import { NotionToolbar } from "@/components/dataview/toolbars/notion/toolbar";
+import {
+  NotionSettingsTool,
+  NotionToolbar,
+} from "@/components/dataview/toolbars/notion/toolbar";
 import { BoardView } from "@/components/dataview/views/board-view/board-view";
 
 const columnConfig = { propertyType: "select", propertyId: "category" };
@@ -71,7 +74,7 @@ const { controller } = useInfiniteController({
   defaults={{ column: columnConfig, filter, group, limit, search, sort }}
   properties={productProperties}
 >
-  <NotionToolbar enableSettings>
+  <NotionToolbar slots={{ settings: <NotionSettingsTool /> }}>
     <DataViewTab options={productTabOptions} />
   </NotionToolbar>
   <DataViewContent>

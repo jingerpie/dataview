@@ -21,7 +21,7 @@ Set default expanded groups in `DataViewProvider`:
   }}
   properties={properties}
 >
-  <NotionToolbar enableSettings />
+  <NotionToolbar slots={{ settings: <NotionSettingsTool /> }} />
   <DataViewContent>
     <TableView pagination="page" />
   </DataViewContent>

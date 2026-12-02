@@ -1,35 +1,27 @@
 "use client";
 
-import type { GroupConfigInput, PropertyMeta } from "@jingerpie/dataview-core";
-import {
-  useDataViewLabels,
-  useQueryParamsState,
-  useSearchParams,
-  useToolbarContext,
-} from "@jingerpie/dataview-react";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { SearchInput } from "@/registry/base-nova/components/dataview/search/search-input";
-import { FilterTool } from "@/registry/base-nova/components/dataview/toolbars/notion/filter-tool";
-import { SettingsTool } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-tool";
-import { SortTool } from "@/registry/base-nova/components/dataview/toolbars/notion/sort-tool";
+import { NotionFilterTool } from "@/registry/base-nova/components/dataview/toolbars/notion/filter-tool";
+import { NotionSearchTool } from "@/registry/base-nova/components/dataview/toolbars/notion/search-tool";
+import { NotionSortTool } from "@/registry/base-nova/components/dataview/toolbars/notion/sort-tool";
+import { resolveSlot } from "@/registry/base-nova/lib/dataview/resolve-slot";
 
 /**
- * Extract the property ID from a GroupConfigInput.
+ * Slots for the toolbar's action cluster. For each key:
+ * - absent / `undefined` → the built-in part
+ * - `null` → hidden
+ * - a node → replaces the part
+ *
+ * `filter`, `sort` and `search` default to the built-in tools; `settings` is
+ * hidden by default — opt in with `settings: <NotionSettingsTool />`.
  */
-function getGroupPropertyId(
-  group: GroupConfigInput | null | undefined
-): string | null {
-  return group?.propertyId ?? null;
-}
-
-/**
- * Extract the property ID from a ColumnConfig.
- * ColumnConfig uses the same structure as GroupConfigInput.
- */
-function getColumnPropertyId(
-  column: GroupConfigInput | null | undefined
-): string | null {
-  return getGroupPropertyId(column);
+interface NotionToolbarActionSlots {
+  filter?: ReactNode;
+  search?: ReactNode;
+  settings?: ReactNode;
+  sort?: ReactNode;
 }
 
 interface NotionToolbarActionsProps {
@@ -37,22 +29,8 @@ interface NotionToolbarActionsProps {
   "aria-label"?: string;
   /** Additional class names for the cluster container */
   className?: string;
-  /** Current column property name (board view only) */
-  columnProperty?: string;
-  /** Enable column setting in settings panel (board view only) */
-  enableColumn?: boolean;
-  /** Enable filter functionality */
-  enableFilter?: boolean;
-  /** Enable search functionality */
-  enableSearch?: boolean;
-  /** Enable view settings panel */
-  enableSettings?: boolean;
-  /** Enable sort functionality */
-  enableSort?: boolean;
-  /** Current group property name (displayed in settings panel) */
-  groupProperty?: string;
-  /** Property schema for filtering/sorting (optional if using context) */
-  properties?: readonly PropertyMeta[];
+  /** Replace, hide, or add the cluster's parts */
+  slots?: NotionToolbarActionSlots;
 }
 
 /**
@@ -67,7 +45,10 @@ interface NotionToolbarActionsProps {
  * @example
  * ```tsx
  * <DataViewProvider …>
- *   <PresetTabs options={presets} trailing={<NotionToolbarActions enableSettings />} />
+ *   <PresetTabs
+ *     options={presets}
+ *     trailing={<NotionToolbarActions slots={{ settings: <NotionSettingsTool /> }} />}
+ *   />
  *   <NotionToolbarChips />
  *   <GalleryView … />
  * </DataViewProvider>
@@ -76,52 +57,9 @@ interface NotionToolbarActionsProps {
 export function NotionToolbarActions({
   "aria-label": ariaLabel,
   className,
-  columnProperty,
-  enableColumn = false,
-  enableFilter = true,
-  enableSearch = true,
-  enableSettings = false,
-  enableSort = true,
-  groupProperty,
-  properties: propProperties,
+  slots = {},
 }: NotionToolbarActionsProps) {
-  const { properties: ctxProperties, toggleChipsRow } = useToolbarContext();
   const labels = useDataViewLabels();
-  // Get query params (group, column) from QueryParamsContext
-  const queryParams = useQueryParamsState();
-
-  const properties = propProperties ?? ctxProperties;
-
-  // Derive group property name from context if not provided
-  const derivedGroupProperty = (() => {
-    if (groupProperty !== undefined) {
-      return groupProperty;
-    }
-    const groupPropertyId = getGroupPropertyId(queryParams.group);
-    if (!groupPropertyId) {
-      return undefined;
-    }
-    const meta = properties.find((p) => p.id === groupPropertyId);
-    return meta?.name ?? groupPropertyId;
-  })();
-
-  // Derive column property name from context if not provided
-  const derivedColumnProperty = (() => {
-    if (columnProperty !== undefined) {
-      return columnProperty;
-    }
-    const colPropertyId = getColumnPropertyId(queryParams.column);
-    if (!colPropertyId) {
-      return undefined;
-    }
-    const meta = properties.find((p) => p.id === colPropertyId);
-    return meta?.name ?? colPropertyId;
-  })();
-
-  // Auto-enable column settings when column config exists (board view)
-  const shouldEnableColumn = enableColumn || queryParams.column != null;
-
-  const { search, setSearch: onSearchChange } = useSearchParams();
 
   return (
     <div
@@ -131,28 +69,13 @@ export function NotionToolbarActions({
       data-slot="dataview-toolbar-actions"
       role="toolbar"
     >
-      {enableFilter && (
-        <FilterTool onToggle={toggleChipsRow} properties={properties} />
-      )}
-
-      {enableSort && (
-        <SortTool onToggle={toggleChipsRow} properties={properties} />
-      )}
-
-      {enableSearch && (
-        <SearchInput onChange={onSearchChange} value={search} variant="icon" />
-      )}
-
-      {enableSettings && (
-        <SettingsTool
-          columnProperty={derivedColumnProperty}
-          enableColumn={shouldEnableColumn}
-          groupProperty={derivedGroupProperty}
-          variant="icon"
-        />
-      )}
+      {resolveSlot(slots.filter, <NotionFilterTool />)}
+      {resolveSlot(slots.sort, <NotionSortTool />)}
+      {resolveSlot(slots.search, <NotionSearchTool />)}
+      {/* Settings has no built-in default: hidden unless a node is given */}
+      {slots.settings}
     </div>
   );
 }
 
-export type { NotionToolbarActionsProps };
+export type { NotionToolbarActionSlots, NotionToolbarActionsProps };

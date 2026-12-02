@@ -83,7 +83,10 @@ To install another style than the one in `components.json`, use its URL, for exa
 
 import { DataViewContent, DataViewProvider, usePageController } from "@jingerpie/dataview-react";
 import { useNuqsDataViewState } from "@jingerpie/dataview-react/nuqs";
-import { NotionToolbar } from "@/components/dataview/toolbars/notion/toolbar";
+import {
+  NotionSettingsTool,
+  NotionToolbar,
+} from "@/components/dataview/toolbars/notion/toolbar";
 import { TableView } from "@/components/dataview/views/table-view/table-view";
 
 export function Products() {
@@ -95,7 +98,7 @@ export function Products() {
   return (
     <DataViewProvider controller={controller} properties={productProperties} state={state}>
       <div className="flex flex-col gap-2">
-        <NotionToolbar enableSettings />
+        <NotionToolbar slots={{ settings: <NotionSettingsTool /> }} />
         <DataViewContent>
           <TableView pagination="page" />
         </DataViewContent>
