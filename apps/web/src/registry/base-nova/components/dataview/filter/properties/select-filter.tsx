@@ -88,7 +88,6 @@ function SelectBody({
     >
       {/* Chips + search input */}
       <CommandChips
-        clearAllLabel={labels.clearAll}
         onClearAll={selectedOptions.length > 0 ? clearAll : undefined}
       >
         {selectedOptions.map((option) => {
@@ -98,7 +97,6 @@ function SelectBody({
               className={getBadgeClasses(color)}
               key={option.value}
               onRemove={() => remove(option.value)}
-              removeLabel={labels.remove}
             >
               {option.name ?? option.value}
             </CommandChip>

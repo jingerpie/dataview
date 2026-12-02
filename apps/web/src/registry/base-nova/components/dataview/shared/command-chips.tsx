@@ -1,5 +1,6 @@
 "use client";
 
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import { Command as CommandPrimitive } from "cmdk";
 import type * as React from "react";
@@ -15,14 +16,15 @@ function CommandChips({
   children,
   onClearAll,
   showClearAll = true,
-  clearAllLabel = "Clear all",
+  clearAllLabel,
   ...props
 }: React.ComponentPropsWithRef<"div"> & {
   onClearAll?: () => void;
   showClearAll?: boolean;
-  /** Accessible name for the clear-all button */
+  /** Accessible name for the clear-all button (default: `labels.clearAll`) */
   clearAllLabel?: string;
 }) {
+  const labels = useDataViewLabels();
   return (
     <div
       className="cn-dataview-popup-inset"
@@ -41,7 +43,7 @@ function CommandChips({
         </div>
         {showClearAll && onClearAll && (
           <Button
-            aria-label={clearAllLabel}
+            aria-label={clearAllLabel ?? labels.clearAll}
             className="size-5.5 text-muted-foreground"
             data-slot="dataview-command-chips-clear"
             onClick={onClearAll}
@@ -68,15 +70,16 @@ function CommandChip({
   showRemove = true,
   onRemove,
   disabled,
-  removeLabel = "Remove",
+  removeLabel,
   ...props
 }: React.ComponentPropsWithRef<"div"> & {
   showRemove?: boolean;
   onRemove?: () => void;
   disabled?: boolean;
-  /** Accessible name for the remove button */
+  /** Accessible name for the remove button (default: `labels.remove`) */
   removeLabel?: string;
 }) {
+  const labels = useDataViewLabels();
   return (
     <div
       className={cn(
@@ -90,7 +93,7 @@ function CommandChip({
       {children}
       {showRemove && (
         <Button
-          aria-label={removeLabel}
+          aria-label={removeLabel ?? labels.remove}
           className="-ml-1 opacity-50 hover:opacity-100"
           data-slot="dataview-command-chip-remove"
           disabled={disabled}

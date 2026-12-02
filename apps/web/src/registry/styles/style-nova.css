@@ -2,7 +2,8 @@
  * DataView style map for shadcn `base-nova`.
  *
  * scripts/build-registry.ts replaces each cn-* class in the registry sources
- * with the classes applied here. The demo app loads this file as CSS.
+ * with the classes applied here. The demo app inlines the nova map the same
+ * way at compile time (scripts/style-token-loader.cjs).
  *
  * Sections other than DataView are copied from shadcn-ui/ui
  * apps/v4/registry/styles/style-nova.css (0e5b2e6), limited to the tokens
