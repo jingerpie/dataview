@@ -2,9 +2,11 @@
 
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useLoadMoreSentinel } from "@/registry/base-nova/hooks/dataview/use-load-more-sentinel";
 
 interface InfiniteScrollGroupsSentinelProps {
+  className?: string;
   hasNext?: boolean;
   isFetching?: boolean;
   onLoadMore?: () => void;
@@ -12,6 +14,7 @@ interface InfiniteScrollGroupsSentinelProps {
 
 /** Loads the next page of groups when scrolled into view. */
 export function InfiniteScrollGroupsSentinel({
+  className,
   hasNext,
   isFetching,
   onLoadMore,
@@ -24,7 +27,11 @@ export function InfiniteScrollGroupsSentinel({
   }
 
   return (
-    <div className="flex items-center justify-center py-4" ref={ref}>
+    <div
+      className={cn("flex items-center justify-center py-4", className)}
+      data-slot="dataview-infinite-scroll-groups-sentinel"
+      ref={ref}
+    >
       {isFetching && (
         <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="size-4 animate-spin" />

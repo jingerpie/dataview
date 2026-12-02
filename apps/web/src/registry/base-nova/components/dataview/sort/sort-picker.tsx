@@ -11,9 +11,12 @@ import {
   CommandList,
 } from "@sparkyidea/ui/components/command";
 import { useCallback, useMemo } from "react";
+import { cn } from "@/lib/utils";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 
 interface SortPickerProps {
+  /** Additional class names */
+  className?: string;
   /** Additional callback after adding a sort */
   onAddSort?: (property: PropertyMeta) => void;
   /** Available properties to sort by */
@@ -32,7 +35,7 @@ interface SortPickerProps {
  * - Excludes already-used properties
  * - Sorted alphabetically by name
  */
-function SortPicker({ properties, onAddSort }: SortPickerProps) {
+function SortPicker({ className, properties, onAddSort }: SortPickerProps) {
   const { sort: sorts, addSort } = useSortParams();
   const labels = useDataViewLabels();
 
@@ -63,13 +66,14 @@ function SortPicker({ properties, onAddSort }: SortPickerProps) {
   );
 
   return (
-    <Command className="p-0">
+    <Command className={cn("p-0", className)} data-slot="dataview-sort-picker">
       <CommandInput placeholder={labels.sortBy} />
       <CommandEmpty>{labels.noProperties}</CommandEmpty>
       <CommandList>
         <CommandGroup>
           {availableProperties.map((property) => (
             <CommandItem
+              className="cn-dataview-popup-inner"
               key={String(property.id)}
               onSelect={() => handleSelect(property)}
               value={String(property.name ?? property.id)}

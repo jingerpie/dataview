@@ -14,6 +14,7 @@ import {
   CommandList,
 } from "@sparkyidea/ui/components/command";
 import { useCallback } from "react";
+import { cn } from "@/lib/utils";
 
 // Property types that support "Show As" options
 type ShowAsGroupType = "status" | "date" | "text" | "number";
@@ -45,6 +46,8 @@ const getShowAsOptions = (
 });
 
 interface GroupShowAsPickerProps {
+  /** Additional class names */
+  className?: string;
   /** Mode: "group" or "column" (default: "group") */
   mode?: GroupingMode;
   /** Additional callback after setting the show-as option */
@@ -59,6 +62,7 @@ interface GroupShowAsPickerProps {
  * Can be used for both primary group and sub-group via the `mode` prop.
  */
 function GroupShowAsPicker({
+  className,
   mode = "group",
   onSetShowAs,
 }: GroupShowAsPickerProps) {
@@ -166,13 +170,17 @@ function GroupShowAsPicker({
   }
 
   return (
-    <Command className="p-0">
+    <Command
+      className={cn("p-0", className)}
+      data-slot="dataview-group-show-as-picker"
+    >
       <CommandList>
         <CommandGroup>
           {showAsOptions.map((option) => {
             const isSelected = option.value === currentShowAs;
             return (
               <CommandItem
+                className="cn-dataview-popup-inner"
                 data-checked={isSelected}
                 key={option.value}
                 onSelect={() => handleSelect(option.value)}

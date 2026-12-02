@@ -137,6 +137,7 @@ export function PresetTabs({
   return (
     <Tabs
       className={className}
+      data-slot="dataview-preset-tabs"
       onValueChange={handleValueChange}
       value={activeLabel}
     >
@@ -159,6 +160,7 @@ export function PresetTabs({
                 ? "flex items-center gap-2 pl-2"
                 : "ml-auto flex items-center gap-2"
             }
+            data-slot="dataview-preset-tabs-trailing"
           >
             {trailing}
           </div>

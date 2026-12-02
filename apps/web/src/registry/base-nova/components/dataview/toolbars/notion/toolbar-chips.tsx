@@ -69,7 +69,10 @@ export function NotionToolbarChips({
   }
 
   return (
-    <div className={cn("flex flex-col gap-2", className)}>
+    <div
+      className={cn("flex flex-col gap-2", className)}
+      data-slot="dataview-toolbar-chips"
+    >
       <Separator orientation="horizontal" />
       <ChipsBar
         advancedFilter={filterAnalysis.advancedFilter}

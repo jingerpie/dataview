@@ -49,7 +49,11 @@ export function TableSkeleton({
   const { propertyTypes, propertySizes } = getSkeletonProps(properties ?? []);
 
   return (
-    <div className={cn("flex w-full flex-col gap-2.5", className)} {...props}>
+    <div
+      className={cn("flex w-full flex-col gap-2.5", className)}
+      data-slot="dataview-table-skeleton"
+      {...props}
+    >
       <div className="overflow-clip">
         <Table>
           <TableHeader>

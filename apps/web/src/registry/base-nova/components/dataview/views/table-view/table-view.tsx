@@ -27,6 +27,7 @@ import type {
 } from "@tanstack/react-table";
 import { AlertCircle } from "lucide-react";
 import { Suspense, useMemo, useState } from "react";
+import { cn } from "@/lib/utils";
 import { DataActionBar } from "@/registry/base-nova/components/dataview/bulk-actions/data-action-bar";
 import { DataActionBarAction } from "@/registry/base-nova/components/dataview/bulk-actions/data-action-bar-action";
 import { DataActionBarSelection } from "@/registry/base-nova/components/dataview/bulk-actions/data-action-bar-selection";
@@ -292,7 +293,13 @@ export function TableView<
   // Error state
   if (validationError || propertyValidationError) {
     return (
-      <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
+      <div
+        className={cn(
+          "cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8",
+          className
+        )}
+        data-slot="dataview-error"
+      >
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <p className="font-medium text-destructive">
           {labels.invalidTableConfig}
@@ -307,7 +314,7 @@ export function TableView<
   // GROUPED VIEW with Per-Group Suspense
   if (group && groupKeys && groupKeys.length > 0) {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col" data-slot="dataview-table-view">
         <Accordion
           className="gap-0.5"
           multiple

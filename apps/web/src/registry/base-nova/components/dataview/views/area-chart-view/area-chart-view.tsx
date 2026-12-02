@@ -10,6 +10,7 @@ import {
   useDataViewLabels,
 } from "@jingerpie/dataview-react";
 import { AlertCircle } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { AreaChartInner } from "@/registry/base-nova/components/dataview/views/area-chart-view/area-chart";
 import { EmptyState } from "@/registry/base-nova/components/dataview/views/empty-state";
 import {
@@ -21,13 +22,14 @@ export interface AreaChartViewProps<
   TData,
   TProperties extends readonly DataViewProperty<TData>[],
 > {
+  className?: string;
   config: AreaChartConfig<TData, TProperties>;
 }
 
 export function AreaChartView<
   TData,
   TProperties extends readonly DataViewProperty<TData>[],
->({ config }: AreaChartViewProps<TData, TProperties>) {
+>({ className, config }: AreaChartViewProps<TData, TProperties>) {
   const { data, properties } = useChartViewContext<TData, TProperties>();
 
   const { chartData, groupKeys, xAxisLabel, yAxisLabel, validationError } =
@@ -43,7 +45,13 @@ export function AreaChartView<
 
   if (validationError) {
     return (
-      <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
+      <div
+        className={cn(
+          "cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8",
+          className
+        )}
+        data-slot="dataview-error"
+      >
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <p className="font-medium text-destructive">
           {labels.invalidChartConfig}
@@ -54,18 +62,24 @@ export function AreaChartView<
   }
 
   if (data.length === 0 || chartData.length === 0) {
-    return <EmptyState />;
+    return <EmptyState className={className} />;
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div
+      className={cn("flex flex-col gap-4", className)}
+      data-slot="dataview-area-chart-view"
+    >
       {config.style.caption && (
         <h3 className="font-semibold text-foreground text-lg">
           {config.style.caption}
         </h3>
       )}
 
-      <div className="cn-dataview-panel border bg-card">
+      <div
+        className="cn-dataview-panel border bg-card"
+        data-slot="dataview-chart-panel"
+      >
         <AreaChartInner
           axisName={config.style.axisName}
           colorScheme={config.style.color}

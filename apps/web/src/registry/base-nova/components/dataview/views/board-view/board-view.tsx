@@ -303,7 +303,13 @@ export function BoardView<
   // Error state
   if (propertyValidationError) {
     return (
-      <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
+      <div
+        className={cn(
+          "cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8",
+          className
+        )}
+        data-slot="dataview-error"
+      >
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <p className="font-medium text-destructive">
           {labels.invalidBoardConfig}
@@ -342,6 +348,7 @@ export function BoardView<
     return (
       <div
         className={cn("relative max-w-full overflow-clip", className)}
+        data-slot="dataview-board-view"
         ref={boardContainerRef}
       >
         {/* Sticky column header - outside overflow-x, sticky works */}
@@ -457,6 +464,7 @@ export function BoardView<
   return (
     <div
       className={cn("relative max-w-full overflow-clip", className)}
+      data-slot="dataview-board-view"
       ref={boardContainerRef}
     >
       {/* Sticky column header - outside overflow-x */}

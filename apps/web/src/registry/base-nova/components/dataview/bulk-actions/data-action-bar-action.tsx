@@ -40,6 +40,7 @@ export function DataActionBarAction({
   const trigger = (
     <Button
       className={cn(className)}
+      data-slot="dataview-action-bar-action"
       disabled={disabled || isPending}
       size={size}
       variant="outline"
@@ -55,7 +56,7 @@ export function DataActionBarAction({
 
   return (
     <Tooltip>
-      <TooltipTrigger render={trigger} />
+      <TooltipTrigger data-slot="dataview-action-bar-action" render={trigger} />
       <TooltipContent sideOffset={6}>{tooltip}</TooltipContent>
     </Tooltip>
   );

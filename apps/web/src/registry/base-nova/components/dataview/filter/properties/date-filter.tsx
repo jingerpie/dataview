@@ -21,6 +21,8 @@ import {
 // ============================================================================
 
 interface DateFilterValueProps {
+  /** Additional class names, passed to the date picker */
+  className?: string;
   onValueChange: (value: unknown) => void;
   property: PropertyMeta;
   rule: WhereRule;
@@ -30,10 +32,15 @@ interface DateFilterValueProps {
 // DateAdvanceFilter - Row mode (date picker components)
 // ============================================================================
 
-function DateAdvanceFilter({ rule, onValueChange }: DateFilterValueProps) {
+function DateAdvanceFilter({
+  className,
+  rule,
+  onValueChange,
+}: DateFilterValueProps) {
   if (rule.condition === "isBetween") {
     return (
       <RangeDatePicker
+        className={className}
         onChange={onValueChange}
         value={rule.value as DateRangeValue | undefined}
       />
@@ -43,6 +50,7 @@ function DateAdvanceFilter({ rule, onValueChange }: DateFilterValueProps) {
   if (rule.condition === "isRelativeToToday") {
     return (
       <RelativeDatePicker
+        className={className}
         onChange={onValueChange}
         value={rule.value as RelativeToTodayValue | undefined}
       />
@@ -51,6 +59,7 @@ function DateAdvanceFilter({ rule, onValueChange }: DateFilterValueProps) {
 
   return (
     <SingleDatePicker
+      className={className}
       onChange={(value) => onValueChange(value)}
       value={rule.value as string | undefined}
     />
@@ -61,10 +70,15 @@ function DateAdvanceFilter({ rule, onValueChange }: DateFilterValueProps) {
 // DateValueEditor - Inline editor for SimpleFilterEditor
 // ============================================================================
 
-function DateValueEditor({ rule, onValueChange }: DateFilterValueProps) {
+function DateValueEditor({
+  className,
+  rule,
+  onValueChange,
+}: DateFilterValueProps) {
   if (rule.condition === "isBetween") {
     return (
       <RangeDatePickerContent
+        className={className}
         onChange={onValueChange}
         value={rule.value as DateRangeValue | undefined}
       />
@@ -74,6 +88,7 @@ function DateValueEditor({ rule, onValueChange }: DateFilterValueProps) {
   if (rule.condition === "isRelativeToToday") {
     return (
       <RelativeDatePickerContent
+        className={className}
         onChange={onValueChange}
         value={rule.value as RelativeToTodayValue | undefined}
       />
@@ -82,6 +97,7 @@ function DateValueEditor({ rule, onValueChange }: DateFilterValueProps) {
 
   return (
     <SingleDatePickerContent
+      className={className}
       onChange={onValueChange}
       value={rule.value as string | undefined}
     />

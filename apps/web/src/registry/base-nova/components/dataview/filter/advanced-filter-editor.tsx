@@ -5,9 +5,12 @@ import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import { Separator } from "@sparkyidea/ui/components/separator";
 import { TrashIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { FilterGroup } from "@/registry/base-nova/components/dataview/filter/advanced-filter-group";
 
 interface AdvancedFilterEditorProps {
+  /** Additional class names */
+  className?: string;
   /** The compound filter (AND/OR group) */
   filter: WhereExpression;
   /** Callback when delete all is clicked */
@@ -28,6 +31,7 @@ interface AdvancedFilterEditorProps {
  * Used inside AdvancedFilterChip's popover content.
  */
 function AdvancedFilterEditor({
+  className,
   filter,
   properties,
   onFilterChange,
@@ -39,7 +43,10 @@ function AdvancedFilterEditor({
   };
 
   return (
-    <div className="flex flex-col gap-1 p-1">
+    <div
+      className={cn("flex flex-col gap-1 p-1", className)}
+      data-slot="dataview-advanced-filter-editor"
+    >
       {/* Filter Content */}
       <FilterGroup
         filter={filter}

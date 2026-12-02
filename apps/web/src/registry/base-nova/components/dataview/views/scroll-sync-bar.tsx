@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import type { ScrollSync } from "@/registry/base-nova/hooks/dataview/use-scroll-sync";
 
 /**
@@ -8,7 +9,13 @@ import type { ScrollSync } from "@/registry/base-nova/hooks/dataview/use-scroll-
  * containers. Used in grouped mode where each group's own scrollbar is
  * hidden. Sizes itself to the widest registered container.
  */
-export function ScrollSyncBar({ sync }: { sync: ScrollSync }) {
+export function ScrollSyncBar({
+  className,
+  sync,
+}: {
+  className?: string;
+  sync: ScrollSync;
+}) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [contentWidth, setContentWidth] = useState(0);
   const { measureContentWidth, register, subscribe } = sync;
@@ -30,7 +37,8 @@ export function ScrollSyncBar({ sync }: { sync: ScrollSync }) {
 
   return (
     <div
-      className="sticky bottom-0 overflow-x-auto"
+      className={cn("sticky bottom-0 overflow-x-auto", className)}
+      data-slot="dataview-scroll-sync-bar"
       ref={scrollRef}
       style={
         contentWidth === 0 ? { visibility: "hidden", height: 0 } : undefined

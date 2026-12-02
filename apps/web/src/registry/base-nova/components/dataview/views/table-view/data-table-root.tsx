@@ -11,7 +11,7 @@ function DataTableRoot({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <table
       className={cn("w-full caption-bottom text-sm", className)}
-      data-slot="table"
+      data-slot="dataview-table"
       {...props}
     />
   );

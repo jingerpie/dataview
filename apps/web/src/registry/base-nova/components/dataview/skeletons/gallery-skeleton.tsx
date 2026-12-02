@@ -62,6 +62,7 @@ export function GallerySkeleton({
   return (
     <div
       className={cn("flex w-full flex-col gap-2.5 overflow-clip", className)}
+      data-slot="dataview-gallery-skeleton"
       {...props}
     >
       <div

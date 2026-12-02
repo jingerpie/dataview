@@ -13,6 +13,7 @@ import {
   CommandList,
 } from "@sparkyidea/ui/components/command";
 import { useCallback } from "react";
+import { cn } from "@/lib/utils";
 
 type GroupSortOrder = "asc" | "desc";
 
@@ -24,6 +25,8 @@ const getDirectionOptions = (
 ];
 
 interface GroupDirectionPickerProps {
+  /** Additional class names */
+  className?: string;
   /** Mode: "group" or "column" (default: "group") */
   mode?: GroupingMode;
   /** Additional callback after setting the direction */
@@ -41,6 +44,7 @@ interface GroupDirectionPickerProps {
  * - Shows checkmark for currently selected direction
  */
 function GroupDirectionPicker({
+  className,
   mode = "group",
   onSetDirection,
 }: GroupDirectionPickerProps) {
@@ -56,11 +60,15 @@ function GroupDirectionPicker({
   );
 
   return (
-    <Command className="p-0">
+    <Command
+      className={cn("p-0", className)}
+      data-slot="dataview-group-direction-picker"
+    >
       <CommandList>
         <CommandGroup>
           {getDirectionOptions(labels).map((option) => (
             <CommandItem
+              className="cn-dataview-popup-inner"
               data-checked={sortOrder === option.value}
               key={option.value}
               onSelect={() => handleSelect(option.value)}

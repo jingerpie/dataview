@@ -21,8 +21,11 @@ import {
   SelectValue,
 } from "@sparkyidea/ui/components/select";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 
 interface RelativeDatePickerProps {
+  /** Additional class names */
+  className?: string;
   /** Callback when value changes */
   onChange: (value: RelativeToTodayValue) => void;
   /** Current value as [direction, count, unit] array */
@@ -48,6 +51,7 @@ const getUnitItems = (labels: DataViewLabels) => [
 
 interface RelativeDateDropdownsProps {
   className?: string;
+  "data-slot"?: string;
   onChange: (value: RelativeToTodayValue) => void;
   value: RelativeToTodayValue | undefined;
 }
@@ -56,6 +60,7 @@ function RelativeDateDropdowns({
   value,
   onChange,
   className,
+  "data-slot": dataSlot,
 }: RelativeDateDropdownsProps) {
   // Value is [direction, count, unit]
   const [direction, count, unit] = value ?? ["this", 1, "week"];
@@ -97,13 +102,13 @@ function RelativeDateDropdowns({
   };
 
   return (
-    <div className={`flex w-full gap-2 ${className ?? ""}`}>
+    <div className={cn("flex w-full gap-2", className)} data-slot={dataSlot}>
       <Select
         items={directionItems}
         onValueChange={handleDirectionChange}
         value={direction}
       >
-        <SelectTrigger className="min-w-22 flex-1">
+        <SelectTrigger className="cn-dataview-popup-inner min-w-22 flex-1">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -120,7 +125,7 @@ function RelativeDateDropdowns({
       {/* Count input - only show for past/next, fixed width */}
       {showCount && (
         <Input
-          className="w-16"
+          className="cn-dataview-popup-inner w-16"
           min={1}
           onBlur={() => setCountDraft(null)}
           onChange={handleCountChange}
@@ -130,7 +135,7 @@ function RelativeDateDropdowns({
       )}
 
       <Select items={unitItems} onValueChange={handleUnitChange} value={unit}>
-        <SelectTrigger className="min-w-22 flex-1">
+        <SelectTrigger className="cn-dataview-popup-inner min-w-22 flex-1">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -189,6 +194,7 @@ function ReadOnlyRangeCalendar({
  * Renders as dropdowns + readonly calendar - used inside filter chip popover.
  */
 function RelativeDatePickerContent({
+  className,
   value,
   onChange,
 }: RelativeDatePickerProps) {
@@ -203,7 +209,10 @@ function RelativeDatePickerContent({
   };
 
   return (
-    <div className="flex flex-col items-center">
+    <div
+      className={cn("flex flex-col items-center", className)}
+      data-slot="dataview-relative-date-picker-content"
+    >
       {/* Dropdowns and count input */}
       <RelativeDateDropdowns
         className="p-1 pb-0"
@@ -232,8 +241,19 @@ function RelativeDatePickerContent({
  * Full picker component without popover.
  * Renders as inline dropdowns only (no calendar) - used in advanced filter rules.
  */
-function RelativeDatePicker({ value, onChange }: RelativeDatePickerProps) {
-  return <RelativeDateDropdowns onChange={onChange} value={value} />;
+function RelativeDatePicker({
+  className,
+  value,
+  onChange,
+}: RelativeDatePickerProps) {
+  return (
+    <RelativeDateDropdowns
+      className={className}
+      data-slot="dataview-relative-date-picker"
+      onChange={onChange}
+      value={value}
+    />
+  );
 }
 
 export type { RelativeToTodayValue } from "@jingerpie/dataview-core";

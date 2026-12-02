@@ -27,6 +27,8 @@ import { cn } from "@/lib/utils";
 type DateRangeValue = [string | null, string | null];
 
 interface RangeDatePickerProps {
+  /** Additional class names */
+  className?: string;
   /** Callback when value changes */
   onChange: (value: DateRangeValue) => void;
   /** Current value as [from, to] array */
@@ -41,7 +43,11 @@ interface RangeDatePickerProps {
  * Content component for range date picker.
  * Renders as inputs + calendar - used inside filter chip popover.
  */
-function RangeDatePickerContent({ value, onChange }: RangeDatePickerProps) {
+function RangeDatePickerContent({
+  className,
+  value,
+  onChange,
+}: RangeDatePickerProps) {
   // Draft state for inputs
   const [fromDraft, setFromDraft] = useState<string | null>(null);
   const [toDraft, setToDraft] = useState<string | null>(null);
@@ -130,12 +136,15 @@ function RangeDatePickerContent({ value, onChange }: RangeDatePickerProps) {
   };
 
   return (
-    <div className="flex flex-col items-center">
+    <div
+      className={cn("flex flex-col items-center", className)}
+      data-slot="dataview-range-date-picker-content"
+    >
       {/* Two inputs side by side */}
       <div className="flex w-full flex-col gap-2 p-1 pb-0">
         <Input
           className={cn(
-            "h-8 w-full",
+            "cn-dataview-popup-inner h-8 w-full",
             !fromValid && "border-destructive focus-visible:ring-destructive"
           )}
           onBlur={handleFromBlur}
@@ -147,7 +156,7 @@ function RangeDatePickerContent({ value, onChange }: RangeDatePickerProps) {
         />
         <Input
           className={cn(
-            "h-8 w-full",
+            "cn-dataview-popup-inner h-8 w-full",
             !toValid && "border-destructive focus-visible:ring-destructive"
           )}
           onBlur={handleToBlur}
@@ -177,7 +186,15 @@ function RangeDatePickerContent({ value, onChange }: RangeDatePickerProps) {
  * Full picker component with trigger.
  * Renders as Button trigger → Popover with content - used in advanced filter rules.
  */
-function RangeDatePicker({ value, onChange }: RangeDatePickerProps) {
+function RangeDatePicker({
+  className,
+  contentClassName,
+  value,
+  onChange,
+}: RangeDatePickerProps & {
+  /** Classes for the popover content */
+  contentClassName?: string;
+}) {
   const [open, setOpen] = useState(false);
   const labels = useDataViewLabels();
 
@@ -192,13 +209,22 @@ function RangeDatePicker({ value, onChange }: RangeDatePickerProps) {
 
   return (
     <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger render={<Button variant="outline" />}>
+      <PopoverTrigger
+        data-slot="dataview-range-date-picker"
+        render={<Button className={cn(className)} variant="outline" />}
+      >
         <span className={hasValue ? undefined : "text-muted-foreground"}>
           {displayText}
         </span>
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-auto",
+          contentClassName
+        )}
+      >
         <RangeDatePickerContent onChange={onChange} value={value} />
       </PopoverContent>
     </Popover>

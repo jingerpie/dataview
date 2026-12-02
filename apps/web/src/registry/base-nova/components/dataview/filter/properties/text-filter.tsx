@@ -11,6 +11,7 @@ import {
 } from "@jingerpie/dataview-react";
 import { Input } from "@sparkyidea/ui/components/input";
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 
 const FILTER_INPUT_DEBOUNCE_MS = 300;
 
@@ -19,6 +20,8 @@ const FILTER_INPUT_DEBOUNCE_MS = 300;
 // ============================================================================
 
 interface TextFilterValueProps {
+  /** Additional class names */
+  className?: string;
   onValueChange: (value: unknown) => void;
   property: PropertyMeta;
   rule: WhereRule;
@@ -30,6 +33,7 @@ interface TextFilterValueProps {
 
 interface DebouncedTextInputProps {
   className?: string;
+  "data-slot"?: string;
   inputMode?: "numeric";
   onChange: (value: string) => void;
   placeholder?: string;
@@ -44,6 +48,7 @@ function DebouncedTextInput({
   inputMode,
   placeholder,
   className,
+  "data-slot": dataSlot = "dataview-debounced-text-input",
 }: DebouncedTextInputProps) {
   const [localValue, setLocalValue] = useState(value);
   const isInternalChange = useRef(false);
@@ -70,7 +75,8 @@ function DebouncedTextInput({
 
   return (
     <Input
-      className={className}
+      className={cn("cn-dataview-popup-inner", className)}
+      data-slot={dataSlot}
       inputMode={inputMode}
       onChange={handleChange}
       placeholder={placeholder}
@@ -128,6 +134,7 @@ function toStoredValue(
 // ============================================================================
 
 function TextAdvanceFilter({
+  className,
   rule,
   property,
   onValueChange,
@@ -141,7 +148,8 @@ function TextAdvanceFilter({
 
   return (
     <DebouncedTextInput
-      className="h-8"
+      className={cn("h-8", className)}
+      data-slot="dataview-text-advance-filter"
       inputMode={isNumber ? "numeric" : undefined}
       onChange={(value) =>
         isNumber
@@ -160,6 +168,7 @@ function TextAdvanceFilter({
 // ============================================================================
 
 function TextValueEditor({
+  className,
   rule,
   property,
   onValueChange,
@@ -172,7 +181,10 @@ function TextValueEditor({
     : String(rule.value ?? "");
 
   return (
-    <div className="p-1">
+    <div
+      className={cn("p-1", className)}
+      data-slot="dataview-text-value-editor"
+    >
       <DebouncedTextInput
         className="h-8"
         inputMode={isNumber ? "numeric" : undefined}

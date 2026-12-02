@@ -11,6 +11,7 @@ const IMAGE_EXTENSION_REGEX = /\.(jpg|jpeg|png|gif|webp|svg|bmp)(\?|#|$)/i;
 const NON_IMAGE_EXTENSION_REGEX =
   /\.(pdf|doc|docx|xls|xlsx|zip|txt|csv|mp4|mov|avi)(\?|#|$)/i;
 const ANY_EXTENSION_REGEX = /\.\w+(\?|#|$)/;
+const ROOT_SLOT = "dataview-property-files-media";
 
 interface FilesMediaPropertyProps {
   className?: string;
@@ -28,7 +29,7 @@ export function FilesMediaProperty({
   }
 
   if (typeof value === "string") {
-    return renderFile(value, labels.openFile, className);
+    return renderFile(value, labels.openFile, className, ROOT_SLOT);
   }
 
   if (Array.isArray(value)) {
@@ -37,7 +38,7 @@ export function FilesMediaProperty({
     }
 
     return (
-      <div className={cn("flex gap-2", className)}>
+      <div className={cn("flex gap-2", className)} data-slot={ROOT_SLOT}>
         {value.map((url) => (
           <div className="shrink-0" key={url}>
             {renderFile(url, labels.openFile)}
@@ -47,10 +48,19 @@ export function FilesMediaProperty({
     );
   }
 
-  return <span className={cn("text-sm", className)}>{String(value)}</span>;
+  return (
+    <span className={cn("text-sm", className)} data-slot={ROOT_SLOT}>
+      {String(value)}
+    </span>
+  );
 }
 
-function renderFile(url: string, fileLabel: string, className?: string) {
+function renderFile(
+  url: string,
+  fileLabel: string,
+  className?: string,
+  slot?: string
+) {
   if (!checkIsImage(url)) {
     return (
       <a
@@ -59,6 +69,7 @@ function renderFile(url: string, fileLabel: string, className?: string) {
           "inline-flex h-[26px] w-[26px] items-center justify-center rounded border border-border bg-muted hover:bg-muted/80",
           className
         )}
+        data-slot={slot}
         href={url}
         onClick={(e) => e.stopPropagation()}
         rel="noopener noreferrer"
@@ -69,15 +80,16 @@ function renderFile(url: string, fileLabel: string, className?: string) {
     );
   }
 
-  return <ImageThumbnail className={className} url={url} />;
+  return <ImageThumbnail className={className} slot={slot} url={url} />;
 }
 
 interface ImageThumbnailProps {
   className?: string;
+  slot?: string;
   url: string;
 }
 
-function ImageThumbnail({ url, className }: ImageThumbnailProps) {
+function ImageThumbnail({ url, className, slot }: ImageThumbnailProps) {
   const Image = useDataViewImage();
   const labels = useDataViewLabels();
   const [isLoaded, setIsLoaded] = useState(false);
@@ -98,6 +110,7 @@ function ImageThumbnail({ url, className }: ImageThumbnailProps) {
         "relative inline-block h-[26px] min-w-[26px] shrink-0 overflow-hidden rounded align-top hover:opacity-80",
         className
       )}
+      data-slot={slot}
       href={url}
       onClick={(e) => e.stopPropagation()}
       ref={linkRef}

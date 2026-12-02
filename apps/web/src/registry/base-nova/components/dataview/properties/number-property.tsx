@@ -11,6 +11,7 @@ import {
 } from "@/registry/base-nova/lib/dataview/badge-colors";
 
 interface NumberPropertyProps {
+  className?: string;
   config?: NumberConfig;
   value: number | null;
 }
@@ -23,6 +24,7 @@ interface NumberPropertyProps {
  * @returns Formatted number, currency, or visual progress indicator
  */
 export function NumberProperty({
+  className,
   value,
   config: {
     decimalPlaces = 0,
@@ -93,7 +95,10 @@ export function NumberProperty({
     const clampedPercentage = Math.min(100, Math.max(0, percentage));
 
     return (
-      <div className="flex w-full items-center gap-2">
+      <div
+        className={cn("flex w-full items-center gap-2", className)}
+        data-slot="dataview-property-number"
+      >
         {showNumber && (
           <span className="whitespace-nowrap text-sm">{formattedValue}</span>
         )}
@@ -126,7 +131,10 @@ export function NumberProperty({
       circumference - (clampedPercentage / 100) * circumference;
 
     return (
-      <div className="flex items-center gap-2">
+      <div
+        className={cn("flex items-center gap-2", className)}
+        data-slot="dataview-property-number"
+      >
         {showNumber && <span className="text-sm">{formattedValue}</span>}
         <svg
           aria-label={labels.progress(clampedPercentage)}
@@ -163,7 +171,10 @@ export function NumberProperty({
 
   // Default number display
   return (
-    <span className={cn("text-right text-sm tabular-nums")}>
+    <span
+      className={cn("text-right text-sm tabular-nums", className)}
+      data-slot="dataview-property-number"
+    >
       {formattedValue}
     </span>
   );

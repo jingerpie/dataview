@@ -10,12 +10,19 @@ import {
 import { ChevronDownIcon, PlusIcon, SortAscIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 
 interface SortTriggerProps {
   /** Content to show in the popover (Picker, Editor, or BulkEditor) */
   children: ReactNode;
+  /** Classes for the trigger button */
+  className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Number of active sorts (for "count" variant) */
   count?: number;
+  /** `data-slot` of the trigger button, for components that compose this one */
+  "data-slot"?: string;
   /** Callback when open state changes */
   onOpenChange?: (open: boolean) => void;
   /** Controlled open state */
@@ -44,6 +51,9 @@ interface SortTriggerProps {
  */
 function SortTrigger({
   children,
+  className,
+  contentClassName,
+  "data-slot": dataSlot = "dataview-sort-trigger",
   count = 0,
   variant = "count",
   open: controlledOpen,
@@ -63,7 +73,11 @@ function SortTrigger({
     switch (variant) {
       case "add":
         return (
-          <PopoverTrigger render={<Button variant="outline" />}>
+          <PopoverTrigger
+            className={className}
+            data-slot={dataSlot}
+            render={<Button variant="outline" />}
+          >
             <PlusIcon />
             <span>{labels.sort}</span>
           </PopoverTrigger>
@@ -72,6 +86,8 @@ function SortTrigger({
       case "icon":
         return (
           <PopoverTrigger
+            className={className}
+            data-slot={dataSlot}
             render={
               <Button
                 aria-label={labels.openSort}
@@ -88,9 +104,9 @@ function SortTrigger({
         const sortText = labels.sortCount(count);
         return (
           <PopoverTrigger
-            render={
-              <Button className="border-dashed" size="sm" variant="outline" />
-            }
+            className={cn("border-dashed", className)}
+            data-slot={dataSlot}
+            render={<Button size="sm" variant="outline" />}
           >
             <SortAscIcon />
             <span>{sortText}</span>
@@ -104,7 +120,13 @@ function SortTrigger({
   return (
     <Popover onOpenChange={setOpen} open={open}>
       {renderTrigger()}
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-auto",
+          contentClassName
+        )}
+      >
         {children}
       </PopoverContent>
     </Popover>

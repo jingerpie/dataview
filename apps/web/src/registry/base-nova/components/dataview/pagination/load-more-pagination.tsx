@@ -4,8 +4,12 @@ import type { PaginationContext } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Button } from "@sparkyidea/ui/components/button";
 import { ArrowDown, Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-type LoadMorePaginationProps = Partial<PaginationContext>;
+type LoadMorePaginationProps = Partial<PaginationContext> & {
+  /** Additional class names */
+  className?: string;
+};
 
 /**
  * LoadMorePagination component for load-more pagination.
@@ -13,6 +17,7 @@ type LoadMorePaginationProps = Partial<PaginationContext>;
  * Data is appended to existing items (not replaced).
  */
 export function LoadMorePagination({
+  className,
   hasNext = false,
   onNext,
   isFetchingNextPage = false,
@@ -26,7 +31,10 @@ export function LoadMorePagination({
   }
 
   return (
-    <div className="flex flex-col items-center gap-2 px-2 py-3">
+    <div
+      className={cn("flex flex-col items-center gap-2 px-2 py-3", className)}
+      data-slot="dataview-load-more-pagination"
+    >
       {error && (
         <p className="text-destructive text-sm">{labels.failedToLoadMore}</p>
       )}

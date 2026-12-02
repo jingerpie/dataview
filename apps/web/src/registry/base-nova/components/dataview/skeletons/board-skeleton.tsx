@@ -75,7 +75,11 @@ export function BoardSkeleton({
   // Grouped board mode: show column headers + accordion group skeletons
   if (groupCount > 0) {
     return (
-      <div className={cn("flex flex-col", className)} {...props}>
+      <div
+        className={cn("flex flex-col", className)}
+        data-slot="dataview-board-skeleton"
+        {...props}
+      >
         {/* Column Headers Row */}
         <div className="flex gap-4 overflow-hidden border-b pb-2">
           {Array.from({ length: columnCount }).map((_, colIndex) => (
@@ -112,7 +116,11 @@ export function BoardSkeleton({
 
   // Flat board mode: show column headers + column containers with cards
   return (
-    <div className={cn("flex flex-col", className)} {...props}>
+    <div
+      className={cn("flex flex-col", className)}
+      data-slot="dataview-board-skeleton"
+      {...props}
+    >
       {/* Column Headers Row */}
       <div className="flex gap-4 overflow-hidden">
         {Array.from({ length: columnCount }).map((_, colIndex) => (

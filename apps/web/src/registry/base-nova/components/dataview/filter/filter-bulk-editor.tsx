@@ -18,12 +18,17 @@ import {
 } from "@sparkyidea/ui/components/popover";
 import { ChevronDownIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
+import { cn } from "@/lib/utils";
 import { SimpleFilterEditor } from "@/registry/base-nova/components/dataview/filter/simple-filter-editor";
 import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/filter/simple-filter-picker";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 interface FilterBulkEditorProps {
+  /** Additional class names */
+  className?: string;
+  /** Classes for the popover content of the filter editor and picker */
+  contentClassName?: string;
   /** Additional callback after delete all */
   onDeleteAll?: () => void;
   /** Available properties to filter by */
@@ -37,7 +42,12 @@ interface FilterBulkEditorProps {
  * clicking opens a local popover with SimpleFilterEditor.
  * Uses Command for consistent UI.
  */
-function FilterBulkEditor({ properties, onDeleteAll }: FilterBulkEditorProps) {
+function FilterBulkEditor({
+  className,
+  contentClassName,
+  properties,
+  onDeleteAll,
+}: FilterBulkEditorProps) {
   const { filter, setFilter, clearFilter } = useFilterParams();
   const labels = useDataViewLabels();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -85,7 +95,10 @@ function FilterBulkEditor({ properties, onDeleteAll }: FilterBulkEditorProps) {
   };
 
   return (
-    <Command className="p-0">
+    <Command
+      className={cn("p-0", className)}
+      data-slot="dataview-filter-bulk-editor"
+    >
       <CommandList>
         {/* Filter list */}
         <CommandGroup>
@@ -111,6 +124,7 @@ function FilterBulkEditor({ properties, onDeleteAll }: FilterBulkEditorProps) {
                   nativeButton={false}
                   render={
                     <CommandItem
+                      className="cn-dataview-popup-inner"
                       onSelect={() =>
                         setEditingPropertyId(isOpen ? null : rule.property)
                       }
@@ -126,7 +140,13 @@ function FilterBulkEditor({ properties, onDeleteAll }: FilterBulkEditorProps) {
                     <ChevronDownIcon className="size-4 text-muted-foreground" />
                   </CommandShortcut>
                 </PopoverTrigger>
-                <PopoverContent align="start" className="w-64 gap-0 p-1">
+                <PopoverContent
+                  align="start"
+                  className={cn(
+                    "cn-dataview-popup cn-dataview-popup-inset cn-dataview-popup-xl",
+                    contentClassName
+                  )}
+                >
                   <SimpleFilterEditor
                     onClose={() => setEditingPropertyId(null)}
                     onRuleChange={(updatedRule) =>
@@ -150,6 +170,7 @@ function FilterBulkEditor({ properties, onDeleteAll }: FilterBulkEditorProps) {
               nativeButton={false}
               render={
                 <CommandItem
+                  className="cn-dataview-popup-inner"
                   onSelect={() => setPickerOpen((prev) => !prev)}
                   value="add-filter"
                 />
@@ -158,14 +179,23 @@ function FilterBulkEditor({ properties, onDeleteAll }: FilterBulkEditorProps) {
               <PlusIcon />
               <span>{labels.addFilter}</span>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-56 p-0">
+            <PopoverContent
+              align="start"
+              className={cn(
+                "cn-dataview-popup cn-dataview-popup-lg",
+                contentClassName
+              )}
+            >
               <SimpleFilterPicker
                 onAddFilter={handleFilterAdded}
                 properties={properties}
               />
             </PopoverContent>
           </Popover>
-          <CommandItem className="text-destructive" onSelect={handleDeleteAll}>
+          <CommandItem
+            className="cn-dataview-popup-inner text-destructive"
+            onSelect={handleDeleteAll}
+          >
             <Trash2Icon />
             <span>{labels.deleteFilter}</span>
           </CommandItem>

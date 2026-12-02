@@ -107,6 +107,36 @@ export function Products() {
 
 See [Provider](/docs/data-view/provider) for state options and [Table View](/docs/data-view/views/table) for view props. The copied components are yours: edit their markup and classes freely. Logic updates arrive through the npm packages.
 
+## Customizing
+
+You can restyle DataView from outside, without editing the copied files.
+
+**Slots.** Each DataView part has a `data-slot="dataview-<part>"` attribute, named after its component in kebab case. For example, `NotionToolbar` is `dataview-toolbar`, `SortChip` is `dataview-sort-chip`, `TableView` is `dataview-table-view`, and `TextProperty` is `dataview-property-text`. Inner parts have slots too, such as `dataview-chips-bar-chips`, `dataview-group-header`, `dataview-card`, `dataview-list-row`, `dataview-board-column`, `dataview-empty-state`, and the popover bodies `dataview-filter-picker` and `dataview-sort-editor`. Target them from CSS (`[data-slot="dataview-toolbar"]`) or with Tailwind (`*:data-[slot=dataview-card]:shadow-none`).
+
+A part keeps the stock slot when stock shadcn selectors depend on it. A popover keeps `popover-content`, a select trigger keeps `select-trigger`, and a button group keeps `button-group`. Style those parts with the class props below.
+
+**Class props.** Every DataView component takes `className`, which is merged onto its root with `cn()`. In a trigger component such as a chip or tool, the root is the trigger button. A component that opens a popover also takes `contentClassName`, which is merged onto the `PopoverContent`:
+
+```tsx
+<SortChip className="rounded-full" contentClassName="w-80" properties={properties} />
+```
+
+**Popup corners.** Surfaces inside a DataView popup follow one rule: their radius is the popup radius minus the popup inset. This applies to menu items, search fields with chips, chips, and inputs. Two CSS variables drive the rule. Popups render in a portal, so set the variables on `:root`, or on one popup through its `contentClassName` (for example `[--dataview-popup-radius:1rem]`):
+
+| Variable | Default | Controls |
+|----------|---------|----------|
+| `--dataview-popup-radius` | The stock popover radius (`--radius-lg` in `base-nova`, `--radius-3xl` in `base-luma`) | The popup's corner radius. |
+| `--dataview-popup-inset` | `--spacing` (Tailwind `p-1`) | The padding of padded popups, and the gap subtracted for inner corners. |
+
+```css
+:root {
+  --dataview-popup-radius: 1rem;
+  --dataview-popup-inset: 0.375rem;
+}
+```
+
+The rule does not reach inside stock primitives that set their radius with `!important`. The stock `CommandInput` field keeps its own radius.
+
 ## Registry items
 
 | Item | Contents |

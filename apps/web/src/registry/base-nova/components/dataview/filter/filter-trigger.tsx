@@ -10,12 +10,19 @@ import {
 import { ChevronDownIcon, ListFilterIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 
 interface FilterTriggerProps {
   /** Content to show in the popover (Picker, Editor, etc.) */
   children: ReactNode;
+  /** Additional class names for the trigger button */
+  className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Number of active filter rules (for "count" variant) */
   count?: number;
+  /** `data-slot` of the trigger button, for components that compose this one */
+  "data-slot"?: string;
   /** Callback when open state changes */
   onOpenChange?: (open: boolean) => void;
   /** Controlled open state */
@@ -46,7 +53,10 @@ interface FilterTriggerProps {
  */
 function FilterTrigger({
   children,
+  className,
+  contentClassName,
   count = 0,
+  "data-slot": dataSlot = "dataview-filter-trigger",
   variant = "count",
   open: controlledOpen,
   onOpenChange,
@@ -65,7 +75,12 @@ function FilterTrigger({
     switch (variant) {
       case "add":
         return (
-          <PopoverTrigger render={<Button size="sm" variant="ghost" />}>
+          <PopoverTrigger
+            data-slot={dataSlot}
+            render={
+              <Button className={cn(className)} size="sm" variant="ghost" />
+            }
+          >
             <PlusIcon />
             <span>{labels.filter}</span>
           </PopoverTrigger>
@@ -74,9 +89,11 @@ function FilterTrigger({
       case "icon":
         return (
           <PopoverTrigger
+            data-slot={dataSlot}
             render={
               <Button
                 aria-label={labels.openFilter}
+                className={cn(className)}
                 size="icon"
                 variant="ghost"
               />
@@ -90,8 +107,13 @@ function FilterTrigger({
         const ruleText = labels.ruleCount(count);
         return (
           <PopoverTrigger
+            data-slot={dataSlot}
             render={
-              <Button className="border-dashed" size="sm" variant="outline" />
+              <Button
+                className={cn("border-dashed", className)}
+                size="sm"
+                variant="outline"
+              />
             }
           >
             <ListFilterIcon />
@@ -106,7 +128,13 @@ function FilterTrigger({
   return (
     <Popover onOpenChange={setOpen} open={open}>
       {renderTrigger()}
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-auto",
+          contentClassName
+        )}
+      >
         {children}
       </PopoverContent>
     </Popover>

@@ -15,6 +15,10 @@ import { FilterTrigger } from "@/registry/base-nova/components/dataview/filter/f
 import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/filter/simple-filter-picker";
 
 interface FilterToolProps {
+  /** Classes for the toolbar button */
+  className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Callback when filters exist and icon is clicked (toggle row2) */
   onToggle?: () => void;
   /** Available properties to filter by */
@@ -28,7 +32,12 @@ interface FilterToolProps {
  * - If filters exist → clicking toggles row2 (calls onToggle)
  * - If no filters → clicking opens picker to add first filter
  */
-function FilterTool({ properties, onToggle }: FilterToolProps) {
+function FilterTool({
+  className,
+  contentClassName,
+  properties,
+  onToggle,
+}: FilterToolProps) {
   const { filter, addFilter } = useFilterParams();
   const { open: openFilterChip } = useSimpleFilterChip();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -54,6 +63,8 @@ function FilterTool({ properties, onToggle }: FilterToolProps) {
     return (
       <Button
         aria-label={labels.filter}
+        className={className}
+        data-slot="dataview-filter-tool"
         onClick={onToggle}
         size="icon"
         variant="ghost"
@@ -65,6 +76,9 @@ function FilterTool({ properties, onToggle }: FilterToolProps) {
 
   return (
     <FilterTrigger
+      className={className}
+      contentClassName={contentClassName}
+      data-slot="dataview-filter-tool"
       onOpenChange={setPickerOpen}
       open={pickerOpen}
       variant="icon"

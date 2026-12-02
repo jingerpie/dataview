@@ -60,6 +60,7 @@ export function AddFilterButton({
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
+          data-slot="dataview-add-filter-button"
           render={
             <Button
               className={cn(
@@ -101,6 +102,7 @@ export function AddFilterButton({
         className,
         "text-muted-foreground hover:text-muted-foreground aria-expanded:text-muted-foreground"
       )}
+      data-slot="dataview-add-filter-button"
       onClick={handleAddRule}
       variant="ghost"
     >

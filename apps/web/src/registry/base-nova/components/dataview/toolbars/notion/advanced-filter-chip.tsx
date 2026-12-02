@@ -10,6 +10,10 @@ import { AdvancedFilterEditor } from "@/registry/base-nova/components/dataview/f
 import { FilterTrigger } from "@/registry/base-nova/components/dataview/filter/filter-trigger";
 
 interface AdvancedFilterChipProps {
+  /** Classes for the chip (the popover trigger) */
+  className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** The compound filter (AND/OR group) */
   filter: WhereExpression;
   /** Callback when filter changes */
@@ -27,6 +31,8 @@ interface AdvancedFilterChipProps {
  * Uses Zustand store for popover state coordination with toolbar buttons.
  */
 function AdvancedFilterChip({
+  className,
+  contentClassName,
   filter,
   properties,
   onFilterChange,
@@ -45,7 +51,10 @@ function AdvancedFilterChip({
 
   return (
     <FilterTrigger
+      className={className}
+      contentClassName={contentClassName}
       count={ruleCount}
+      data-slot="dataview-advanced-filter-chip"
       onOpenChange={setOpen}
       open={isOpen}
       variant="count"

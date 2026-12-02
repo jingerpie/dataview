@@ -95,13 +95,18 @@ export function BoardColumnHeaders({
   );
 
   return (
-    <div className={cn("flex gap-4 bg-background", className)} ref={headerRef}>
+    <div
+      className={cn("flex gap-4 bg-background", className)}
+      data-slot="dataview-board-column-headers"
+      ref={headerRef}
+    >
       {groups.map((group) => {
         const bgClass = getColumnBgClass?.(group.key) || "bg-muted/30";
 
         return (
           <div
             className={cn("shrink-0 p-2", roundedClass, bgClass)}
+            data-slot="dataview-board-column-header"
             key={group.key}
             style={{ width: columnWidthPx }}
           >

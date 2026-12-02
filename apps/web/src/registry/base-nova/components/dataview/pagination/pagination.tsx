@@ -15,6 +15,8 @@ import { PagePagination } from "@/registry/base-nova/components/dataview/paginat
 export type PaginationMode = "page" | "loadMore" | "infiniteScroll";
 
 interface PaginationProps {
+  /** Additional class names, forwarded to the rendered pagination */
+  className?: string;
   context: PaginationContext | undefined;
   mode: PaginationMode | undefined;
 }
@@ -24,6 +26,7 @@ interface PaginationProps {
  * Used internally by view components (TableView, ListView, GalleryView, BoardView).
  */
 export function Pagination({
+  className,
   mode,
   context,
 }: PaginationProps): React.ReactNode {
@@ -33,11 +36,11 @@ export function Pagination({
 
   switch (mode) {
     case "page":
-      return <PagePagination {...context} />;
+      return <PagePagination {...context} className={className} />;
     case "loadMore":
-      return <LoadMorePagination {...context} />;
+      return <LoadMorePagination {...context} className={className} />;
     case "infiniteScroll":
-      return <InfiniteScrollPagination {...context} />;
+      return <InfiniteScrollPagination {...context} className={className} />;
     default:
       return null;
   }

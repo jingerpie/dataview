@@ -15,9 +15,12 @@ import {
   CommandList,
 } from "@sparkyidea/ui/components/command";
 import { useCallback, useMemo } from "react";
+import { cn } from "@/lib/utils";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 
 interface GroupPickerProps {
+  /** Additional class names */
+  className?: string;
   /** Mode: "group" or "column" (default: "group") */
   mode?: GroupingMode;
   /** Additional callback after setting the group */
@@ -40,6 +43,7 @@ interface GroupPickerProps {
  * - Sorted alphabetically by name
  */
 function GroupPicker({
+  className,
   mode = "group",
   onSetGroup,
   properties,
@@ -117,7 +121,7 @@ function GroupPicker({
   );
 
   return (
-    <Command className="p-0">
+    <Command className={cn("p-0", className)} data-slot="dataview-group-picker">
       <CommandInput placeholder={labels.searchForProperty} />
       <CommandEmpty>{labels.noGroupableProperties}</CommandEmpty>
       <CommandList>
@@ -125,6 +129,7 @@ function GroupPicker({
           {/* None option to clear grouping (not shown for column mode since board requires column) */}
           {mode !== "column" && (
             <CommandItem
+              className="cn-dataview-popup-inner"
               data-checked={!property}
               onSelect={handleSelectNone}
               value="none"
@@ -136,6 +141,7 @@ function GroupPicker({
             const isSelected = prop.id === property;
             return (
               <CommandItem
+                className="cn-dataview-popup-inner"
                 data-checked={isSelected}
                 key={String(prop.id)}
                 onSelect={() => handleSelect(prop)}

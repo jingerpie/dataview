@@ -13,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { cn } from "@/lib/utils";
 import { ChartPaginatedLegend } from "@/registry/base-nova/components/dataview/charts/chart-paginated-legend";
 import { useInteractiveLegend } from "@/registry/base-nova/hooks/dataview/use-interactive-legend";
 import {
@@ -23,6 +24,7 @@ import {
 
 interface LineChartInnerProps {
   axisName?: AxisNameType;
+  className?: string;
   colors: string[];
   data: ChartDataPoint[];
   gridLine?: GridLineType;
@@ -37,6 +39,7 @@ interface LineChartInnerProps {
 }
 
 export function LineChartInner({
+  className,
   data,
   height,
   colors,
@@ -96,7 +99,10 @@ export function LineChartInner({
   };
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div
+      className={cn("flex w-full flex-col gap-2", className)}
+      data-slot="dataview-line-chart"
+    >
       <ChartContainer
         className="w-full"
         config={chartConfig}

@@ -15,8 +15,14 @@ import {
 import type { Table } from "@tanstack/react-table";
 import { XIcon } from "lucide-react";
 import { useCallback } from "react";
+import { cn } from "@/lib/utils";
 
 interface DataActionBarSelectionProps<TData> {
+  /**
+   * Additional class names
+   */
+  className?: string;
+
   /**
    * Clear selection callback (for ListView or custom implementations)
    */
@@ -38,6 +44,7 @@ interface DataActionBarSelectionProps<TData> {
  * Works with both TanStack Table and custom selection state
  */
 export function DataActionBarSelection<TData>({
+  className,
   table,
   selectedCount: selectedCountProp,
   onClearSelection,
@@ -56,12 +63,13 @@ export function DataActionBarSelection<TData>({
   }, [table, onClearSelection]);
 
   return (
-    <ButtonGroup>
+    <ButtonGroup className={cn(className)}>
       <ButtonGroupText className="h-7 whitespace-nowrap">
         {labels.selectedCount(selectedCount)}
       </ButtonGroupText>
       <Tooltip>
         <TooltipTrigger
+          data-slot="dataview-action-bar-clear"
           render={
             <Button
               aria-label={labels.clearSelection}

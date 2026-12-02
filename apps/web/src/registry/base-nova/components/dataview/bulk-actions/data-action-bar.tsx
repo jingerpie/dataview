@@ -108,6 +108,7 @@ export function DataActionBar<TData>({
           visible ? "translate-y-0 opacity-100" : "translate-y-5 opacity-0",
           className
         )}
+        data-slot="dataview-action-bar"
         role="toolbar"
       >
         {children}

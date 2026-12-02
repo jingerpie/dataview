@@ -37,6 +37,8 @@ const getLogicOptions = (labels: DataViewLabels) =>
 interface LogicPickerProps {
   /** Additional class names */
   className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Whether this is the first rule (shows "Where" label) */
   isFirst: boolean;
   /** Whether this is the second rule (shows dropdown, can change logic) */
@@ -59,6 +61,7 @@ function LogicPicker({
   logic,
   onLogicChange,
   className,
+  contentClassName,
 }: LogicPickerProps) {
   const [open, setOpen] = useState(false);
   const labels = useDataViewLabels();
@@ -72,6 +75,7 @@ function LogicPicker({
           "inline-flex min-w-17 items-center justify-end pr-2 font-medium text-muted-foreground text-sm",
           className
         )}
+        data-slot="dataview-logic-picker"
       >
         {labels.where}
       </span>
@@ -86,6 +90,7 @@ function LogicPicker({
           "inline-flex min-w-17 items-center justify-end pr-2 font-medium text-muted-foreground text-sm",
           className
         )}
+        data-slot="dataview-logic-picker"
       >
         {logic === "and" ? labels.logicAnd : labels.logicOr}
       </span>
@@ -103,18 +108,31 @@ function LogicPicker({
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger
-        render={<Button className="min-w-17" variant="outline" />}
+        data-slot="dataview-logic-picker"
+        render={
+          <Button className={cn("min-w-17", className)} variant="outline" />
+        }
       >
         <span>{selected?.label}</span>
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto min-w-48 p-0">
-        <Command className="p-0" value={selected?.label}>
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-auto-md",
+          contentClassName
+        )}
+      >
+        <Command
+          className="p-0"
+          data-slot="dataview-logic-picker-content"
+          value={selected?.label}
+        >
           <CommandList>
             <CommandGroup>
               {logicOptions.map((option) => (
                 <CommandItem
-                  className="flex flex-col items-start gap-0"
+                  className="cn-dataview-popup-inner flex flex-col items-start gap-0"
                   key={option.value}
                   onSelect={() => handleSelect(option.value)}
                   value={option.label}

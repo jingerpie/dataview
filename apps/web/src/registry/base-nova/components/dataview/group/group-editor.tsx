@@ -21,10 +21,15 @@ import {
 } from "@sparkyidea/ui/components/popover";
 import { ChevronRightIcon } from "lucide-react";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { GroupDirectionPicker } from "@/registry/base-nova/components/dataview/group/group-direction-picker";
 import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 interface GroupEditorProps {
+  /** Additional class names */
+  className?: string;
+  /** Classes for the sort-direction popover content */
+  contentClassName?: string;
   /** Label for the "Group by" row (default: "Group by") */
   label?: string;
   /** Mode: "group" or "column" (default: "group") */
@@ -85,6 +90,8 @@ const getSortOrderLabels = (
  * Can be used for both primary group and sub-group via the `mode` prop.
  */
 function GroupEditor({
+  className,
+  contentClassName,
   label,
   mode = "group",
   onGroupByClick,
@@ -141,11 +148,15 @@ function GroupEditor({
   const currentSortLabel = getSortOrderLabels(labels)[sortOrder] ?? sortOrder;
 
   return (
-    <Command className="p-0">
+    <Command className={cn("p-0", className)} data-slot="dataview-group-editor">
       <CommandList>
         <CommandGroup>
           {/* Group by property */}
-          <CommandItem onSelect={onGroupByClick} value="group-by">
+          <CommandItem
+            className="cn-dataview-popup-inner"
+            onSelect={onGroupByClick}
+            value="group-by"
+          >
             <span className="flex-1">{label ?? labels.groupBy}</span>
             <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
               <span className="text-muted-foreground">{groupName}</span>
@@ -155,7 +166,11 @@ function GroupEditor({
 
           {/* Show As (only for types that support it) */}
           {showAsOptions && (
-            <CommandItem onSelect={onShowAsClick} value="show-as">
+            <CommandItem
+              className="cn-dataview-popup-inner"
+              onSelect={onShowAsClick}
+              value="show-as"
+            >
               <span className="flex-1">{labels.showAs}</span>
               <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
                 <span className="text-muted-foreground">
@@ -172,6 +187,7 @@ function GroupEditor({
               nativeButton={false}
               render={
                 <CommandItem
+                  className="cn-dataview-popup-inner"
                   onSelect={() => setSortOpen((prev) => !prev)}
                   value="sort"
                 />
@@ -185,7 +201,13 @@ function GroupEditor({
                 <ChevronRightIcon className="size-4 text-muted-foreground" />
               </CommandShortcut>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-40 p-0">
+            <PopoverContent
+              align="end"
+              className={cn(
+                "cn-dataview-popup cn-dataview-popup-sm",
+                contentClassName
+              )}
+            >
               <GroupDirectionPicker
                 mode={mode}
                 onSetDirection={() => setSortOpen(false)}
@@ -195,6 +217,7 @@ function GroupEditor({
 
           {/* Hide empty groups toggle */}
           <CommandItem
+            className="cn-dataview-popup-inner"
             onSelect={() => setHideEmpty(!hideEmpty)}
             value="hide-empty"
           >

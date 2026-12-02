@@ -6,6 +6,8 @@ import { SortBulkEditor } from "@/registry/base-nova/components/dataview/sort/so
 import { SortPicker } from "@/registry/base-nova/components/dataview/sort/sort-picker";
 
 interface SettingsSortProps {
+  /** Additional class names, forwarded to the section's root component */
+  className?: string;
   /** Callback after all sorts deleted */
   onDeleteAll?: () => void;
   /** Callback after sort is added */
@@ -21,6 +23,7 @@ interface SettingsSortProps {
  * - Has sorts: Shows SortBulkEditor
  */
 function SettingsSort({
+  className,
   properties,
   onSortAdded,
   onDeleteAll,
@@ -28,10 +31,22 @@ function SettingsSort({
   const { sort: sorts } = useSortParams();
 
   if (sorts.length === 0) {
-    return <SortPicker onAddSort={onSortAdded} properties={properties} />;
+    return (
+      <SortPicker
+        className={className}
+        onAddSort={onSortAdded}
+        properties={properties}
+      />
+    );
   }
 
-  return <SortBulkEditor onDeleteAll={onDeleteAll} properties={properties} />;
+  return (
+    <SortBulkEditor
+      className={className}
+      onDeleteAll={onDeleteAll}
+      properties={properties}
+    />
+  );
 }
 
 export { SettingsSort, type SettingsSortProps };

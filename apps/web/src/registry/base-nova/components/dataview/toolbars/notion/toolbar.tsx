@@ -73,9 +73,16 @@ export function NotionToolbar({
   ...props
 }: NotionToolbarProps) {
   return (
-    <div className={cn("flex flex-col gap-2", className)} {...props}>
+    <div
+      className={cn("flex flex-col gap-2", className)}
+      data-slot="dataview-toolbar"
+      {...props}
+    >
       {/* Row 1: children left, actions right */}
-      <div className="flex h-9 items-center gap-2">
+      <div
+        className="flex h-9 items-center gap-2"
+        data-slot="dataview-toolbar-row"
+      >
         {children && <div className="flex flex-1 gap-2">{children}</div>}
         <NotionToolbarActions
           className="ml-auto"

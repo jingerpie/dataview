@@ -16,6 +16,7 @@ import {
 // biome-ignore lint/performance/noNamespaceImport: Dynamic locale lookup requires all locales
 import * as locales from "date-fns/locale";
 import { useMemo } from "react";
+import { cn } from "@/lib/utils";
 
 /**
  * Get the date-fns locale object for a given locale string
@@ -96,6 +97,7 @@ function formatRelativeGroupLabel(
 }
 
 interface DatePropertyProps {
+  className?: string;
   config?: DateConfig;
   value: Date | string | null;
 }
@@ -108,6 +110,7 @@ interface DatePropertyProps {
  * @returns Formatted date string or empty value
  */
 export function DateProperty({
+  className,
   value,
   config: { dateFormat = "full", timeFormat = "12hour" } = {},
 }: DatePropertyProps) {
@@ -181,5 +184,12 @@ export function DateProperty({
     return null;
   }
 
-  return <span className="whitespace-nowrap text-sm">{formattedDate}</span>;
+  return (
+    <span
+      className={cn("whitespace-nowrap text-sm", className)}
+      data-slot="dataview-property-date"
+    >
+      {formattedDate}
+    </span>
+  );
 }

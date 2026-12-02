@@ -115,8 +115,14 @@ export function ChipsBar({
   };
 
   return (
-    <div className={cn("flex items-start gap-1.5", className)}>
-      <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+    <div
+      className={cn("flex items-start gap-1.5", className)}
+      data-slot="dataview-chips-bar"
+    >
+      <div
+        className="flex min-w-0 items-center gap-2 overflow-x-auto"
+        data-slot="dataview-chips-bar-chips"
+      >
         {/* 1. Sort Chip */}
         {sorts.length > 0 && <SortChip properties={properties} />}
 
@@ -159,6 +165,7 @@ export function ChipsBar({
 
           {/* 4. + Filter Button */}
           <FilterTrigger
+            data-slot="dataview-chips-bar-add-filter"
             onOpenChange={setPickerOpen}
             open={pickerOpen}
             variant="add"
@@ -174,6 +181,7 @@ export function ChipsBar({
       {/* 5. Reset Button */}
       <Button
         className="ml-auto shrink-0"
+        data-slot="dataview-chips-bar-reset"
         onClick={onReset}
         size="sm"
         variant="ghost"

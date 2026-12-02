@@ -20,6 +20,7 @@ import {
 import { Accordion } from "@sparkyidea/ui/components/accordion";
 import { AlertCircle } from "lucide-react";
 import { Suspense } from "react";
+import { cn } from "@/lib/utils";
 import {
   Pagination,
   type PaginationMode,
@@ -172,7 +173,13 @@ export function GalleryView<
   // Error state
   if (validationError || propertyValidationError) {
     return (
-      <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
+      <div
+        className={cn(
+          "cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8",
+          className
+        )}
+        data-slot="dataview-error"
+      >
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <p className="font-medium text-destructive">
           {labels.invalidGalleryConfig}
@@ -187,7 +194,7 @@ export function GalleryView<
   // GROUPED VIEW with Per-Group Suspense
   if (group && groupKeys && groupKeys.length > 0) {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col" data-slot="dataview-gallery-view">
         <Accordion
           className="gap-0.5"
           multiple
@@ -380,9 +387,10 @@ function GalleryContentRenderer<
   const transformedItems = transformData(data, properties) as TData[];
 
   return (
-    <div className={className}>
+    <div className={className} data-slot="dataview-gallery-content">
       <div
         className="grid gap-4"
+        data-slot="dataview-gallery-grid"
         style={{
           gridTemplateColumns: `repeat(auto-fill, minmax(${minWidth}px, 1fr))`,
         }}

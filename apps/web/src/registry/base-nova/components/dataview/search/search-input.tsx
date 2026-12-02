@@ -111,6 +111,7 @@ export function SearchInput({
       <Button
         aria-label={labels.openSearch}
         className={className}
+        data-slot="dataview-search"
         onClick={handleExpand}
         size="icon"
         variant="ghost"
@@ -121,6 +122,7 @@ export function SearchInput({
       <Button
         aria-label={labels.openSearch}
         className={className}
+        data-slot="dataview-search"
         onClick={handleExpand}
         variant="outline"
       >
@@ -138,6 +140,7 @@ export function SearchInput({
         "fade-in slide-in-from-right-2 w-50 animate-in duration-200",
         className
       )}
+      data-slot="dataview-search"
     >
       <SearchIcon className="absolute left-2.5 size-4 text-muted-foreground" />
       <Input

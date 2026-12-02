@@ -14,9 +14,12 @@ import {
   CommandShortcut,
 } from "@sparkyidea/ui/components/command";
 import { EyeIcon, EyeOffIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 interface SettingsVisibilityProps {
+  /** Additional class names */
+  className?: string;
   /** Property IDs to exclude from the list */
   excludedPropertyIds?: string[];
 }
@@ -27,6 +30,7 @@ interface SettingsVisibilityProps {
  * Reads properties and visibility state from ToolbarContext.
  */
 function SettingsVisibility({
+  className,
   excludedPropertyIds = [],
 }: SettingsVisibilityProps) {
   const { properties, propertyVisibility, toggleProperty } =
@@ -41,7 +45,10 @@ function SettingsVisibility({
   );
 
   return (
-    <Command className="p-0">
+    <Command
+      className={cn("p-0", className)}
+      data-slot="dataview-settings-visibility"
+    >
       <CommandInput placeholder={labels.searchProperties} />
       <CommandEmpty>{labels.noProperties}</CommandEmpty>
       <CommandList>
@@ -51,6 +58,7 @@ function SettingsVisibility({
             const isVisible = propertyVisibility.includes(propertyId);
             return (
               <CommandItem
+                className="cn-dataview-popup-inner"
                 key={propertyId}
                 onSelect={() => toggleProperty(propertyId)}
                 value={String(property.name ?? property.id)}

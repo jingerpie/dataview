@@ -89,7 +89,10 @@ function FilterRule({
   };
 
   return (
-    <div className={cn("flex items-center gap-1.5", className)}>
+    <div
+      className={cn("flex items-center gap-1.5", className)}
+      data-slot="dataview-filter-rule"
+    >
       {/* Logic Picker */}
       <LogicPicker
         isFirst={isFirst}

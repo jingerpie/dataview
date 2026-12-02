@@ -1,10 +1,13 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+
 interface PhonePropertyProps {
+  className?: string;
   value: string | null;
 }
 
-export function PhoneProperty({ value }: PhonePropertyProps) {
+export function PhoneProperty({ className, value }: PhonePropertyProps) {
   if (!value) {
     return null;
   }
@@ -13,7 +16,11 @@ export function PhoneProperty({ value }: PhonePropertyProps) {
 
   return (
     <a
-      className="inline-flex items-center gap-1 text-sm hover:underline"
+      className={cn(
+        "inline-flex items-center gap-1 text-sm hover:underline",
+        className
+      )}
+      data-slot="dataview-property-phone"
       href={`tel:${phone}`}
       onClick={(e) => e.stopPropagation()}
     >

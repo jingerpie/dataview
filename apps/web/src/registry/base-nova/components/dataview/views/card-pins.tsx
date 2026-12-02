@@ -32,6 +32,8 @@ const HOVER_REVEAL =
 
 interface CardPinOverlayProps<TData> {
   allProperties?: readonly DataViewProperty<TData>[];
+  /** Additional className for each corner stack */
+  className?: string;
   item: TData;
   pins: CardPinsByPosition<TData>;
   /** View-level default for property names; each property's `showName` overrides it. */
@@ -45,6 +47,7 @@ interface CardPinOverlayProps<TData> {
  */
 export function CardPinOverlay<TData>({
   allProperties,
+  className,
   item,
   pins,
   showPropertyNames = false,
@@ -60,8 +63,11 @@ export function CardPinOverlay<TData>({
           <div
             className={cn(
               "pointer-events-none absolute z-10 flex max-w-[calc(100%-0.75rem)] flex-col gap-1",
-              POSITION_CLASSES[position]
+              POSITION_CLASSES[position],
+              className
             )}
+            data-position={position}
+            data-slot="dataview-card-pins"
             key={position}
           >
             {entries.map((pin) => (
@@ -131,6 +137,7 @@ function CardPin<TData>({
           "cn-dataview-pin bg-card/90 px-1.5 py-0.5 text-xs shadow-sm ring-1 ring-foreground/10 backdrop-blur",
         hover && HOVER_REVEAL
       )}
+      data-slot="dataview-card-pin"
     >
       {resolvedShowName && (
         <PropertyNameLabel

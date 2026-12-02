@@ -31,7 +31,10 @@ export function GroupSectionSkeleton({
   groupCount = 10,
 }: GroupSectionSkeletonProps) {
   return (
-    <div className={cn("flex flex-col", className)}>
+    <div
+      className={cn("flex flex-col", className)}
+      data-slot="dataview-group-section-skeleton"
+    >
       {Array.from({ length: groupCount }).map((_, i) => (
         <div key={i}>
           {/* Mimics AccordionTrigger structure from GroupSection */}

@@ -30,10 +30,15 @@ import {
 } from "@sparkyidea/ui/components/popover";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
+import { cn } from "@/lib/utils";
 import { SortEditor } from "@/registry/base-nova/components/dataview/sort/sort-editor";
 import { SortPicker } from "@/registry/base-nova/components/dataview/sort/sort-picker";
 
 interface SortBulkEditorProps {
+  /** Additional class names */
+  className?: string;
+  /** Classes for the add-sort popover content */
+  contentClassName?: string;
   /** Additional callback after delete all (e.g., close popover) */
   onDeleteAll?: () => void;
   /** Available properties to sort by */
@@ -46,7 +51,12 @@ interface SortBulkEditorProps {
  * Shows list of SortEditors with DnD, Add button (popover), and Delete all.
  * Uses Command for consistent UI.
  */
-function SortBulkEditor({ properties, onDeleteAll }: SortBulkEditorProps) {
+function SortBulkEditor({
+  className,
+  contentClassName,
+  properties,
+  onDeleteAll,
+}: SortBulkEditorProps) {
   const { sort: sorts, setSort, clearSort } = useSortParams();
   const [pickerOpen, setPickerOpen] = useState(false);
   const labels = useDataViewLabels();
@@ -78,7 +88,10 @@ function SortBulkEditor({ properties, onDeleteAll }: SortBulkEditorProps) {
   }, [clearSort, onDeleteAll]);
 
   return (
-    <Command className="p-0">
+    <Command
+      className={cn("p-0", className)}
+      data-slot="dataview-sort-bulk-editor"
+    >
       <CommandList>
         {/* Sort list with DnD */}
         <CommandGroup>
@@ -91,7 +104,10 @@ function SortBulkEditor({ properties, onDeleteAll }: SortBulkEditorProps) {
               items={sortIds}
               strategy={verticalListSortingStrategy}
             >
-              <div className="flex flex-col gap-2 py-1">
+              <div
+                className="flex flex-col gap-2 py-1"
+                data-slot="dataview-sort-bulk-editor-list"
+              >
                 {sorts.map((sort) => (
                   <SortEditor
                     key={sort.property}
@@ -111,6 +127,7 @@ function SortBulkEditor({ properties, onDeleteAll }: SortBulkEditorProps) {
               nativeButton={false}
               render={
                 <CommandItem
+                  className="cn-dataview-popup-inner"
                   onSelect={() => setPickerOpen((prev) => !prev)}
                   value="add-sort"
                 />
@@ -119,14 +136,23 @@ function SortBulkEditor({ properties, onDeleteAll }: SortBulkEditorProps) {
               <PlusIcon />
               <span>{labels.addSort}</span>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-56 p-0">
+            <PopoverContent
+              align="start"
+              className={cn(
+                "cn-dataview-popup cn-dataview-popup-lg",
+                contentClassName
+              )}
+            >
               <SortPicker
                 onAddSort={() => setPickerOpen(false)}
                 properties={properties}
               />
             </PopoverContent>
           </Popover>
-          <CommandItem className="text-destructive" onSelect={handleDeleteAll}>
+          <CommandItem
+            className="cn-dataview-popup-inner text-destructive"
+            onSelect={handleDeleteAll}
+          >
             <Trash2Icon />
             <span>{labels.deleteSort}</span>
           </CommandItem>

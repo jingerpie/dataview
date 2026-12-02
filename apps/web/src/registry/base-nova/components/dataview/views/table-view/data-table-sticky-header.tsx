@@ -19,6 +19,7 @@ import { useScrollParent } from "@/registry/base-nova/hooks/dataview/use-scroll-
 const RESIZE_DEBOUNCE_MS = 150;
 
 interface DataTableStickyHeaderProps<TData> {
+  className?: string;
   enabled: boolean;
   /**
    * Offset from top of scroll container
@@ -35,6 +36,7 @@ interface DataTableStickyHeaderProps<TData> {
 }
 
 export function DataTableStickyHeader<TData>({
+  className,
   table,
   enabled,
   tableHeaderRef,
@@ -152,7 +154,8 @@ export function DataTableStickyHeader<TData>({
 
   return (
     <div
-      className="sticky z-40"
+      className={cn("sticky z-40", className)}
+      data-slot="dataview-data-table-sticky-header"
       style={{ top: offset, height: 0, overflow: "visible" }}
     >
       {showStickyHeader && columnWidths.length > 0 && (

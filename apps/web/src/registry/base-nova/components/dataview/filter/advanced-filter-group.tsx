@@ -161,7 +161,10 @@ export function FilterGroup({
   // Wrapper for nested groups (includes connector + container + actions button)
   if (isNestedGroup) {
     return (
-      <div className={cn("flex items-start gap-1.5", className)}>
+      <div
+        className={cn("flex items-start gap-1.5", className)}
+        data-slot="dataview-filter-group"
+      >
         {/* Logic Picker */}
         <LogicPicker
           isFirst={isFirst}
@@ -171,7 +174,7 @@ export function FilterGroup({
         />
 
         {/* Group container */}
-        <div className={containerStyles}>
+        <div className={containerStyles} data-slot="dataview-filter-group-body">
           {/* Render items */}
           <div className="flex flex-col gap-2">
             {items.map((item, index) => {
@@ -255,7 +258,10 @@ export function FilterGroup({
 
   // Root level group (no wrapper needed)
   return (
-    <div className={cn(containerStyles, className)}>
+    <div
+      className={cn(containerStyles, className)}
+      data-slot="dataview-filter-group"
+    >
       {/* Render items - only when there are items */}
       {items.length > 0 && (
         <div className="flex flex-col gap-2 pt-1 pl-1">

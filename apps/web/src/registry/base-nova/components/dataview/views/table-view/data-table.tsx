@@ -278,7 +278,7 @@ export function DataTable<TData>({
     <>
       {/* Wrapper groups sticky header + table as a single flex child so the
           parent flex-col gap doesn't apply to the zero-height sticky div. */}
-      <div>
+      <div data-slot="dataview-data-table">
         <DataTableStickyHeader
           enabled={!!headerConfig.sticky}
           offset={offset}

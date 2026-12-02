@@ -9,6 +9,8 @@ import { GroupShowAsPicker } from "@/registry/base-nova/components/dataview/grou
 type SubSection = "property" | "showAs" | null;
 
 interface SettingsGroupProps {
+  /** Additional class names, forwarded to the section's root component */
+  className?: string;
   /** Callback when navigating to property picker (to update parent header) */
   onSubSectionChange?: (section: SubSection) => void;
   /** Available properties for grouping */
@@ -29,6 +31,7 @@ interface SettingsGroupProps {
  * If group is set, shows GroupEditor with all settings.
  */
 function SettingsGroup({
+  className,
   properties = [],
   onSubSectionChange,
   subSection = null,
@@ -39,6 +42,7 @@ function SettingsGroup({
   if (subSection === "property") {
     return (
       <GroupPicker
+        className={className}
         onSetGroup={() => onSubSectionChange?.(null)}
         properties={properties}
       />
@@ -47,17 +51,23 @@ function SettingsGroup({
 
   // Render show-as picker sub-section
   if (subSection === "showAs") {
-    return <GroupShowAsPicker onSetShowAs={() => onSubSectionChange?.(null)} />;
+    return (
+      <GroupShowAsPicker
+        className={className}
+        onSetShowAs={() => onSubSectionChange?.(null)}
+      />
+    );
   }
 
   // If no group is set, show picker directly
   if (!isGrouped) {
-    return <GroupPicker properties={properties} />;
+    return <GroupPicker className={className} properties={properties} />;
   }
 
   // Main settings view (when group is set)
   return (
     <GroupEditor
+      className={className}
       onGroupByClick={() => onSubSectionChange?.("property")}
       onShowAsClick={() => onSubSectionChange?.("showAs")}
       properties={properties}

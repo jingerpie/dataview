@@ -18,9 +18,14 @@ import {
 } from "@sparkyidea/ui/components/popover";
 import { ChevronDownIcon } from "lucide-react";
 import { useMemo, useState } from "react";
+import { cn } from "@/lib/utils";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 
 interface AdvancedFilterPickerProps {
+  /** Additional class names */
+  className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Callback when property changes */
   onPropertyChange: (property: PropertyMeta) => void;
   /** Available properties to choose from */
@@ -34,6 +39,8 @@ interface AdvancedFilterPickerProps {
  * Shows a dropdown with all filterable properties sorted alphabetically.
  */
 function AdvancedFilterPicker({
+  className,
+  contentClassName,
   properties,
   value,
   onPropertyChange,
@@ -60,7 +67,10 @@ function AdvancedFilterPicker({
 
   return (
     <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger render={<Button variant="outline" />}>
+      <PopoverTrigger
+        data-slot="dataview-advanced-filter-picker"
+        render={<Button className={cn(className)} variant="outline" />}
+      >
         {value ? (
           <>
             <PropertyIcon type={value.type} />
@@ -71,14 +81,24 @@ function AdvancedFilterPicker({
         )}
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-56 p-0">
-        <Command className="p-0">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-lg",
+          contentClassName
+        )}
+      >
+        <Command
+          className="p-0"
+          data-slot="dataview-advanced-filter-picker-content"
+        >
           <CommandInput placeholder={labels.filterBy} />
           <CommandList>
             <CommandEmpty>{labels.noProperties}</CommandEmpty>
             <CommandGroup>
               {availableProperties.map((property) => (
                 <CommandItem
+                  className="cn-dataview-popup-inner"
                   key={String(property.id)}
                   onSelect={() => handleSelect(property)}
                   value={property.name ?? String(property.id)}

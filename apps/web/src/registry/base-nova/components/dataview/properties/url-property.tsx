@@ -1,13 +1,16 @@
 "use client";
 
 import type { UrlConfig } from "@jingerpie/dataview-core";
+import { cn } from "@/lib/utils";
 
 interface UrlPropertyProps {
+  className?: string;
   config?: UrlConfig;
   value: string | null;
 }
 
 export function UrlProperty({
+  className,
   value,
   config: { showFullUrl = false } = {},
 }: UrlPropertyProps) {
@@ -30,7 +33,11 @@ export function UrlProperty({
 
   return (
     <a
-      className="inline-flex items-center gap-1 text-sm hover:underline"
+      className={cn(
+        "inline-flex items-center gap-1 text-sm hover:underline",
+        className
+      )}
+      data-slot="dataview-property-url"
       href={url}
       onClick={(e) => e.stopPropagation()}
       rel="noopener noreferrer"

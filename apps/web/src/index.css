@@ -5,8 +5,10 @@
 @import "shadcn/tailwind.css";
 
 /* DataView style tokens (cn-*). The registry build inlines them per shadcn
-   style; the demo app renders the default style through this CSS. */
-@import "./registry/styles/style-nova.css" layer(base);
+   style as className, which tailwind-merge lets win over a stock component's
+   own classes; the demo app renders the default style through this CSS, in a
+   layer after utilities so the tokens win over stock classes here as well. */
+@import "./registry/styles/style-nova.css" layer(dataview-tokens);
 
 /* Import fumadocs styles for documentation pages */
 @import "fumadocs-ui/css/neutral.css";

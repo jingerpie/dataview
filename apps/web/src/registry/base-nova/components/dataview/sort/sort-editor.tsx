@@ -27,6 +27,8 @@ import { DirectionPicker } from "@/registry/base-nova/components/dataview/sort/d
 interface SortEditorProps {
   /** Additional class names */
   className?: string;
+  /** Classes for the property picker popover content */
+  contentClassName?: string;
   /** Whether to enable drag-and-drop (default: true) */
   draggable?: boolean;
   /** Additional callback after removing this sort rule */
@@ -58,6 +60,7 @@ function SortEditor({
   onRemove,
   draggable = true,
   className,
+  contentClassName,
 }: SortEditorProps) {
   const { updateSort, removeSort } = useSortParams();
   const [open, setOpen] = useState(false);
@@ -104,6 +107,7 @@ function SortEditor({
         isDragging && "opacity-50",
         className
       )}
+      data-slot="dataview-sort-editor"
       ref={draggable ? setNodeRef : undefined}
       style={style}
     >
@@ -124,20 +128,33 @@ function SortEditor({
       <div className="flex flex-1 items-center gap-2">
         {/* Property Selector */}
         <Popover onOpenChange={setOpen} open={open}>
-          <PopoverTrigger render={<Button variant="outline" />}>
+          <PopoverTrigger
+            data-slot="dataview-sort-editor-property"
+            render={<Button variant="outline" />}
+          >
             {property && <PropertyIcon type={property.type} />}
             <span className="truncate">
               {property?.name ?? property?.id ?? sort.property}
             </span>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-48 p-0">
-            <Command className="p-0">
+          <PopoverContent
+            align="start"
+            className={cn(
+              "cn-dataview-popup cn-dataview-popup-md",
+              contentClassName
+            )}
+          >
+            <Command
+              className="p-0"
+              data-slot="dataview-sort-editor-property-picker"
+            >
               <CommandInput placeholder={labels.searchFields} />
               <CommandEmpty>{labels.noFields}</CommandEmpty>
               <CommandList>
                 <CommandGroup>
                   {properties.map((prop) => (
                     <CommandItem
+                      className="cn-dataview-popup-inner"
                       data-checked={prop.id === sort.property}
                       key={String(prop.id)}
                       onSelect={() => {

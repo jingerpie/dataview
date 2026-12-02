@@ -18,7 +18,12 @@ interface PropertyIconProps {
  */
 function PropertyIcon({ type, className }: PropertyIconProps) {
   const Icon = getPropertyIcon(type);
-  return <Icon className={cn("size-4", className)} />;
+  return (
+    <Icon
+      className={cn("size-4", className)}
+      data-slot="dataview-property-icon"
+    />
+  );
 }
 
 export { PropertyIcon, type PropertyIconProps };

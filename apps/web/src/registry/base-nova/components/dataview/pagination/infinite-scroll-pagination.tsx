@@ -3,9 +3,13 @@
 import type { PaginationContext } from "@jingerpie/dataview-core";
 import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { Loader2 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useIntersectionObserver } from "@/registry/base-nova/hooks/dataview/use-intersection-observer";
 
-type InfiniteScrollPaginationProps = Partial<PaginationContext>;
+type InfiniteScrollPaginationProps = Partial<PaginationContext> & {
+  /** Additional class names */
+  className?: string;
+};
 
 /**
  * InfiniteScrollPagination component for automatic loading.
@@ -13,6 +17,7 @@ type InfiniteScrollPaginationProps = Partial<PaginationContext>;
  * Data is appended to existing items (not replaced).
  */
 export function InfiniteScrollPagination({
+  className,
   hasNext = false,
   onNext,
   isFetchingNextPage = false,
@@ -35,7 +40,11 @@ export function InfiniteScrollPagination({
   }
 
   return (
-    <div className="flex items-center justify-center py-4" ref={targetRef}>
+    <div
+      className={cn("flex items-center justify-center py-4", className)}
+      data-slot="dataview-infinite-scroll-pagination"
+      ref={targetRef}
+    >
       {error && (
         <p className="text-destructive text-sm">{labels.failedToLoad}</p>
       )}

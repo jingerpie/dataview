@@ -15,13 +15,17 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
-type PagePaginationProps = Partial<PaginationContext>;
+type PagePaginationProps = Partial<PaginationContext> & {
+  /** Additional class names */
+  className?: string;
+};
 
 /**
  * PagePagination component with cursor-based navigation
  * Uses Previous/Next buttons instead of page numbers
  */
 export function PagePagination({
+  className,
   hasNext = false,
   hasPrev = false,
   onNext,
@@ -63,8 +67,10 @@ export function PagePagination({
       <div
         className={cn(
           "sticky bottom-0 z-10 flex items-center justify-between gap-6 bg-background px-2 py-3",
-          isSticky && "border-t"
+          isSticky && "border-t",
+          className
         )}
+        data-slot="dataview-pagination"
       >
         <div className="flex items-center gap-3">
           <nav

@@ -45,7 +45,7 @@ function DirectionPicker({
       onValueChange={(v) => onValueChange(v as "asc" | "desc")}
       value={value}
     >
-      <SelectTrigger className={cn("w-28", className)}>
+      <SelectTrigger className={cn("cn-dataview-popup-inner w-28", className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

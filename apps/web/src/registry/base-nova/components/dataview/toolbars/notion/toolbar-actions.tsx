@@ -128,6 +128,7 @@ export function NotionToolbarActions({
       aria-label={ariaLabel ?? labels.toolbar}
       aria-orientation="horizontal"
       className={cn("flex items-center", className)}
+      data-slot="dataview-toolbar-actions"
       role="toolbar"
     >
       {enableFilter && (

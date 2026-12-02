@@ -85,6 +85,7 @@ function PropertyBadge({
         toneClass,
         className
       )}
+      data-slot="dataview-property-badge"
       variant={variant}
       {...props}
     />

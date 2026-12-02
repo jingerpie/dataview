@@ -29,6 +29,8 @@ import { cn } from "@/lib/utils";
 interface ConditionPickerProps {
   className?: string;
   condition: FilterCondition;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Inline style (no border, transparent) for filter chips */
   inline?: boolean;
   onConditionChange: (condition: FilterCondition) => void;
@@ -45,6 +47,7 @@ function ConditionPicker({
   property,
   inline,
   className,
+  contentClassName,
 }: ConditionPickerProps) {
   const [open, setOpen] = useState(false);
   const labels = useDataViewLabels();
@@ -70,6 +73,7 @@ function ConditionPicker({
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger
+        data-slot="dataview-condition-picker"
         render={
           <Button
             className={cn(className)}
@@ -86,12 +90,23 @@ function ConditionPicker({
           )}
         />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto min-w-32 p-0">
-        <Command className="p-0" value={selected?.label}>
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-auto-xs",
+          contentClassName
+        )}
+      >
+        <Command
+          className="p-0"
+          data-slot="dataview-condition-picker-content"
+          value={selected?.label}
+        >
           <CommandList>
             <CommandGroup>
               {items.map((item) => (
                 <CommandItem
+                  className="cn-dataview-popup-inner"
                   key={item.value}
                   onSelect={() => handleSelect(item.value)}
                   value={item.label}

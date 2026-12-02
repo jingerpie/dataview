@@ -18,12 +18,12 @@ function TriStateCheckbox({
         "cn-checkbox group/checkbox peer relative shrink-0 outline-none after:absolute after:-inset-x-3 after:-inset-y-2 disabled:cursor-not-allowed disabled:opacity-50 data-indeterminate:border-primary data-indeterminate:bg-primary data-indeterminate:text-primary-foreground dark:data-indeterminate:bg-primary",
         className
       )}
-      data-slot="checkbox"
+      data-slot="dataview-tri-state-checkbox"
       {...props}
     >
       <CheckboxPrimitive.Indicator
         className="cn-checkbox-indicator grid place-content-center text-current transition-none"
-        data-slot="checkbox-indicator"
+        data-slot="dataview-tri-state-checkbox-indicator"
         keepMounted
       >
         <CheckIcon className="hidden group-data-checked/checkbox:block" />

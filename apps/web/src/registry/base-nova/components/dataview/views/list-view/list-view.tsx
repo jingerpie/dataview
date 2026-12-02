@@ -132,7 +132,13 @@ export function ListView<
   // Error state
   if (validationError || propertyValidationError) {
     return (
-      <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
+      <div
+        className={cn(
+          "cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8",
+          className
+        )}
+        data-slot="dataview-error"
+      >
         <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
         <p className="font-medium text-destructive">
           {labels.invalidListConfig}
@@ -147,7 +153,7 @@ export function ListView<
   // GROUPED VIEW with Per-Group Suspense
   if (group && groupKeys && groupKeys.length > 0) {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col" data-slot="dataview-list-view">
         <Accordion
           className="gap-0.5"
           multiple
@@ -295,7 +301,10 @@ function ListContentRenderer<
   const transformedItems = transformData(data, properties) as TData[];
 
   return (
-    <div className={cn("overflow-clip", className)}>
+    <div
+      className={cn("overflow-clip", className)}
+      data-slot="dataview-list-content"
+    >
       <ListRow
         allProperties={properties}
         data={transformedItems}

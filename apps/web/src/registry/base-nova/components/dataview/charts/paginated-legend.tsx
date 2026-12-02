@@ -184,7 +184,10 @@ export function PaginatedLegend({
   );
 
   return (
-    <div className={cn("@container w-full", className)}>
+    <div
+      className={cn("@container w-full", className)}
+      data-slot="dataview-paginated-legend"
+    >
       {/* Legend Items Viewport */}
       <div
         className="overflow-hidden"
@@ -243,6 +246,7 @@ export function PaginatedLegend({
                     baseClassName,
                     "cursor-pointer select-none border-0 bg-transparent p-0 text-left"
                   )}
+                  data-slot="dataview-legend-item"
                   key={item.name}
                   onBlur={(e) =>
                     handleMouseOut(
@@ -269,7 +273,11 @@ export function PaginatedLegend({
             }
 
             return (
-              <div className={baseClassName} key={item.name}>
+              <div
+                className={baseClassName}
+                data-slot="dataview-legend-item"
+                key={item.name}
+              >
                 {legendContent}
               </div>
             );

@@ -31,6 +31,8 @@ const getQuantifierOptions = (
 
 interface QuantifierPickerProps {
   className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Inline style (no border, transparent) for filter chips */
   inline?: boolean;
   onQuantifierChange: (quantifier: Quantifier) => void;
@@ -42,6 +44,7 @@ function QuantifierPicker({
   onQuantifierChange,
   inline,
   className,
+  contentClassName,
 }: QuantifierPickerProps) {
   const [open, setOpen] = useState(false);
   const labels = useDataViewLabels();
@@ -56,6 +59,7 @@ function QuantifierPicker({
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger
+        data-slot="dataview-quantifier-picker"
         render={
           <Button
             className={cn(className)}
@@ -72,12 +76,23 @@ function QuantifierPicker({
           )}
         />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto min-w-24 p-0">
-        <Command className="p-0" value={selected?.label}>
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-auto-2xs",
+          contentClassName
+        )}
+      >
+        <Command
+          className="p-0"
+          data-slot="dataview-quantifier-picker-content"
+          value={selected?.label}
+        >
           <CommandList>
             <CommandGroup>
               {quantifierOptions.map((option) => (
                 <CommandItem
+                  className="cn-dataview-popup-inner"
                   key={option.value}
                   onSelect={() => handleSelect(option.value)}
                   value={option.label}

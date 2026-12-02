@@ -25,6 +25,7 @@ import {
 } from "@sparkyidea/ui/components/popover";
 import { ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import {
   CommandChip,
   CommandChips,
@@ -37,6 +38,8 @@ import { getBadgeClasses } from "@/registry/base-nova/lib/dataview/badge-colors"
 // ============================================================================
 
 interface SelectFilterValueProps {
+  /** Additional class names */
+  className?: string;
   onValueChange: (value: unknown) => void;
   property: PropertyMeta;
   rule: WhereRule;
@@ -47,6 +50,8 @@ interface SelectFilterValueProps {
 // ============================================================================
 
 interface SelectBodyProps {
+  className?: string;
+  "data-slot": string;
   onClearAll: () => void;
   onRemove: (value: string) => void;
   onToggle: (value: string) => void;
@@ -55,6 +60,8 @@ interface SelectBodyProps {
 }
 
 function SelectBody({
+  className,
+  "data-slot": dataSlot,
   options,
   selectedValues,
   onToggle,
@@ -79,7 +86,11 @@ function SelectBody({
   };
 
   return (
-    <Command className="p-0" shouldFilter={false}>
+    <Command
+      className={cn("p-0", className)}
+      data-slot={dataSlot}
+      shouldFilter={false}
+    >
       {/* Chips + search input */}
       <CommandChips
         clearAllLabel={labels.clearAll}
@@ -114,6 +125,7 @@ function SelectBody({
             const isSelected = selectedValues.includes(option.value);
             return (
               <CommandItem
+                className="cn-dataview-popup-inner"
                 key={option.value}
                 onSelect={() => handleSelect(option.value)}
                 value={option.value}
@@ -142,10 +154,15 @@ function SelectBody({
 // ============================================================================
 
 function SelectAdvanceFilter({
+  className,
+  contentClassName,
   rule,
   property,
   onValueChange,
-}: SelectFilterValueProps) {
+}: SelectFilterValueProps & {
+  /** Classes for the popover content */
+  contentClassName?: string;
+}) {
   const config = property.config as SelectConfig | undefined;
   const options: SelectOption[] = config?.options ?? [];
   const selectedValues = extractSelectValues(rule.value);
@@ -174,7 +191,10 @@ function SelectAdvanceFilter({
   return (
     <Popover>
       <PopoverTrigger
-        render={<Button className="max-w-100" variant="outline" />}
+        data-slot="dataview-select-advance-filter"
+        render={
+          <Button className={cn("max-w-100", className)} variant="outline" />
+        }
       >
         {selectedOptions.length > 0 ? (
           <div className="flex min-w-0 flex-1 gap-1 overflow-hidden">
@@ -196,8 +216,15 @@ function SelectAdvanceFilter({
         )}
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-0">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-xl",
+          contentClassName
+        )}
+      >
         <SelectBody
+          data-slot="dataview-select-advance-filter-content"
           onClearAll={handleClearAll}
           onRemove={handleRemove}
           onToggle={handleToggle}
@@ -214,6 +241,7 @@ function SelectAdvanceFilter({
 // ============================================================================
 
 function SelectValueEditor({
+  className,
   rule,
   property,
   onValueChange,
@@ -239,6 +267,8 @@ function SelectValueEditor({
 
   return (
     <SelectBody
+      className={className}
+      data-slot="dataview-select-value-editor"
       onClearAll={handleClearAll}
       onRemove={handleRemove}
       onToggle={handleToggle}

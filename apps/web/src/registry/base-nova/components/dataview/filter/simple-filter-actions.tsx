@@ -96,6 +96,7 @@ export function SimpleFilterActions({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        data-slot="dataview-filter-actions"
         render={<Button className={cn("size-6", className)} variant="ghost" />}
       >
         <MoreHorizontalIcon />

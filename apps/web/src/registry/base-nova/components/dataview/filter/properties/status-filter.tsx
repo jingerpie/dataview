@@ -25,6 +25,7 @@ import {
 } from "@sparkyidea/ui/components/popover";
 import { Separator } from "@sparkyidea/ui/components/separator";
 import { ChevronDownIcon, CircleDashed } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { CommandChip } from "@/registry/base-nova/components/dataview/shared/command-chips";
 import { TriStateCheckbox } from "@/registry/base-nova/components/dataview/shared/tri-state-checkbox";
 import {
@@ -37,6 +38,8 @@ import {
 // ============================================================================
 
 interface StatusFilterValueProps {
+  /** Additional class names */
+  className?: string;
   onValueChange: (value: unknown) => void;
   property: PropertyMeta;
   rule: WhereRule;
@@ -74,6 +77,8 @@ function flattenStatusOptions(
 // ============================================================================
 
 interface StatusBodyProps {
+  className?: string;
+  "data-slot": string;
   groups: StatusGroup[];
   onClearAll: () => void;
   onToggle: (value: string) => void;
@@ -99,6 +104,8 @@ function getGroupCheckState(
 }
 
 function StatusBody({
+  className,
+  "data-slot": dataSlot,
   groups,
   selectedValues,
   onToggle,
@@ -108,7 +115,11 @@ function StatusBody({
   const labels = useDataViewLabels();
 
   return (
-    <Command className="p-0" shouldFilter={false}>
+    <Command
+      className={cn("p-0", className)}
+      data-slot={dataSlot}
+      shouldFilter={false}
+    >
       {/* Options list - grouped */}
       <CommandList>
         <CommandEmpty>{labels.noOptions}</CommandEmpty>
@@ -125,6 +136,7 @@ function StatusBody({
               <div key={group.name}>
                 {/* Group header */}
                 <CommandItem
+                  className="cn-dataview-popup-inner"
                   onSelect={() =>
                     onToggleGroup(group.options, groupCheckState !== true)
                   }
@@ -148,7 +160,7 @@ function StatusBody({
                   const isSelected = selectedValues.includes(optionValue);
                   return (
                     <CommandItem
-                      className="pl-4"
+                      className="cn-dataview-popup-inner pl-4"
                       key={optionValue}
                       onSelect={() => onToggle(optionValue)}
                       value={optionValue}
@@ -195,10 +207,15 @@ function StatusBody({
 // ============================================================================
 
 function StatusAdvanceFilter({
+  className,
+  contentClassName,
   rule,
   property,
   onValueChange,
-}: StatusFilterValueProps) {
+}: StatusFilterValueProps & {
+  /** Classes for the popover content */
+  contentClassName?: string;
+}) {
   const config = property.config as StatusConfig | undefined;
   const groups = config?.groups ?? [];
   const options = flattenStatusOptions(config);
@@ -234,7 +251,10 @@ function StatusAdvanceFilter({
   return (
     <Popover>
       <PopoverTrigger
-        render={<Button className="max-w-100" variant="outline" />}
+        data-slot="dataview-status-advance-filter"
+        render={
+          <Button className={cn("max-w-100", className)} variant="outline" />
+        }
       >
         {selectedOptions.length > 0 ? (
           <div className="flex min-w-0 flex-1 gap-1 overflow-hidden">
@@ -257,8 +277,15 @@ function StatusAdvanceFilter({
         )}
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-0">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-xl",
+          contentClassName
+        )}
+      >
         <StatusBody
+          data-slot="dataview-status-advance-filter-content"
           groups={groups}
           onClearAll={handleClearAll}
           onToggle={handleToggle}
@@ -275,6 +302,7 @@ function StatusAdvanceFilter({
 // ============================================================================
 
 function StatusValueEditor({
+  className,
   rule,
   property,
   onValueChange,
@@ -306,6 +334,8 @@ function StatusValueEditor({
 
   return (
     <StatusBody
+      className={className}
+      data-slot="dataview-status-value-editor"
       groups={groups}
       onClearAll={handleClearAll}
       onToggle={handleToggle}

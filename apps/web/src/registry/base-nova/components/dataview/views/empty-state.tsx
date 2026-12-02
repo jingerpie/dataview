@@ -21,6 +21,7 @@ export function EmptyState({ className }: EmptyStateProps) {
         "flex min-h-[300px] flex-col items-center justify-center px-4 py-12 text-center",
         className
       )}
+      data-slot="dataview-empty-state"
     >
       <div className="mb-4 rounded-full bg-muted p-3">
         <SearchX className="h-6 w-6 text-muted-foreground" />

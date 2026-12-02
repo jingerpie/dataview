@@ -32,6 +32,7 @@ import {
   Settings2,
 } from "lucide-react";
 import { useState } from "react";
+import { cn } from "@/lib/utils";
 import { SettingsColor } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-color";
 import { SettingsColumn } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-column";
 import { SettingsFilter } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-filter";
@@ -54,8 +55,12 @@ type ActiveSection =
   | null;
 
 interface SettingsToolProps {
+  /** Classes for the trigger button */
+  className?: string;
   /** Current column property name (board view only) */
   columnProperty?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Enable column setting (board view only) */
   enableColumn?: boolean;
   /** Enable conditional color setting */
@@ -100,7 +105,9 @@ const getSectionTitles = (
  * Each section renders its own Command component.
  */
 function SettingsTool({
+  className,
   columnProperty,
+  contentClassName,
   enableColumn = false,
   enableConditionalColor = false,
   enableFilter = true,
@@ -135,6 +142,8 @@ function SettingsTool({
     if (variant === "icon") {
       return (
         <PopoverTrigger
+          className={className}
+          data-slot="dataview-settings-tool"
           render={
             <Button
               aria-label={labels.openSettings}
@@ -149,7 +158,11 @@ function SettingsTool({
     }
 
     return (
-      <PopoverTrigger render={<Button variant="outline" />}>
+      <PopoverTrigger
+        className={className}
+        data-slot="dataview-settings-tool"
+        render={<Button variant="outline" />}
+      >
         <Settings2 />
         <span>{labels.settings}</span>
       </PopoverTrigger>
@@ -157,11 +170,12 @@ function SettingsTool({
   };
 
   const renderMainMenu = () => (
-    <Command className="p-0">
+    <Command className="p-0" data-slot="dataview-settings-menu">
       <CommandList>
         <CommandGroup heading={labels.viewSettings}>
           {enableVisibility && (
             <CommandItem
+              className="cn-dataview-popup-inner"
               onSelect={() => setActiveSection("visibility")}
               value="visibility"
             >
@@ -178,6 +192,7 @@ function SettingsTool({
 
           {enableFilter && (
             <CommandItem
+              className="cn-dataview-popup-inner"
               onSelect={() => setActiveSection("filter")}
               value="filter"
             >
@@ -193,7 +208,11 @@ function SettingsTool({
           )}
 
           {enableSort && (
-            <CommandItem onSelect={() => setActiveSection("sort")} value="sort">
+            <CommandItem
+              className="cn-dataview-popup-inner"
+              onSelect={() => setActiveSection("sort")}
+              value="sort"
+            >
               <ArrowDownUpIcon />
               <span className="flex-1">{labels.sort}</span>
               <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
@@ -207,6 +226,7 @@ function SettingsTool({
 
           {enableColumn && (
             <CommandItem
+              className="cn-dataview-popup-inner"
               onSelect={() => setActiveSection("column")}
               value="column"
             >
@@ -225,6 +245,7 @@ function SettingsTool({
 
           {enableGroup && (
             <CommandItem
+              className="cn-dataview-popup-inner"
               onSelect={() => setActiveSection("group")}
               value="group"
             >
@@ -241,6 +262,7 @@ function SettingsTool({
 
           {enableConditionalColor && (
             <CommandItem
+              className="cn-dataview-popup-inner"
               onSelect={() => setActiveSection("color")}
               value="conditional-color"
             >
@@ -359,10 +381,19 @@ function SettingsTool({
   return (
     <Popover onOpenChange={handleOpenChange} open={open}>
       {renderTrigger()}
-      <PopoverContent align="end" className="w-auto min-w-64 gap-0 p-0">
+      <PopoverContent
+        align="end"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-auto-xl",
+          contentClassName
+        )}
+      >
         {/* Back button - only shown in sub-sections */}
         {activeSection && (
-          <div className="flex items-center gap-2 px-2 pt-2">
+          <div
+            className="flex items-center gap-2 px-2 pt-2"
+            data-slot="dataview-settings-header"
+          >
             <Button
               aria-label={labels.back}
               onClick={() => setActiveSection(getBackTarget())}

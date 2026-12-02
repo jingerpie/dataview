@@ -159,12 +159,14 @@ export function DataCard<TData>({
         onCardClick && "cursor-pointer",
         className
       )}
+      data-slot="dataview-card"
       onClick={() => onCardClick?.(item)}
     >
       {/* Image Preview - only show if cardPreview is provided */}
       {cardPreview && (
         <div
           className="relative isolate bg-muted"
+          data-slot="dataview-card-media"
           style={{ height: imageHeight }}
         >
           {imageUrl ? (

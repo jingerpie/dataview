@@ -13,6 +13,10 @@ import { SortPicker } from "@/registry/base-nova/components/dataview/sort/sort-p
 import { SortTrigger } from "@/registry/base-nova/components/dataview/sort/sort-trigger";
 
 interface SortToolProps {
+  /** Classes for the toolbar button */
+  className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Callback when sorts exist and icon is clicked (toggle row2) */
   onToggle?: () => void;
   /** Available properties to sort by */
@@ -26,7 +30,12 @@ interface SortToolProps {
  * - If sorts exist → clicking toggles row2 (calls onToggle)
  * - If no sorts → clicking opens picker to add first sort
  */
-function SortTool({ properties, onToggle }: SortToolProps) {
+function SortTool({
+  className,
+  contentClassName,
+  properties,
+  onToggle,
+}: SortToolProps) {
   const { sort: sorts } = useSortParams();
   const { open: openSortBuilder } = useSortBuilder();
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -37,6 +46,8 @@ function SortTool({ properties, onToggle }: SortToolProps) {
     return (
       <Button
         aria-label={labels.sort}
+        className={className}
+        data-slot="dataview-sort-tool"
         onClick={onToggle}
         size="icon"
         variant="ghost"
@@ -49,7 +60,14 @@ function SortTool({ properties, onToggle }: SortToolProps) {
   // No sorts - render trigger with picker
   // SortPicker handles addSort internally, callback for additional action
   return (
-    <SortTrigger onOpenChange={setPickerOpen} open={pickerOpen} variant="icon">
+    <SortTrigger
+      className={className}
+      contentClassName={contentClassName}
+      data-slot="dataview-sort-tool"
+      onOpenChange={setPickerOpen}
+      open={pickerOpen}
+      variant="icon"
+    >
       <SortPicker
         onAddSort={() => {
           setPickerOpen(false);

@@ -5,12 +5,18 @@ import { CircleDashed } from "lucide-react";
 import { PropertyBadge } from "@/registry/base-nova/components/dataview/properties/property-badge";
 
 interface StatusPropertyProps {
+  className?: string;
   config?: StatusConfig;
   size?: "sm" | "md" | "lg";
   value: string | null;
 }
 
-export function StatusProperty({ value, config, size }: StatusPropertyProps) {
+export function StatusProperty({
+  className,
+  value,
+  config,
+  size,
+}: StatusPropertyProps) {
   if (!value) {
     return null;
   }
@@ -25,7 +31,12 @@ export function StatusProperty({ value, config, size }: StatusPropertyProps) {
   // Fallback: gray badge with default icon if no matching group found
   if (!groupInfo) {
     return (
-      <PropertyBadge color="gray-subtle" size={size}>
+      <PropertyBadge
+        className={className}
+        color="gray-subtle"
+        data-slot="dataview-property-status"
+        size={size}
+      >
         <CircleDashed className="size-3 text-current" />
         {stringValue}
       </PropertyBadge>
@@ -35,7 +46,12 @@ export function StatusProperty({ value, config, size }: StatusPropertyProps) {
   const Icon = groupInfo.icon ?? CircleDashed;
 
   return (
-    <PropertyBadge color={groupInfo.color} size={size}>
+    <PropertyBadge
+      className={className}
+      color={groupInfo.color}
+      data-slot="dataview-property-status"
+      size={size}
+    >
       <Icon className="size-3 text-current" />
       {stringValue}
     </PropertyBadge>

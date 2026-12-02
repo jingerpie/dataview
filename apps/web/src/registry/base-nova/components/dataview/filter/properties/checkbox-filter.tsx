@@ -15,12 +15,15 @@ import {
   SelectValue,
 } from "@sparkyidea/ui/components/select";
 import { CheckIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 // ============================================================================
 // Types
 // ============================================================================
 
 interface CheckboxFilterValueProps {
+  /** Additional class names */
+  className?: string;
   onValueChange: (value: unknown) => void;
   property: PropertyMeta;
   rule: WhereRule;
@@ -31,15 +34,19 @@ interface CheckboxFilterValueProps {
 // ============================================================================
 
 interface CheckboxBodyProps {
+  className?: string;
   onChange: (value: boolean) => void;
   value: boolean | undefined;
 }
 
-function CheckboxBody({ value, onChange }: CheckboxBodyProps) {
+function CheckboxBody({ className, value, onChange }: CheckboxBodyProps) {
   const labels = useDataViewLabels();
 
   return (
-    <div className="flex flex-col gap-0.5 p-1">
+    <div
+      className={cn("flex flex-col gap-0.5 p-1", className)}
+      data-slot="dataview-checkbox-value-editor"
+    >
       <Button
         className="justify-start"
         onClick={() => onChange(true)}
@@ -70,6 +77,7 @@ const getSelectItems = (labels: DataViewLabels) => [
 ];
 
 function CheckboxAdvanceFilter({
+  className,
   rule,
   onValueChange,
 }: CheckboxFilterValueProps) {
@@ -87,7 +95,7 @@ function CheckboxAdvanceFilter({
       }}
       value={selectValue}
     >
-      <SelectTrigger>
+      <SelectTrigger className={cn("cn-dataview-popup-inner", className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -108,11 +116,13 @@ function CheckboxAdvanceFilter({
 // ============================================================================
 
 function CheckboxValueEditor({
+  className,
   rule,
   onValueChange,
 }: CheckboxFilterValueProps) {
   return (
     <CheckboxBody
+      className={className}
       onChange={(value) => onValueChange(value)}
       value={rule.value as boolean | undefined}
     />

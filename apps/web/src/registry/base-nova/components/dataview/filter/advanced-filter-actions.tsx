@@ -39,6 +39,7 @@ export function AdvancedFilterActions({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        data-slot="dataview-advanced-filter-actions"
         render={<Button className={className} size="icon" variant="ghost" />}
       >
         <MoreHorizontalIcon className="size-4" />

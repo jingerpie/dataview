@@ -5,6 +5,7 @@ import type { LegendPayload } from "recharts";
 import { PaginatedLegend } from "@/registry/base-nova/components/dataview/charts/paginated-legend";
 
 interface ChartPaginatedLegendProps {
+  className?: string;
   colors: string[];
   groupKeys: string[];
   legendState?: {
@@ -25,6 +26,7 @@ interface ChartPaginatedLegendProps {
 }
 
 export function ChartPaginatedLegend({
+  className,
   groupKeys,
   colors,
   legendState,
@@ -47,6 +49,7 @@ export function ChartPaginatedLegend({
 
   return (
     <PaginatedLegend
+      className={className}
       items={items}
       legendState={legendState}
       onClick={onClick}

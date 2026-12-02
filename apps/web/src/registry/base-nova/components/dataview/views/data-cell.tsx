@@ -293,7 +293,11 @@ function DataCellComponent<T>({
       if (displayValue == null) {
         return null;
       }
-      return <span className="text-sm">{String(displayValue)}</span>;
+      return (
+        <span className="text-sm" data-slot="dataview-cell">
+          {String(displayValue)}
+        </span>
+      );
   }
 }
 

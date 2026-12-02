@@ -18,9 +18,12 @@ import {
 } from "@sparkyidea/ui/components/command";
 import { PlusIcon } from "lucide-react";
 import { useCallback, useMemo } from "react";
+import { cn } from "@/lib/utils";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 
 interface SimpleFilterPickerProps {
+  /** Additional class names */
+  className?: string;
   /** Additional callback after adding filter */
   onAddFilter?: (property: PropertyMeta) => void;
   /** Additional callback after adding advanced filter */
@@ -43,6 +46,7 @@ interface SimpleFilterPickerProps {
  * - Sorted alphabetically by name
  */
 function SimpleFilterPicker({
+  className,
   properties,
   onAddFilter,
   onAdvancedClick,
@@ -107,13 +111,17 @@ function SimpleFilterPicker({
   }, [properties, addFilter, openAdvancedFilter, onAdvancedClick]);
 
   return (
-    <Command className="p-0">
+    <Command
+      className={cn("p-0", className)}
+      data-slot="dataview-filter-picker"
+    >
       <CommandInput placeholder={labels.filterBy} />
       <CommandEmpty>{labels.noProperties}</CommandEmpty>
       <CommandList>
         <CommandGroup>
           {availableProperties.map((property) => (
             <CommandItem
+              className="cn-dataview-popup-inner"
               key={String(property.id)}
               onSelect={() => handleAddFilter(property)}
               value={String(property.name ?? property.id)}
@@ -128,7 +136,10 @@ function SimpleFilterPicker({
       </CommandList>
       <CommandSeparator />
       <CommandGroup>
-        <CommandItem onSelect={handleAdvancedClick}>
+        <CommandItem
+          className="cn-dataview-popup-inner"
+          onSelect={handleAdvancedClick}
+        >
           <PlusIcon />
           <span>{labels.addAdvancedFilter}</span>
         </CommandItem>

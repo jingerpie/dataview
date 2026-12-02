@@ -37,7 +37,11 @@ export function ListSkeleton({
   const { propertyTypes, propertySizes } = getSkeletonProps(properties ?? []);
 
   return (
-    <div className={cn("flex w-full flex-col gap-2.5", className)} {...props}>
+    <div
+      className={cn("flex w-full flex-col gap-2.5", className)}
+      data-slot="dataview-list-skeleton"
+      {...props}
+    >
       <div className="overflow-clip">
         <div className="flex w-full flex-col">
           {Array.from({ length: rowCount }).map((_, rowIndex) => {

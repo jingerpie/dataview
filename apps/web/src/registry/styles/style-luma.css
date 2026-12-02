@@ -48,12 +48,8 @@
     @apply rounded-t-4xl;
   }
 
-  .cn-dataview-command-chip {
-    @apply rounded-3xl;
-  }
-
   .cn-dataview-command-chips {
-    @apply bg-input/50 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30 min-h-9 rounded-3xl border border-transparent px-3 py-1 has-data-[slot=command-chip]:px-1.5;
+    @apply bg-input/50 has-[[data-slot=input-group-control]:focus-visible]:ring-ring/30 min-h-9 border border-transparent px-3 py-1 has-data-[slot=dataview-command-chip]:px-1.5;
   }
 
   .cn-dataview-error {
@@ -78,6 +74,61 @@
 
   .cn-dataview-pin {
     @apply rounded-xl;
+  }
+
+  /*
+   * Popups (PopoverContent). The radius and inset read two CSS variables a
+   * consumer can set on :root or on any ancestor: --dataview-popup-radius
+   * (default: the stock popover radius) and --dataview-popup-inset (default:
+   * --spacing, i.e. p-1). Surfaces inside a popup use cn-dataview-popup-inner
+   * so their radius is the panel radius minus the inset.
+   */
+  .cn-dataview-popup {
+    @apply gap-0 rounded-[var(--dataview-popup-radius,var(--radius-3xl))] p-0;
+  }
+
+  .cn-dataview-popup-auto {
+    @apply w-auto;
+  }
+
+  .cn-dataview-popup-auto-2xs {
+    @apply w-auto min-w-24;
+  }
+
+  .cn-dataview-popup-auto-md {
+    @apply w-auto min-w-48;
+  }
+
+  .cn-dataview-popup-auto-xl {
+    @apply w-auto min-w-64;
+  }
+
+  .cn-dataview-popup-auto-xs {
+    @apply w-auto min-w-32;
+  }
+
+  .cn-dataview-popup-inner {
+    @apply rounded-[calc(var(--dataview-popup-radius,var(--radius-3xl))-var(--dataview-popup-inset,var(--spacing)))];
+  }
+
+  .cn-dataview-popup-inset {
+    @apply p-[var(--dataview-popup-inset,var(--spacing))];
+  }
+
+  .cn-dataview-popup-lg {
+    @apply w-56;
+  }
+
+  .cn-dataview-popup-md {
+    @apply w-48;
+  }
+
+  .cn-dataview-popup-sm {
+    @apply w-40;
+  }
+
+  .cn-dataview-popup-xl {
+    @apply w-64;
   }
 
   .cn-dataview-skeleton-control {

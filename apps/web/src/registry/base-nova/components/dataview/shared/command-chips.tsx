@@ -24,13 +24,16 @@ function CommandChips({
   clearAllLabel?: string;
 }) {
   return (
-    <div className="p-1.5 pb-1" data-slot="command-chips-wrapper">
+    <div
+      className="cn-dataview-popup-inset"
+      data-slot="dataview-command-chips-wrapper"
+    >
       <div
         className={cn(
-          "cn-dataview-command-chips flex items-start justify-between text-sm shadow-none transition-colors has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-3",
+          "cn-dataview-command-chips cn-dataview-popup-inner flex items-start justify-between text-sm shadow-none transition-colors has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[data-slot=input-group-control]:focus-visible]:ring-3",
           className
         )}
-        data-slot="command-chips"
+        data-slot="dataview-command-chips"
         {...props}
       >
         <div className="flex flex-1 flex-wrap items-center gap-1.5">
@@ -40,7 +43,7 @@ function CommandChips({
           <Button
             aria-label={clearAllLabel}
             className="size-5.5 text-muted-foreground"
-            data-slot="command-chips-clear"
+            data-slot="dataview-command-chips-clear"
             onClick={onClearAll}
             variant="ghost"
           >
@@ -70,11 +73,11 @@ function CommandChip({
   return (
     <div
       className={cn(
-        "cn-dataview-command-chip flex h-5.5 w-fit items-center justify-center gap-1 whitespace-nowrap bg-muted px-1.5 font-medium text-foreground text-xs has-data-[slot=command-chip-remove]:pr-0 data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "cn-dataview-popup-inner flex h-5.5 w-fit items-center justify-center gap-1 whitespace-nowrap bg-muted px-1.5 font-medium text-foreground text-xs has-data-[slot=dataview-command-chip-remove]:pr-0 data-disabled:pointer-events-none data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
       data-disabled={disabled || undefined}
-      data-slot="command-chip"
+      data-slot="dataview-command-chip"
       {...props}
     >
       {children}
@@ -82,7 +85,7 @@ function CommandChip({
         <Button
           aria-label={removeLabel}
           className="-ml-1 opacity-50 hover:opacity-100"
-          data-slot="command-chip-remove"
+          data-slot="dataview-command-chip-remove"
           disabled={disabled}
           onClick={onRemove}
           size="icon-xs"

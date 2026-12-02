@@ -26,7 +26,7 @@ function GroupSectionTrigger({
           "cn-dataview-accordion-trigger group/accordion-trigger relative flex flex-1 items-center border border-transparent text-left font-medium text-sm outline-none transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:after:border-ring disabled:pointer-events-none disabled:opacity-50",
           className
         )}
-        data-slot="accordion-trigger"
+        data-slot="dataview-group-header"
         {...props}
       >
         <span className="pointer-events-none flex size-6 shrink-0 items-center justify-center">
@@ -57,7 +57,7 @@ function GroupSectionPanel({
   return (
     <AccordionPrimitive.Panel
       className="overflow-hidden text-sm data-closed:animate-accordion-up data-open:animate-accordion-down data-open:overflow-visible"
-      data-slot="accordion-content"
+      data-slot="dataview-group-content"
       {...props}
     >
       <div
@@ -242,6 +242,8 @@ interface GroupSectionProps<TData> {
    * Receives the group items and should return the view-specific rendering
    */
   children: React.ReactNode;
+  /** Additional class names for the group root */
+  className?: string;
   /**
    * Group data with items
    */
@@ -287,6 +289,7 @@ interface GroupSectionProps<TData> {
  * Uses DataCell for consistent styling across all property types
  */
 export function GroupSection<TData>({
+  className,
   group,
   groupByPropertyDef,
   children,
@@ -385,7 +388,8 @@ export function GroupSection<TData>({
 
   return (
     <AccordionItem
-      className="border-b-0 not-last:border-b-0"
+      className={cn("border-b-0 not-last:border-b-0", className)}
+      data-slot="dataview-group-section"
       ref={itemRef}
       value={group.key}
     >

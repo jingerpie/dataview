@@ -84,6 +84,8 @@ const PRESET_VALUES: Exclude<DatePreset, "custom">[] = [
  * SingleDatePicker props shared between filter UI and inline editors.
  */
 interface SingleDatePickerProps {
+  /** Additional class names */
+  className?: string;
   /** Callback when value changes (receives ISO string) */
   onChange: (value: string) => void;
   /** Current value (ISO string or timestamp) */
@@ -129,7 +131,8 @@ function getDateFromPreset(preset: DatePreset): Date | null {
 
 interface SingleDatePickerBodyProps extends SingleDatePickerProps {
   autoFocus?: boolean;
-  className?: string;
+  /** Classes for the input row */
+  inputClassName?: string;
 }
 
 /**
@@ -140,6 +143,7 @@ function SingleDatePickerBody({
   value,
   onChange,
   className,
+  inputClassName,
 }: SingleDatePickerBodyProps) {
   const [preset, setPreset] = useState<Exclude<DatePreset, "custom"> | null>(
     null
@@ -236,9 +240,17 @@ function SingleDatePickerBody({
   }));
 
   return (
-    <div className="flex flex-col items-center">
-      <div className={cn("flex w-full p-1.5 pb-0.5", className)}>
-        <InputGroup className={cn(!isValid && "border-destructive")}>
+    <div
+      className={cn("flex flex-col items-center", className)}
+      data-slot="dataview-single-date-picker-content"
+    >
+      <div className={cn("flex w-full p-1.5 pb-0.5", inputClassName)}>
+        <InputGroup
+          className={cn(
+            "cn-dataview-popup-inner",
+            !isValid && "border-destructive"
+          )}
+        >
           <InputGroupInput
             autoFocus={true}
             onBlur={handleBlur}
@@ -316,10 +328,15 @@ function SingleDatePickerBody({
  * Calendar is always visible below.
  * Used inside filter chip popover.
  */
-function SingleDatePickerContent({ value, onChange }: SingleDatePickerProps) {
+function SingleDatePickerContent({
+  className,
+  value,
+  onChange,
+}: SingleDatePickerProps) {
   return (
     <SingleDatePickerBody
-      className="p-1 pb-0"
+      className={className}
+      inputClassName="p-1 pb-0"
       onChange={onChange}
       value={value}
     />
@@ -335,20 +352,37 @@ function SingleDatePickerContent({ value, onChange }: SingleDatePickerProps) {
  * Renders as a button that opens the picker body in a popover.
  * Used in advanced filter rules.
  */
-function SingleDatePicker({ value, onChange }: SingleDatePickerProps) {
+function SingleDatePicker({
+  className,
+  contentClassName,
+  value,
+  onChange,
+}: SingleDatePickerProps & {
+  /** Classes for the popover content */
+  contentClassName?: string;
+}) {
   const [open, setOpen] = useState(false);
   const labels = useDataViewLabels();
   const dateValue = parseValue(value);
 
   return (
     <Popover onOpenChange={setOpen} open={open}>
-      <PopoverTrigger render={<Button variant="outline" />}>
+      <PopoverTrigger
+        data-slot="dataview-single-date-picker"
+        render={<Button className={cn(className)} variant="outline" />}
+      >
         <span className={dateValue ? undefined : "text-muted-foreground"}>
           {dateValue ? formatDateForDisplay(dateValue) : labels.selectDate}
         </span>
         <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 p-0">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-xl",
+          contentClassName
+        )}
+      >
         <SingleDatePickerBody onChange={onChange} value={value} />
       </PopoverContent>
     </Popover>
