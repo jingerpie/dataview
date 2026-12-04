@@ -14,16 +14,19 @@ import type {
 import {
   DEFAULT_LIMIT,
   useDataViewContext,
+  useDataViewLabels,
   useDisplayProperties,
   useViewSetup,
 } from "@jingerpie/dataview-react";
+import { Accordion } from "@sparkyidea/ui/components/accordion";
+import { Checkbox } from "@sparkyidea/ui/components/checkbox";
 import type {
   ColumnDef,
   RowSelectionState,
   Table as TanStackTable,
 } from "@tanstack/react-table";
-import { AlertCircle } from "lucide-react";
 import { Suspense, useMemo, useState } from "react";
+import { cn } from "@/lib/utils";
 import { DataActionBar } from "@/registry/base-nova/components/dataview/bulk-actions/data-action-bar";
 import { DataActionBarAction } from "@/registry/base-nova/components/dataview/bulk-actions/data-action-bar-action";
 import { DataActionBarSelection } from "@/registry/base-nova/components/dataview/bulk-actions/data-action-bar-selection";
@@ -36,14 +39,14 @@ import {
   SuspendingGroupContent,
   SuspendingInfiniteGroupContent,
 } from "@/registry/base-nova/components/dataview/shared/suspending-group-content";
+import { TriStateCheckbox } from "@/registry/base-nova/components/dataview/shared/tri-state-checkbox";
 import { TableSkeleton } from "@/registry/base-nova/components/dataview/skeletons/table-skeleton";
 import { DataCell } from "@/registry/base-nova/components/dataview/views/data-cell";
 import { InfiniteScrollGroupsSentinel } from "@/registry/base-nova/components/dataview/views/infinite-scroll-groups-sentinel";
 import { ScrollSyncBar } from "@/registry/base-nova/components/dataview/views/scroll-sync-bar";
 import { DataTable } from "@/registry/base-nova/components/dataview/views/table-view/data-table";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { useScrollSync } from "@/registry/base-nova/hooks/dataview/use-scroll-sync";
-import { Accordion } from "@/registry/base-nova/ui/dataview-accordion";
-import { Checkbox } from "@/registry/base-nova/ui/dataview-checkbox";
 
 export interface TableViewProps<TData> {
   /**
@@ -130,6 +133,7 @@ export function TableView<
   const stickyEnabled = stickyHeaderProp?.enabled ?? false;
   const stickyOffset = stickyHeaderProp?.offset ?? 0;
   const scrollSync = useScrollSync();
+  const labels = useDataViewLabels();
   const { register: registerScroll } = scrollSync;
 
   // Get data and properties from context
@@ -220,8 +224,8 @@ export function TableView<
       allColumns.push({
         id: "__row_select__",
         header: ({ table }) => (
-          <Checkbox
-            aria-label="Select all"
+          <TriStateCheckbox
+            aria-label={labels.selectAll}
             checked={table.getIsAllPageRowsSelected()}
             indeterminate={
               !table.getIsAllPageRowsSelected() &&
@@ -234,7 +238,7 @@ export function TableView<
         ),
         cell: ({ row }) => (
           <Checkbox
-            aria-label="Select row"
+            aria-label={labels.selectRow}
             checked={row.getIsSelected()}
             onCheckedChange={(value) => row.toggleSelected(!!value)}
           />
@@ -249,7 +253,7 @@ export function TableView<
     allColumns.push(...propertyColumns);
 
     return allColumns;
-  }, [displayProperties, properties, enableRowSelection]);
+  }, [displayProperties, properties, enableRowSelection, labels]);
 
   // Generate action bar if bulkActions provided
   const actionBar = useMemo(() => {
@@ -289,10 +293,23 @@ export function TableView<
   // Error state
   if (validationError || propertyValidationError) {
     return (
-      <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
-        <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
+      <div
+        className={cn(
+          "cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8",
+          className
+        )}
+        data-slot="dataview-error"
+      >
+        <IconPlaceholder
+          className="mb-4 h-12 w-12 text-destructive"
+          hugeicons="AlertCircleIcon"
+          lucide="CircleAlertIcon"
+          phosphor="WarningCircleIcon"
+          remixicon="RiErrorWarningLine"
+          tabler="IconAlertCircle"
+        />
         <p className="font-medium text-destructive">
-          Invalid table configuration
+          {labels.invalidTableConfig}
         </p>
         <p className="mt-2 text-muted-foreground text-sm">
           {validationError || propertyValidationError}
@@ -304,8 +321,9 @@ export function TableView<
   // GROUPED VIEW with Per-Group Suspense
   if (group && groupKeys && groupKeys.length > 0) {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col" data-slot="dataview-table-view">
         <Accordion
+          className="gap-0.5"
           multiple
           onValueChange={onExpandedGroupsChange}
           value={expandedGroups ?? []}

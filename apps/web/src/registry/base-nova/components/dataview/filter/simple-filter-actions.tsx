@@ -1,24 +1,19 @@
 "use client";
 
+import type { WhereRule } from "@jingerpie/dataview-core";
 import {
-  isWhereRule,
-  type WhereExpression,
-  type WhereRule,
-} from "@jingerpie/dataview-core";
-import {
-  useAdvanceFilterBuilder,
-  useFilterParams,
+  useDataViewLabels,
+  useSimpleFilterActions,
 } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@sparkyidea/ui/components/dropdown-menu";
-import { ListFilterIcon, MoreHorizontalIcon, TrashIcon } from "lucide-react";
-import { useCallback } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SimpleFilterActionsProps {
   /** Additional class names */
@@ -46,67 +41,47 @@ export function SimpleFilterActions({
   onAddToAdvanced,
   className,
 }: SimpleFilterActionsProps) {
-  const { filter, setFilter, removeFilter } = useFilterParams();
-  const openAdvanceFilterBuilder = useAdvanceFilterBuilder().open;
-
-  // Remove this rule from filter array - uses immediate removeFilter
-  const handleRemove = useCallback(() => {
-    removeFilter(rule.property);
-    onRemove?.();
-  }, [removeFilter, rule.property, onRemove]);
-
-  // Move rule to advanced filter, then open builder
-  const handleAddToAdvanced = useCallback(() => {
-    if (!filter) {
-      return;
-    }
-
-    // Find existing advanced filter or create new one
-    const advancedIndex = filter.findIndex((node) => !isWhereRule(node));
-    const items = filter.filter(
-      (node) => !isWhereRule(node) || node.property !== rule.property
-    );
-
-    if (advancedIndex === -1) {
-      // Create new advanced filter with this rule
-      items.unshift({ and: [rule] });
-    } else {
-      // Add to existing advanced filter
-      const existing = filter[advancedIndex] as WhereExpression;
-      const advancedItems = existing.and ?? existing.or ?? [];
-      const newAdvanced: WhereExpression = existing.and
-        ? { and: [...advancedItems, rule] }
-        : { or: [...advancedItems, rule] };
-      // Find the correct index in items (may have shifted due to filtered rule)
-      const advancedIndexInItems = items.findIndex(
-        (node) => !isWhereRule(node)
-      );
-      if (advancedIndexInItems !== -1) {
-        items[advancedIndexInItems] = newAdvanced;
-      }
-    }
-
-    setFilter(items.length > 0 ? items : null);
-    openAdvanceFilterBuilder();
-    onAddToAdvanced?.();
-  }, [filter, setFilter, rule, openAdvanceFilterBuilder, onAddToAdvanced]);
+  const labels = useDataViewLabels();
+  const { addToAdvanced, remove } = useSimpleFilterActions(rule, {
+    onAddToAdvanced,
+    onRemove,
+  });
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        data-slot="dataview-filter-actions"
         render={<Button className={cn("size-6", className)} variant="ghost" />}
       >
-        <MoreHorizontalIcon />
-        <span className="sr-only">Actions</span>
+        <IconPlaceholder
+          hugeicons="MoreHorizontalIcon"
+          lucide="EllipsisIcon"
+          phosphor="DotsThreeIcon"
+          remixicon="RiMoreLine"
+          tabler="IconDots"
+        />
+        <span className="sr-only">{labels.actions}</span>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-auto" side="bottom">
-        <DropdownMenuItem onClick={handleRemove} variant="destructive">
-          <TrashIcon />
-          Delete filter
+        <DropdownMenuItem onClick={remove} variant="destructive">
+          <IconPlaceholder
+            hugeicons="Delete01Icon"
+            lucide="TrashIcon"
+            phosphor="TrashSimpleIcon"
+            remixicon="RiDeleteBin2Line"
+            tabler="IconTrash"
+          />
+          {labels.deleteFilter}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={handleAddToAdvanced}>
-          <ListFilterIcon />
-          Add to advanced filter
+        <DropdownMenuItem onClick={addToAdvanced}>
+          <IconPlaceholder
+            hugeicons="FilterHorizontalIcon"
+            lucide="ListFilterIcon"
+            phosphor="FunnelSimpleIcon"
+            remixicon="RiFilter3Line"
+            tabler="IconFilter2"
+          />
+          {labels.addToAdvancedFilter}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

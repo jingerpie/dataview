@@ -1,58 +1,54 @@
 "use client";
 
+import type { SettingsSection } from "@jingerpie/dataview-core";
 import {
+  type DataViewLabels,
+  useDataViewLabels,
   useFilterParams,
+  useGroupingPropertyNames,
+  useSettingsNavigation,
   useSortParams,
   useToolbarContext,
 } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
+import {
+  Command,
+  CommandGroup,
+  CommandItem,
+  CommandList,
+  CommandShortcut,
+} from "@sparkyidea/ui/components/command";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import {
-  ArrowDownUpIcon,
-  ArrowLeftIcon,
-  ChevronRightIcon,
-  ColumnsIcon,
-  EyeIcon,
-  FilterIcon,
-  GroupIcon,
-  PaletteIcon,
-  Settings2,
-} from "lucide-react";
-import { useState } from "react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { SettingsColor } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-color";
 import { SettingsColumn } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-column";
 import { SettingsFilter } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-filter";
 import { SettingsGroup } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-group";
 import { SettingsSort } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-sort";
 import { SettingsVisibility } from "@/registry/base-nova/components/dataview/toolbars/notion/settings-tool/settings-visibility";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
-import {
-  Command,
-  CommandGroup,
-  CommandItem,
-  CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
+import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
-type ActiveSection =
-  | "visibility"
-  | "filter"
-  | "sort"
-  | "column"
-  | "column-property"
-  | "column-showAs"
-  | "group"
-  | "group-property"
-  | "group-showAs"
-  | "color"
-  | null;
-
-interface SettingsToolProps {
-  /** Current column property name (board view only) */
+interface NotionSettingsToolProps {
+  /** Classes for the trigger button */
+  className?: string;
+  /**
+   * Column property name shown in the menu (board view only).
+   * @default derived from the current column config
+   */
   columnProperty?: string;
-  /** Enable column setting (board view only) */
+  /** Classes for the popover content */
+  contentClassName?: string;
+  /**
+   * Enable column setting (board view only). Always on when a column
+   * config exists.
+   * @default false
+   */
   enableColumn?: boolean;
   /** Enable conditional color setting */
   enableConditionalColor?: boolean;
@@ -64,50 +60,65 @@ interface SettingsToolProps {
   enableSort?: boolean;
   /** Enable property visibility setting */
   enableVisibility?: boolean;
-  /** Current group property name */
+  /**
+   * Group property name shown in the menu.
+   * @default derived from the current group config
+   */
   groupProperty?: string;
   /**
    * Trigger variant:
    * - `default` - Settings icon with "Settings" label
    * - `icon` - Settings icon only, ghost button
+   * @default "icon"
    */
   variant?: "default" | "icon";
 }
 
-const sectionTitles: Record<Exclude<ActiveSection, null>, string> = {
-  visibility: "Property visibility",
-  filter: "Filter",
-  sort: "Sort",
-  column: "Column",
-  "column-property": "Column by",
-  "column-showAs": "Show as",
-  group: "Group",
-  "group-property": "Group by",
-  "group-showAs": "Show as",
-  color: "Color",
-};
+const getSectionTitles = (
+  labels: DataViewLabels
+): Record<Exclude<SettingsSection, null>, string> => ({
+  visibility: labels.propertyVisibility,
+  filter: labels.filter,
+  sort: labels.sort,
+  column: labels.column,
+  "column-property": labels.columnBy,
+  "column-showAs": labels.showAs,
+  group: labels.group,
+  "group-property": labels.groupBy,
+  "group-showAs": labels.showAs,
+  color: labels.color,
+});
 
 /**
- * Settings tool for the Notion toolbar.
+ * Settings tool for the Notion toolbar. Hidden in the toolbar by default —
+ * opt in with `slots={{ settings: <NotionSettingsTool /> }}`.
  *
- * Reads properties and visibility from ToolbarContext.
+ * Reads properties, visibility, and the group/column property names from
+ * context; the column section turns on by itself when a column config exists.
  * Each section renders its own Command component.
  */
-function SettingsTool({
-  columnProperty,
-  enableColumn = false,
+function NotionSettingsTool({
+  className,
+  columnProperty: propColumnProperty,
+  contentClassName,
+  enableColumn: propEnableColumn = false,
   enableConditionalColor = false,
   enableFilter = true,
   enableGroup = true,
   enableSort = true,
   enableVisibility = true,
-  groupProperty,
-  variant = "default",
-}: SettingsToolProps) {
+  groupProperty: propGroupProperty,
+  variant = "icon",
+}: NotionSettingsToolProps) {
   const { properties, propertyVisibility } = useToolbarContext();
+  const { columnPropertyName, groupPropertyName, hasColumn } =
+    useGroupingPropertyNames();
+  const columnProperty = propColumnProperty ?? columnPropertyName;
+  const groupProperty = propGroupProperty ?? groupPropertyName;
+  const enableColumn = propEnableColumn || hasColumn;
+  const labels = useDataViewLabels();
 
-  const [open, setOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState<ActiveSection>(null);
+  const nav = useSettingsNavigation();
 
   const { filter } = useFilterParams();
   const { sort: sorts } = useSortParams();
@@ -116,184 +127,167 @@ function SettingsTool({
   const filterCount = filter?.length ?? 0;
   const sortCount = sorts.length;
 
-  // Reset to main menu when popover opens
-  const handleOpenChange = (isOpen: boolean) => {
-    if (isOpen) {
-      setActiveSection(null);
-    }
-    setOpen(isOpen);
-  };
-
   const renderTrigger = () => {
     if (variant === "icon") {
       return (
-        <PopoverTrigger render={<Button size="icon" variant="ghost" />}>
-          <Settings2 />
+        <PopoverTrigger
+          className={className}
+          data-slot="dataview-settings-tool"
+          render={
+            <Button
+              aria-label={labels.openSettings}
+              size="icon"
+              variant="ghost"
+            />
+          }
+        >
+          <IconPlaceholder
+            hugeicons="SlidersHorizontalIcon"
+            lucide="Settings2Icon"
+            phosphor="SlidersHorizontalIcon"
+            remixicon="RiEqualizerLine"
+            tabler="IconAdjustmentsHorizontal"
+          />
         </PopoverTrigger>
       );
     }
 
     return (
-      <PopoverTrigger render={<Button variant="outline" />}>
-        <Settings2 />
-        <span>Settings</span>
+      <PopoverTrigger
+        className={className}
+        data-slot="dataview-settings-tool"
+        render={<Button variant="outline" />}
+      >
+        <IconPlaceholder
+          hugeicons="SlidersHorizontalIcon"
+          lucide="Settings2Icon"
+          phosphor="SlidersHorizontalIcon"
+          remixicon="RiEqualizerLine"
+          tabler="IconAdjustmentsHorizontal"
+        />
+        <span>{labels.settings}</span>
       </PopoverTrigger>
     );
   };
 
   const renderMainMenu = () => (
-    <Command className="p-0">
+    <Command className="p-0" data-slot="dataview-settings-menu">
       <CommandList>
-        <CommandGroup heading="View settings">
+        <CommandGroup heading={labels.viewSettings}>
           {enableVisibility && (
-            <CommandItem
-              onSelect={() => setActiveSection("visibility")}
+            <SettingsMenuItem
+              detail={visibleCount > 0 ? visibleCount : null}
+              icon={
+                <IconPlaceholder
+                  hugeicons="ViewIcon"
+                  lucide="EyeIcon"
+                  phosphor="EyeIcon"
+                  remixicon="RiEyeLine"
+                  tabler="IconEye"
+                />
+              }
+              label={labels.propertyVisibility}
+              onSelect={() => nav.goTo("visibility")}
               value="visibility"
-            >
-              <EyeIcon />
-              <span className="flex-1">Property visibility</span>
-              {visibleCount > 0 && (
-                <span className="text-muted-foreground">{visibleCount}</span>
-              )}
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
-            </CommandItem>
+            />
           )}
 
           {enableFilter && (
-            <CommandItem
-              onSelect={() => setActiveSection("filter")}
+            <SettingsMenuItem
+              detail={filterCount > 0 ? filterCount : null}
+              icon={
+                <IconPlaceholder
+                  hugeicons="FilterIcon"
+                  lucide="FilterIcon"
+                  phosphor="FunnelIcon"
+                  remixicon="RiFilterLine"
+                  tabler="IconFilter"
+                />
+              }
+              label={labels.filter}
+              onSelect={() => nav.goTo("filter")}
               value="filter"
-            >
-              <FilterIcon />
-              <span className="flex-1">Filter</span>
-              {filterCount > 0 && (
-                <span className="text-muted-foreground">{filterCount}</span>
-              )}
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
-            </CommandItem>
+            />
           )}
 
           {enableSort && (
-            <CommandItem onSelect={() => setActiveSection("sort")} value="sort">
-              <ArrowDownUpIcon />
-              <span className="flex-1">Sort</span>
-              {sortCount > 0 && (
-                <span className="text-muted-foreground">{sortCount}</span>
-              )}
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
-            </CommandItem>
+            <SettingsMenuItem
+              detail={sortCount > 0 ? sortCount : null}
+              icon={
+                <IconPlaceholder
+                  hugeicons="ArrowUpDownIcon"
+                  lucide="ArrowDownUpIcon"
+                  phosphor="ArrowsDownUpIcon"
+                  remixicon="RiArrowUpDownLine"
+                  tabler="IconArrowsSort"
+                />
+              }
+              label={labels.sort}
+              onSelect={() => nav.goTo("sort")}
+              value="sort"
+            />
           )}
 
           {enableColumn && (
-            <CommandItem
-              onSelect={() => setActiveSection("column")}
+            <SettingsMenuItem
+              detail={columnProperty || null}
+              icon={
+                <IconPlaceholder
+                  hugeicons="LayoutTwoColumnIcon"
+                  lucide="Columns2Icon"
+                  phosphor="ColumnsIcon"
+                  remixicon="RiLayoutColumnLine"
+                  tabler="IconColumns"
+                />
+              }
+              label={labels.column}
+              onSelect={() => nav.goTo("column")}
               value="column"
-            >
-              <ColumnsIcon />
-              <span className="flex-1">Column</span>
-              {columnProperty && (
-                <span className="text-muted-foreground">{columnProperty}</span>
-              )}
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
-            </CommandItem>
+            />
           )}
 
           {enableGroup && (
-            <CommandItem
-              onSelect={() => setActiveSection("group")}
+            <SettingsMenuItem
+              detail={groupProperty || null}
+              icon={
+                <IconPlaceholder
+                  hugeicons="Layers01Icon"
+                  lucide="GroupIcon"
+                  phosphor="StackIcon"
+                  remixicon="RiStackLine"
+                  tabler="IconStack2"
+                />
+              }
+              label={labels.group}
+              onSelect={() => nav.goTo("group")}
               value="group"
-            >
-              <GroupIcon />
-              <span className="flex-1">Group</span>
-              {groupProperty && (
-                <span className="text-muted-foreground">{groupProperty}</span>
-              )}
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
-            </CommandItem>
+            />
           )}
 
           {enableConditionalColor && (
-            <CommandItem
-              onSelect={() => setActiveSection("color")}
+            <SettingsMenuItem
+              detail={null}
+              icon={
+                <IconPlaceholder
+                  hugeicons="PaintBoardIcon"
+                  lucide="PaletteIcon"
+                  phosphor="PaletteIcon"
+                  remixicon="RiPaletteLine"
+                  tabler="IconPalette"
+                />
+              }
+              label={labels.color}
+              onSelect={() => nav.goTo("color")}
               value="conditional-color"
-            >
-              <PaletteIcon />
-              <span className="flex-1">Color</span>
-              <ChevronRightIcon className="size-4 text-muted-foreground" />
-            </CommandItem>
+            />
           )}
         </CommandGroup>
       </CommandList>
     </Command>
   );
 
-  // Handle column sub-section changes
-  const handleColumnSubSectionChange = (
-    subSection: "property" | "showAs" | null
-  ) => {
-    if (subSection === "property") {
-      setActiveSection("column-property");
-    } else if (subSection === "showAs") {
-      setActiveSection("column-showAs");
-    } else {
-      setActiveSection("column");
-    }
-  };
-
-  // Handle group sub-section changes
-  const handleGroupSubSectionChange = (
-    subSection: "property" | "showAs" | null
-  ) => {
-    if (subSection === "property") {
-      setActiveSection("group-property");
-    } else if (subSection === "showAs") {
-      setActiveSection("group-showAs");
-    } else {
-      setActiveSection("group");
-    }
-  };
-
-  // Get the back navigation target
-  const getBackTarget = (): ActiveSection => {
-    if (
-      activeSection === "column-property" ||
-      activeSection === "column-showAs"
-    ) {
-      return "column";
-    }
-    if (
-      activeSection === "group-property" ||
-      activeSection === "group-showAs"
-    ) {
-      return "group";
-    }
-    return null;
-  };
-
-  // Get the current column sub-section for SettingsColumn
-  const getColumnSubSection = (): "property" | "showAs" | null => {
-    if (activeSection === "column-property") {
-      return "property";
-    }
-    if (activeSection === "column-showAs") {
-      return "showAs";
-    }
-    return null;
-  };
-
-  // Get the current group sub-section for SettingsGroup
-  const getGroupSubSection = (): "property" | "showAs" | null => {
-    if (activeSection === "group-property") {
-      return "property";
-    }
-    if (activeSection === "group-showAs") {
-      return "showAs";
-    }
-    return null;
-  };
-
   const renderSectionContent = () => {
-    switch (activeSection) {
+    switch (nav.section) {
       case "visibility":
         return <SettingsVisibility />;
       case "filter":
@@ -305,9 +299,9 @@ function SettingsTool({
       case "column-showAs":
         return (
           <SettingsColumn
-            onSubSectionChange={handleColumnSubSectionChange}
+            onSubSectionChange={nav.goToColumnSubSection}
             properties={properties}
-            subSection={getColumnSubSection()}
+            subSection={nav.columnSubSection}
           />
         );
       case "group":
@@ -315,9 +309,9 @@ function SettingsTool({
       case "group-showAs":
         return (
           <SettingsGroup
-            onSubSectionChange={handleGroupSubSectionChange}
+            onSubSectionChange={nav.goToGroupSubSection}
             properties={properties}
-            subSection={getGroupSubSection()}
+            subSection={nav.groupSubSection}
           />
         );
       case "color":
@@ -328,30 +322,90 @@ function SettingsTool({
   };
 
   return (
-    <Popover onOpenChange={handleOpenChange} open={open}>
+    <Popover onOpenChange={nav.setOpen} open={nav.open}>
       {renderTrigger()}
-      <PopoverContent align="end" className="w-auto min-w-64 gap-0 p-0">
+      <PopoverContent
+        align="end"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-auto-xl",
+          contentClassName
+        )}
+      >
         {/* Back button - only shown in sub-sections */}
-        {activeSection && (
-          <div className="flex items-center gap-2 px-2 pt-2">
+        {nav.section && (
+          <div
+            className="flex items-center gap-2 px-2 pt-2"
+            data-slot="dataview-settings-header"
+          >
             <Button
-              onClick={() => setActiveSection(getBackTarget())}
+              aria-label={labels.back}
+              onClick={nav.back}
               size="icon-xs"
               variant="ghost"
             >
-              <ArrowLeftIcon className="size-4" />
+              <IconPlaceholder
+                className="size-4"
+                hugeicons="ArrowLeft02Icon"
+                lucide="ArrowLeftIcon"
+                phosphor="ArrowLeftIcon"
+                remixicon="RiArrowLeftLine"
+                tabler="IconArrowLeft"
+              />
             </Button>
             <span className="font-medium text-sm">
-              {sectionTitles[activeSection]}
+              {getSectionTitles(labels)[nav.section]}
             </span>
           </div>
         )}
 
         {/* Content */}
-        {activeSection ? renderSectionContent() : renderMainMenu()}
+        {nav.section ? renderSectionContent() : renderMainMenu()}
       </PopoverContent>
     </Popover>
   );
 }
 
-export { SettingsTool, type SettingsToolProps };
+interface SettingsMenuItemProps {
+  /** Muted trailing text (count or property name); null hides it */
+  detail: ReactNode;
+  /** Leading icon */
+  icon: ReactNode;
+  label: string;
+  onSelect: () => void;
+  value: string;
+}
+
+/** Main menu row that opens a section: icon, label, detail, chevron. */
+function SettingsMenuItem({
+  detail,
+  icon,
+  label,
+  onSelect,
+  value,
+}: SettingsMenuItemProps) {
+  return (
+    <CommandItem
+      className="cn-dataview-popup-inner"
+      onSelect={onSelect}
+      value={value}
+    >
+      {icon}
+      <span className="flex-1">{label}</span>
+      <CommandShortcut className={COMMAND_ITEM_TRAILING_CLASS}>
+        {detail !== null && (
+          <span className="text-muted-foreground">{detail}</span>
+        )}
+        <IconPlaceholder
+          className="size-4 text-muted-foreground"
+          hugeicons="ArrowRight01Icon"
+          lucide="ChevronRightIcon"
+          phosphor="CaretRightIcon"
+          remixicon="RiArrowRightSLine"
+          tabler="IconChevronRight"
+        />
+      </CommandShortcut>
+    </CommandItem>
+  );
+}
+
+export { NotionSettingsTool, type NotionSettingsToolProps };

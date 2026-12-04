@@ -1,16 +1,20 @@
 "use client";
 
 import type { PropertyMeta, WhereRule } from "@jingerpie/dataview-core";
-import { createRuleFromProperty } from "@jingerpie/dataview-core";
+import {
+  createRuleFromProperty,
+  getFirstFilterableProperty,
+} from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@sparkyidea/ui/components/dropdown-menu";
-import { ChevronDownIcon, CopyPlusIcon, PlusIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface AddFilterButtonProps {
   /** Whether adding a group is allowed (false at max depth) */
@@ -39,12 +43,11 @@ export function AddFilterButton({
   onAddGroup,
   className,
 }: AddFilterButtonProps) {
+  const labels = useDataViewLabels();
+
   // Create rule with first filterable property as default
   const handleAddRule = () => {
-    const firstProperty = properties.find(
-      (p) =>
-        p.type !== "formula" && p.type !== "button" && p.enableFilter !== false
-    );
+    const firstProperty = getFirstFilterableProperty(properties);
     if (!firstProperty) {
       return;
     }
@@ -57,29 +60,59 @@ export function AddFilterButton({
     return (
       <DropdownMenu>
         <DropdownMenuTrigger
+          data-slot="dataview-add-filter-button"
           render={
             <Button
-              className={cn(className, "text-muted-foreground!")}
+              className={cn(
+                className,
+                "text-muted-foreground hover:text-muted-foreground aria-expanded:text-muted-foreground"
+              )}
               variant="ghost"
             >
-              <PlusIcon />
-              <span>Add filter rule</span>
-              <ChevronDownIcon />
+              <IconPlaceholder
+                hugeicons="PlusSignIcon"
+                lucide="PlusIcon"
+                phosphor="PlusIcon"
+                remixicon="RiAddLine"
+                tabler="IconPlus"
+              />
+              <span>{labels.addFilterRule}</span>
+              <IconPlaceholder
+                hugeicons="ArrowDown01Icon"
+                lucide="ChevronDownIcon"
+                phosphor="CaretDownIcon"
+                remixicon="RiArrowDownSLine"
+                tabler="IconChevronDown"
+              />
             </Button>
           }
         />
         <DropdownMenuContent align="start" className="w-auto">
           <DropdownMenuItem onClick={handleAddRule}>
-            <PlusIcon className="size-4" />
-            <span>Add filter rule</span>
+            <IconPlaceholder
+              className="size-4"
+              hugeicons="PlusSignIcon"
+              lucide="PlusIcon"
+              phosphor="PlusIcon"
+              remixicon="RiAddLine"
+              tabler="IconPlus"
+            />
+            <span>{labels.addFilterRule}</span>
           </DropdownMenuItem>
 
           <DropdownMenuItem onClick={onAddGroup}>
-            <CopyPlusIcon className="size-4" />
+            <IconPlaceholder
+              className="size-4"
+              hugeicons="Copy02Icon"
+              lucide="CopyPlusIcon"
+              phosphor="CopySimpleIcon"
+              remixicon="RiFileCopy2Line"
+              tabler="IconCopyPlus"
+            />
             <div className="flex flex-col">
-              <span>Add filter group</span>
+              <span>{labels.addFilterGroup}</span>
               <span className="text-muted-foreground text-xs">
-                A group to nest more filters
+                {labels.addFilterGroupDescription}
               </span>
             </div>
           </DropdownMenuItem>
@@ -91,12 +124,22 @@ export function AddFilterButton({
   // At max depth, just a simple button (no dropdown needed)
   return (
     <Button
-      className={cn(className, "text-muted-foreground!")}
+      className={cn(
+        className,
+        "text-muted-foreground hover:text-muted-foreground aria-expanded:text-muted-foreground"
+      )}
+      data-slot="dataview-add-filter-button"
       onClick={handleAddRule}
       variant="ghost"
     >
-      <PlusIcon />
-      <span>Add filter rule</span>
+      <IconPlaceholder
+        hugeicons="PlusSignIcon"
+        lucide="PlusIcon"
+        phosphor="PlusIcon"
+        remixicon="RiAddLine"
+        tabler="IconPlus"
+      />
+      <span>{labels.addFilterRule}</span>
     </Button>
   );
 }

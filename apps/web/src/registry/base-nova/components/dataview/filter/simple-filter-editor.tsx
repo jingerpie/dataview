@@ -6,8 +6,10 @@ import {
   applyQuantifierChange,
   getEffectiveType,
   isDisplayRollup,
+  isValuelessCondition,
   type PropertyMeta,
 } from "@jingerpie/dataview-core";
+import { cn } from "@/lib/utils";
 import { ConditionPicker } from "@/registry/base-nova/components/dataview/filter/condition-picker";
 import { CheckboxValueEditor } from "@/registry/base-nova/components/dataview/filter/properties/checkbox-filter";
 import { DateValueEditor } from "@/registry/base-nova/components/dataview/filter/properties/date-filter";
@@ -18,6 +20,8 @@ import { QuantifierPicker } from "@/registry/base-nova/components/dataview/filte
 import { SimpleFilterActions } from "@/registry/base-nova/components/dataview/filter/simple-filter-actions";
 
 interface SimpleFilterEditorProps {
+  /** Additional class names */
+  className?: string;
   /** Callback when popover should close */
   onClose?: () => void;
   /** Callback when rule changes */
@@ -38,6 +42,7 @@ interface SimpleFilterEditorProps {
  * Used inside SimpleFilterChip's popover content.
  */
 function SimpleFilterEditor({
+  className,
   rule,
   property,
   onRuleChange,
@@ -59,13 +64,18 @@ function SimpleFilterEditor({
   };
 
   // Check if value input should be hidden (isEmpty/isNotEmpty conditions)
-  const hideValueInput =
-    rule.condition === "isEmpty" || rule.condition === "isNotEmpty";
+  const hideValueInput = isValuelessCondition(rule.condition);
 
   return (
-    <div className="flex flex-col gap-1">
+    <div
+      className={cn("flex flex-col gap-1", className)}
+      data-slot="dataview-filter-editor"
+    >
       {/* Header: Property + Condition + Actions */}
-      <div className="flex items-center justify-between px-1">
+      <div
+        className="flex items-center justify-between px-1"
+        data-slot="dataview-filter-editor-header"
+      >
         <div className="flex min-w-0 items-center pl-1">
           <span className="max-w-24 truncate font-medium text-muted-foreground text-xs">
             {displayName}

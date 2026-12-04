@@ -2,6 +2,13 @@
 
 import { rowId } from "@jingerpie/dataview-core";
 import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@sparkyidea/ui/components/table";
+import {
   type ColumnDef,
   flexRender,
   getCoreRowModel,
@@ -12,16 +19,13 @@ import {
 import type * as React from "react";
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import {
+  DATA_TABLE_HEAD_CLASS,
+  DATA_TABLE_SELECT_CELL_CLASS,
+  DataTableRoot,
+} from "@/registry/base-nova/components/dataview/views/table-view/data-table-root";
 import { DataTableStickyHeader } from "@/registry/base-nova/components/dataview/views/table-view/data-table-sticky-header";
 import { useScrollSync } from "@/registry/base-nova/hooks/dataview/use-scroll-sync";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/registry/base-nova/ui/dataview-table";
 
 /**
  * Calculate column width from explicit property.size.
@@ -178,7 +182,7 @@ export function DataTable<TData>({
   const hasSelectedRows = table.getFilteredSelectedRowModel().rows.length > 0;
 
   const tableElement = (
-    <Table>
+    <DataTableRoot>
       {headerConfig.enabled && (
         <TableHeader ref={tableHeaderRef}>
           {table.getHeaderGroups().map((headerGroup) => (
@@ -191,7 +195,11 @@ export function DataTable<TData>({
                 const isSelect = header.column.id === "__row_select__";
                 return (
                   <TableHead
-                    className={cn(!isSelect && "truncate", isSelect && "w-0")}
+                    className={cn(
+                      DATA_TABLE_HEAD_CLASS,
+                      !isSelect && "truncate",
+                      isSelect && DATA_TABLE_SELECT_CELL_CLASS
+                    )}
                     colSpan={header.colSpan}
                     key={header.id}
                     style={
@@ -244,7 +252,7 @@ export function DataTable<TData>({
                   className={cn(
                     showVerticalLines && "border-r last:border-r-0",
                     cellWrap ? "whitespace-normal" : "truncate",
-                    isSelect && "w-0"
+                    isSelect && DATA_TABLE_SELECT_CELL_CLASS
                   )}
                   key={cell.id}
                   style={
@@ -263,14 +271,14 @@ export function DataTable<TData>({
           </TableRow>
         ))}
       </TableBody>
-    </Table>
+    </DataTableRoot>
   );
 
   return (
     <>
       {/* Wrapper groups sticky header + table as a single flex child so the
           parent flex-col gap doesn't apply to the zero-height sticky div. */}
-      <div>
+      <div data-slot="dataview-data-table">
         <DataTableStickyHeader
           enabled={!!headerConfig.sticky}
           offset={offset}

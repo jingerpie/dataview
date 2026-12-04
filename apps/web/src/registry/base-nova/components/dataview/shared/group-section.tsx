@@ -1,15 +1,86 @@
 "use client";
 
+import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import type { DataViewProperty, NumberConfig } from "@jingerpie/dataview-core";
 import { useGroupParams } from "@jingerpie/dataview-react";
+import { AccordionItem } from "@sparkyidea/ui/components/accordion";
 import { useRef } from "react";
+import { cn } from "@/lib/utils";
 import { DataCell } from "@/registry/base-nova/components/dataview/views/data-cell";
 import { StickyGroupLabel } from "@/registry/base-nova/components/dataview/views/sticky-group-label";
-import {
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/registry/base-nova/ui/dataview-accordion";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
+
+/**
+ * Group header trigger: leading right/down chevron instead of the stock
+ * trailing chevron, so the group label sits next to it.
+ */
+function GroupSectionTrigger({
+  className,
+  children,
+  ...props
+}: AccordionPrimitive.Trigger.Props) {
+  return (
+    <AccordionPrimitive.Header className="flex">
+      <AccordionPrimitive.Trigger
+        className={cn(
+          "cn-dataview-accordion-trigger group/accordion-trigger relative flex flex-1 items-center border border-transparent text-left font-medium text-sm outline-none transition-all focus-visible:border-ring focus-visible:ring-3 focus-visible:after:border-ring disabled:pointer-events-none disabled:opacity-50",
+          className
+        )}
+        data-slot="dataview-group-header"
+        {...props}
+      >
+        <span className="pointer-events-none flex size-6 shrink-0 items-center justify-center">
+          <IconPlaceholder
+            className="size-4 text-muted-foreground group-aria-expanded/accordion-trigger:hidden"
+            data-slot="accordion-trigger-icon"
+            hugeicons="ArrowRight01Icon"
+            lucide="ChevronRightIcon"
+            phosphor="CaretRightIcon"
+            remixicon="RiArrowRightSLine"
+            tabler="IconChevronRight"
+          />
+          <IconPlaceholder
+            className="hidden size-4 text-muted-foreground group-aria-expanded/accordion-trigger:inline"
+            data-slot="accordion-trigger-icon"
+            hugeicons="ArrowDown01Icon"
+            lucide="ChevronDownIcon"
+            phosphor="CaretDownIcon"
+            remixicon="RiArrowDownSLine"
+            tabler="IconChevronDown"
+          />
+        </span>
+        {children}
+      </AccordionPrimitive.Trigger>
+    </AccordionPrimitive.Header>
+  );
+}
+
+/**
+ * Group body panel. Unlike the stock panel it lets content overflow while
+ * open, so sticky headers and popovers inside the group are not clipped.
+ */
+function GroupSectionPanel({
+  className,
+  children,
+  ...props
+}: AccordionPrimitive.Panel.Props) {
+  return (
+    <AccordionPrimitive.Panel
+      className="overflow-hidden text-sm data-closed:animate-accordion-up data-open:animate-accordion-down data-open:overflow-visible"
+      data-slot="dataview-group-content"
+      {...props}
+    >
+      <div
+        className={cn(
+          "h-(--accordion-panel-height) pt-0 pb-2.5 data-ending-style:h-0 data-starting-style:h-0 [&_p:not(:last-child)]:mb-4",
+          className
+        )}
+      >
+        {children}
+      </div>
+    </AccordionPrimitive.Panel>
+  );
+}
 
 /**
  * Get the showAs value from a date group config
@@ -181,6 +252,8 @@ interface GroupSectionProps<TData> {
    * Receives the group items and should return the view-specific rendering
    */
   children: React.ReactNode;
+  /** Additional class names for the group root */
+  className?: string;
   /**
    * Group data with items
    */
@@ -226,6 +299,7 @@ interface GroupSectionProps<TData> {
  * Uses DataCell for consistent styling across all property types
  */
 export function GroupSection<TData>({
+  className,
   group,
   groupByPropertyDef,
   children,
@@ -310,7 +384,7 @@ export function GroupSection<TData>({
   };
 
   const triggerContent = (
-    <AccordionTrigger className="h-10.5 hover:no-underline">
+    <GroupSectionTrigger className="h-10.5">
       <div className="flex items-center gap-2">
         {renderGroupLabel()}
         {showAggregation && (
@@ -319,11 +393,16 @@ export function GroupSection<TData>({
           </span>
         )}
       </div>
-    </AccordionTrigger>
+    </GroupSectionTrigger>
   );
 
   return (
-    <AccordionItem ref={itemRef} value={group.key}>
+    <AccordionItem
+      className={cn("border-b-0 not-last:border-b-0", className)}
+      data-slot="dataview-group-section"
+      ref={itemRef}
+      value={group.key}
+    >
       {stickyHeader?.enabled ? (
         <StickyGroupLabel axis={stickyHeader.axis} offset={stickyHeader.offset}>
           {triggerContent}
@@ -331,10 +410,10 @@ export function GroupSection<TData>({
       ) : (
         triggerContent
       )}
-      <AccordionContent>
+      <GroupSectionPanel>
         {children}
         {renderFooter}
-      </AccordionContent>
+      </GroupSectionPanel>
     </AccordionItem>
   );
 }

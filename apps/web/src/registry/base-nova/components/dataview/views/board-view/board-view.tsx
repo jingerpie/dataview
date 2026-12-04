@@ -19,12 +19,14 @@ import type {
 import {
   DEFAULT_LIMIT,
   useBoardModel,
+  useDataViewLabels,
   useDisplayProperties,
 } from "@jingerpie/dataview-react";
-import { AlertCircle } from "lucide-react";
+import { Accordion } from "@sparkyidea/ui/components/accordion";
 import { Suspense, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 import { Pagination } from "@/registry/base-nova/components/dataview/pagination/pagination";
+import { PropertyBadge } from "@/registry/base-nova/components/dataview/properties/property-badge";
 import { GroupSection } from "@/registry/base-nova/components/dataview/shared/group-section";
 import { SuspendingInfiniteGroupContent } from "@/registry/base-nova/components/dataview/shared/suspending-group-content";
 import { BoardSkeleton } from "@/registry/base-nova/components/dataview/skeletons/board-skeleton";
@@ -39,11 +41,10 @@ import { DataCell } from "@/registry/base-nova/components/dataview/views/data-ce
 import { EmptyState } from "@/registry/base-nova/components/dataview/views/empty-state";
 import { InfiniteScrollGroupsSentinel } from "@/registry/base-nova/components/dataview/views/infinite-scroll-groups-sentinel";
 import { ScrollSyncBar } from "@/registry/base-nova/components/dataview/views/scroll-sync-bar";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 import { useScrollSync } from "@/registry/base-nova/hooks/dataview/use-scroll-sync";
 import { getBadgeBgTransparentClass } from "@/registry/base-nova/lib/dataview/badge-colors";
 import { getBoardCardDimensions } from "@/registry/base-nova/lib/dataview/get-card-sizes";
-import { Accordion } from "@/registry/base-nova/ui/dataview-accordion";
-import { Badge } from "@/registry/base-nova/ui/dataview-badge";
 
 /**
  * Pagination mode for board views.
@@ -269,7 +270,7 @@ export function BoardView<
             }
           />
         ) : (
-          <Badge variant="gray-subtle">{columnName}</Badge>
+          <PropertyBadge color="gray-subtle">{columnName}</PropertyBadge>
         )}
         {showAggregation && (
           <span className="font-medium text-muted-foreground text-xs">
@@ -297,13 +298,28 @@ export function BoardView<
     return registerScroll(el);
   }, [registerScroll]);
 
+  const labels = useDataViewLabels();
+
   // Error state
   if (propertyValidationError) {
     return (
-      <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
-        <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
+      <div
+        className={cn(
+          "cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8",
+          className
+        )}
+        data-slot="dataview-error"
+      >
+        <IconPlaceholder
+          className="mb-4 h-12 w-12 text-destructive"
+          hugeicons="AlertCircleIcon"
+          lucide="CircleAlertIcon"
+          phosphor="WarningCircleIcon"
+          remixicon="RiErrorWarningLine"
+          tabler="IconAlertCircle"
+        />
         <p className="font-medium text-destructive">
-          Invalid board configuration
+          {labels.invalidBoardConfig}
         </p>
         <p className="mt-2 text-muted-foreground text-sm">
           {propertyValidationError}
@@ -339,6 +355,7 @@ export function BoardView<
     return (
       <div
         className={cn("relative max-w-full overflow-clip", className)}
+        data-slot="dataview-board-view"
         ref={boardContainerRef}
       >
         {/* Sticky column header - outside overflow-x, sticky works */}
@@ -373,6 +390,7 @@ export function BoardView<
 
         {/* Row group accordion sections - group headers outside overflow-x */}
         <Accordion
+          className="gap-0.5"
           multiple
           onValueChange={onExpandedGroupsChange}
           value={expandedGroups ?? []}
@@ -453,6 +471,7 @@ export function BoardView<
   return (
     <div
       className={cn("relative max-w-full overflow-clip", className)}
+      data-slot="dataview-board-view"
       ref={boardContainerRef}
     >
       {/* Sticky column header - outside overflow-x */}

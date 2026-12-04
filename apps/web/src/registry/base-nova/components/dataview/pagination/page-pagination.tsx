@@ -1,10 +1,12 @@
 "use client";
 
-import type { PaginationContext } from "@jingerpie/dataview-core";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import {
+  LIMIT_OPTIONS,
+  type PaginationContext,
+  validateLimit,
+} from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Select,
   SelectContent,
@@ -12,15 +14,22 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/registry/base-nova/ui/dataview-select";
+} from "@sparkyidea/ui/components/select";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
-type PagePaginationProps = Partial<PaginationContext>;
+type PagePaginationProps = Partial<PaginationContext> & {
+  /** Additional class names */
+  className?: string;
+};
 
 /**
  * PagePagination component with cursor-based navigation
  * Uses Previous/Next buttons instead of page numbers
  */
 export function PagePagination({
+  className,
   hasNext = false,
   hasPrev = false,
   onNext,
@@ -32,6 +41,7 @@ export function PagePagination({
   displayEnd,
 }: PagePaginationProps) {
   const [isSticky, setIsSticky] = useState(false);
+  const labels = useDataViewLabels();
   const sentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -61,31 +71,47 @@ export function PagePagination({
       <div
         className={cn(
           "sticky bottom-0 z-10 flex items-center justify-between gap-6 bg-background px-2 py-3",
-          isSticky && "border-t"
+          isSticky && "border-t",
+          className
         )}
+        data-slot="dataview-pagination"
       >
         <div className="flex items-center gap-3">
           <nav
-            aria-label="pagination"
+            aria-label={labels.pagination}
             className="flex w-auto items-center gap-1"
           >
             <Button
-              aria-label="Go to previous page"
+              aria-label={labels.previousPage}
               disabled={!hasPrev || isFetching}
               onClick={onPrev}
               size="icon"
               variant="outline"
             >
-              <ChevronLeftIcon className="size-4" />
+              <IconPlaceholder
+                className="size-4"
+                hugeicons="ArrowLeft01Icon"
+                lucide="ChevronLeftIcon"
+                phosphor="CaretLeftIcon"
+                remixicon="RiArrowLeftSLine"
+                tabler="IconChevronLeft"
+              />
             </Button>
             <Button
-              aria-label="Go to next page"
+              aria-label={labels.nextPage}
               disabled={!hasNext || isFetching}
               onClick={onNext}
               size="icon"
               variant="outline"
             >
-              <ChevronRightIcon className="size-4" />
+              <IconPlaceholder
+                className="size-4"
+                hugeicons="ArrowRight01Icon"
+                lucide="ChevronRightIcon"
+                phosphor="CaretRightIcon"
+                remixicon="RiArrowRightSLine"
+                tabler="IconChevronRight"
+              />
             </Button>
           </nav>
           {displayStart !== undefined && displayEnd !== undefined && (
@@ -95,17 +121,19 @@ export function PagePagination({
                   {displayStart}-{displayEnd}
                 </>
               ) : (
-                "No items"
+                labels.noItems
               )}
             </div>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground text-sm">Rows per page</span>
+          <span className="text-muted-foreground text-sm">
+            {labels.rowsPerPage}
+          </span>
           <Select
             onValueChange={(value) =>
-              onLimitChange?.(Number(value) as 10 | 25 | 50 | 100)
+              onLimitChange?.(validateLimit(Number(value), limit))
             }
             value={String(limit)}
           >
@@ -114,7 +142,7 @@ export function PagePagination({
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                {[10, 25, 50, 100].map((size) => (
+                {LIMIT_OPTIONS.map((size) => (
                   <SelectItem key={size} value={String(size)}>
                     {size}
                   </SelectItem>

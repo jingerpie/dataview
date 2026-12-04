@@ -43,7 +43,11 @@ export function ToolbarSkeleton({
   ...props
 }: ToolbarSkeletonProps) {
   return (
-    <div className={cn("flex flex-col gap-2", className)} {...props}>
+    <div
+      className={cn("flex flex-col gap-2", className)}
+      data-slot="dataview-toolbar-skeleton"
+      {...props}
+    >
       <div className="flex h-9 items-center gap-2">
         {/* Left side: Tabs */}
         {tabCount > 0 && (

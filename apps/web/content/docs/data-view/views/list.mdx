@@ -23,7 +23,10 @@ import { Callout } from "fumadocs-ui/components/callout";
 ```tsx
 import { useInfiniteController } from "@jingerpie/dataview-react";
 import { DataViewContent, DataViewProvider } from "@jingerpie/dataview-react";
-import { NotionToolbar } from "@/components/dataview/toolbars/notion/toolbar";
+import {
+  NotionSettingsTool,
+  NotionToolbar,
+} from "@/components/dataview/toolbars/notion/toolbar";
 import { ListView } from "@/components/dataview/views/list-view/list-view";
 
 const { controller } = useInfiniteController({
@@ -44,7 +47,7 @@ const { controller } = useInfiniteController({
   defaults={{ filter, group, limit, search, sort }}
   properties={productProperties}
 >
-  <NotionToolbar enableSettings />
+  <NotionToolbar slots={{ settings: <NotionSettingsTool /> }} />
   <DataViewContent>
     <ListView pagination="loadMore" />
   </DataViewContent>

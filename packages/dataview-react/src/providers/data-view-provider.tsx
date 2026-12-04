@@ -29,6 +29,11 @@ import {
   type PaginationOutput,
 } from "./data-view-context";
 import type { DataViewStateAdapter } from "./data-view-state";
+import { type DataViewLabels, LabelsProvider } from "./labels-context";
+import {
+  type PropertyRenderers,
+  PropertyRenderersProvider,
+} from "./property-renderers-context";
 import { InfiniteQueryBridge, PageQueryBridge } from "./query-bridge";
 import { QueryParamsProvider } from "./query-params-context";
 import { ToolbarContextProvider } from "./toolbar-context";
@@ -111,8 +116,15 @@ export interface DataViewProviderProps<
   counts?: Partial<ViewCounts>;
   /** URL defaults - values used when URL has no corresponding parameter */
   defaults?: DefaultsConfig;
+  /** Override any user-facing string the DataView UI renders. */
+  labels?: Partial<DataViewLabels>;
   properties: TProperties;
   propertyVisibility?: TProperties[number]["id"][];
+  /**
+   * Cell renderers keyed by property type. Used for every property of that
+   * type without its own `render`; falls back to the built-in renderer.
+   */
+  renderers?: PropertyRenderers;
   /**
    * Where view state lives. Defaults to in-memory state. Pass
    * `useNuqsDataViewState()` (from `/nuqs`) to keep it in the URL.
@@ -141,8 +153,10 @@ export function DataViewProvider<
   controller,
   counts,
   defaults,
+  labels,
   properties,
   propertyVisibility,
+  renderers,
   state,
 }: DataViewProviderProps<TData, TProperties, TQueryOptions>) {
   // Normalize properties: resolve id from key, validate uniqueness
@@ -188,7 +202,11 @@ export function DataViewProvider<
     >
       <ToolbarContextProvider properties={propertyMetas}>
         <DataViewSetupContext.Provider value={setup}>
-          {children}
+          <LabelsProvider labels={labels}>
+            <PropertyRenderersProvider renderers={renderers}>
+              {children}
+            </PropertyRenderersProvider>
+          </LabelsProvider>
         </DataViewSetupContext.Provider>
       </ToolbarContextProvider>
     </QueryParamsProvider>

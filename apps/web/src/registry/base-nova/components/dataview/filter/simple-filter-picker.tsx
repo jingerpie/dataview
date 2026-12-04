@@ -1,14 +1,10 @@
 "use client";
 
 import type { PropertyMeta } from "@jingerpie/dataview-core";
-import { createRuleFromProperty, isWhereRule } from "@jingerpie/dataview-core";
 import {
-  useAdvanceFilterBuilder,
-  useFilterParams,
+  useDataViewLabels,
+  useSimpleFilterPicker,
 } from "@jingerpie/dataview-react";
-import { PlusIcon } from "lucide-react";
-import { useCallback, useMemo } from "react";
-import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 import {
   Command,
   CommandEmpty,
@@ -17,9 +13,14 @@ import {
   CommandItem,
   CommandList,
   CommandSeparator,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@sparkyidea/ui/components/command";
+import { cn } from "@/lib/utils";
+import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SimpleFilterPickerProps {
+  /** Additional class names */
+  className?: string;
   /** Additional callback after adding filter */
   onAddFilter?: (property: PropertyMeta) => void;
   /** Additional callback after adding advanced filter */
@@ -42,78 +43,30 @@ interface SimpleFilterPickerProps {
  * - Sorted alphabetically by name
  */
 function SimpleFilterPicker({
+  className,
   properties,
   onAddFilter,
   onAdvancedClick,
 }: SimpleFilterPickerProps) {
-  const { filter, addFilter } = useFilterParams();
-  const { open: openAdvancedFilter } = useAdvanceFilterBuilder();
-
-  // Get used property IDs from current simple filters
-  const usedPropertyIds = useMemo(() => {
-    if (!filter) {
-      return [];
-    }
-    return filter.filter(isWhereRule).map((rule) => rule.property);
-  }, [filter]);
-
-  // Filter and sort properties (excludes already-used simple filter properties)
-  const availableProperties = useMemo(() => {
-    const filtered = properties.filter(
-      (p) =>
-        p.type !== "formula" &&
-        p.type !== "button" &&
-        p.enableFilter !== false &&
-        !usedPropertyIds.includes(String(p.id))
-    );
-
-    return [...filtered].sort((a, b) =>
-      (a.name ?? String(a.id)).localeCompare(b.name ?? String(b.id))
-    );
-  }, [properties, usedPropertyIds]);
-
-  // Add filter rule for selected property
-  // When onAddFilter is provided, it takes over the full flow (caller controls timing)
-  // Otherwise, adds filter immediately via URL params
-  const handleAddFilter = useCallback(
-    (property: PropertyMeta) => {
-      if (onAddFilter) {
-        onAddFilter(property);
-        return;
-      }
-      const rule = createRuleFromProperty(property);
-      addFilter(rule);
-    },
-    [addFilter, onAddFilter]
-  );
-
-  // Add advanced filter with initial rule from first property, then open the editor
-  // Note: Advanced filters can use any property (no excludeIds check)
-  const handleAdvancedClick = useCallback(() => {
-    const firstProperty = properties.find(
-      (p) =>
-        p.type !== "formula" && p.type !== "button" && p.enableFilter !== false
-    );
-    if (!firstProperty) {
-      return;
-    }
-    const rule = createRuleFromProperty(firstProperty);
-    const advancedFilter = { and: [rule] };
-    addFilter(advancedFilter);
-    openAdvancedFilter();
-    onAdvancedClick?.();
-  }, [properties, addFilter, openAdvancedFilter, onAdvancedClick]);
+  const labels = useDataViewLabels();
+  // With onAddFilter, picking a property hands the add over to the caller
+  const { addAdvancedFilter, addFilter, availableProperties } =
+    useSimpleFilterPicker(properties, { onAddFilter, onAdvancedClick });
 
   return (
-    <Command className="p-0">
-      <CommandInput placeholder="Filter by..." />
-      <CommandEmpty>No properties found.</CommandEmpty>
+    <Command
+      className={cn("p-0", className)}
+      data-slot="dataview-filter-picker"
+    >
+      <CommandInput placeholder={labels.filterBy} />
+      <CommandEmpty>{labels.noProperties}</CommandEmpty>
       <CommandList>
         <CommandGroup>
           {availableProperties.map((property) => (
             <CommandItem
+              className="cn-dataview-popup-inner"
               key={String(property.id)}
-              onSelect={() => handleAddFilter(property)}
+              onSelect={() => addFilter(property)}
               value={String(property.name ?? property.id)}
             >
               <PropertyIcon type={property.type} />
@@ -126,9 +79,18 @@ function SimpleFilterPicker({
       </CommandList>
       <CommandSeparator />
       <CommandGroup>
-        <CommandItem onSelect={handleAdvancedClick}>
-          <PlusIcon />
-          <span>Add advanced filter</span>
+        <CommandItem
+          className="cn-dataview-popup-inner"
+          onSelect={addAdvancedFilter}
+        >
+          <IconPlaceholder
+            hugeicons="PlusSignIcon"
+            lucide="PlusIcon"
+            phosphor="PlusIcon"
+            remixicon="RiAddLine"
+            tabler="IconPlus"
+          />
+          <span>{labels.addAdvancedFilter}</span>
         </CommandItem>
       </CommandGroup>
     </Command>

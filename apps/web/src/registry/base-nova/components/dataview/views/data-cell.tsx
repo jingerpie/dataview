@@ -1,6 +1,7 @@
 "use client";
 
 import type { DataViewProperty, RollupConfig } from "@jingerpie/dataview-core";
+import { usePropertyRenderers } from "@jingerpie/dataview-react";
 import { memo } from "react";
 import { ButtonProperty } from "@/registry/base-nova/components/dataview/properties/button-property";
 import { CheckboxProperty } from "@/registry/base-nova/components/dataview/properties/checkbox-property";
@@ -144,12 +145,35 @@ function RollupArrayDisplay({
 }
 
 /**
- * Property value renderer — delegates to type-specific property components.
+ * Property value renderer. Precedence:
+ * 1. `property.render(value, item)`
+ * 2. the provider's `renderers[property.type]`
+ * 3. the built-in type-specific component
+ *
  * Name labels are NOT rendered here; they are handled by the consumer
  * (DataCard for top-level properties, createFormulaRenderer for sub-properties).
  * Memoized to prevent unnecessary re-renders in table cells.
  */
-function DataCellComponent<T>({
+function DataCellComponent<T>(props: DataCellProps<T>) {
+  const { item, property, value } = props;
+  const renderers = usePropertyRenderers();
+
+  if (property.render) {
+    return <>{property.render(value, item)}</>;
+  }
+
+  const Renderer = renderers[property.type];
+  if (Renderer) {
+    return <Renderer item={item} property={property} value={value} />;
+  }
+
+  return <BuiltInCell {...props} />;
+}
+
+/**
+ * Built-in renderer — delegates to type-specific property components.
+ */
+function BuiltInCell<T>({
   value,
   property,
   item,
@@ -293,7 +317,11 @@ function DataCellComponent<T>({
       if (displayValue == null) {
         return null;
       }
-      return <span className="text-sm">{String(displayValue)}</span>;
+      return (
+        <span className="text-sm" data-slot="dataview-cell">
+          {String(displayValue)}
+        </span>
+      );
   }
 }
 

@@ -2,9 +2,9 @@ import type { PropertyType, WhereNode } from "./filter.type";
 
 export type { PropertyType } from "./filter.type";
 
-import type { IconComponent } from "./register";
+import type { IconComponent, RenderNode } from "./register";
 
-export type { IconComponent } from "./register";
+export type { IconComponent, RenderNode } from "./register";
 
 /** Corner of the card media block where a pinned property renders (Board/Gallery only). */
 export type CardPinPosition =
@@ -126,6 +126,25 @@ export interface BaseProperty<_T> {
    * @default false
    */
   pin?: boolean | PinConfig;
+  /**
+   * Custom cell renderer. Replaces the built-in renderer for this property
+   * everywhere a value is shown (table cells, list rows, cards, group
+   * headers). Receives the raw value (`item[key]`, `undefined` for formula
+   * and button properties) and the item.
+   *
+   * Uses method syntax for bivariant parameter types (allows
+   * DataViewProperty<T> to be assigned to DataViewProperty<unknown>).
+   *
+   * @example
+   * ```tsx
+   * {
+   *   key: "level",
+   *   type: "select",
+   *   render: (value) => <LevelBadge level={String(value)} />,
+   * }
+   * ```
+   */
+  render?(value: unknown, item: _T): RenderNode;
   /**
    * Per-property override for `showPropertyNames`.
    * - `true`: Always show this property's name (stacked above the value)
@@ -406,7 +425,7 @@ export interface PropertyMeta {
  */
 export function toPropertyMeta<T>(property: DataViewProperty<T>): PropertyMeta {
   // Use type assertion to access value/sortBy which only exist on FormulaPropertyType
-  const { value, sortBy, ...meta } = property as DataViewProperty<T> & {
+  const { value, sortBy, render, ...meta } = property as DataViewProperty<T> & {
     value?: unknown;
     sortBy?: unknown;
   };

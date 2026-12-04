@@ -45,6 +45,19 @@ This example shows all 13 property types in a real-world product schema:
   enableSort?: boolean;   // In sort picker (default: true)
   enableGroup?: boolean;  // In group picker (default: true)
   enableSearch?: boolean; // In search (default: type-dependent)
+  render?: (value: unknown, item: T) => ReactNode; // Custom cell renderer
+}
+```
+
+`render` replaces the built-in renderer for this property. See
+[Custom renderers](/docs/data-view/provider#custom-renderers).
+
+```tsx
+{
+  key: "source",
+  name: "Source",
+  type: "select",
+  render: (value) => <SourceBadge source={String(value)} />,
 }
 ```
 

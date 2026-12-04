@@ -1,6 +1,9 @@
 "use client";
 
-import { cn } from "@/lib/utils";
+import {
+  type DataViewLabels,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
 import {
   Select,
   SelectContent,
@@ -8,11 +11,12 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/registry/base-nova/ui/dataview-select";
+} from "@sparkyidea/ui/components/select";
+import { cn } from "@/lib/utils";
 
-const DIRECTION_ITEMS = [
-  { label: "Ascending", value: "asc" },
-  { label: "Descending", value: "desc" },
+const getDirectionItems = (labels: DataViewLabels) => [
+  { label: labels.ascending, value: "asc" },
+  { label: labels.descending, value: "desc" },
 ];
 
 interface DirectionPickerProps {
@@ -32,18 +36,21 @@ function DirectionPicker({
   onValueChange,
   className,
 }: DirectionPickerProps) {
+  const labels = useDataViewLabels();
+  const directionItems = getDirectionItems(labels);
+
   return (
     <Select
-      items={DIRECTION_ITEMS}
+      items={directionItems}
       onValueChange={(v) => onValueChange(v as "asc" | "desc")}
       value={value}
     >
-      <SelectTrigger className={cn("w-28", className)}>
+      <SelectTrigger className={cn("cn-dataview-popup-inner w-28", className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
         <SelectGroup>
-          {DIRECTION_ITEMS.map((item) => (
+          {directionItems.map((item) => (
             <SelectItem key={item.value} value={item.value}>
               {item.label}
             </SelectItem>

@@ -1,21 +1,16 @@
 "use client";
 
-import type { PropertyMeta } from "@jingerpie/dataview-core";
 import {
-  addCondition,
-  addGroup,
-  changeLogic,
-  duplicateItem,
-  getFilterItems,
-  getFilterLogic,
+  type FilterGroupLevel,
   isWhereRule,
-  removeItem,
-  updateCondition,
+  type PropertyMeta,
   type WhereExpression,
   type WhereNode,
-  type WhereRule,
-  wrapInGroup,
 } from "@jingerpie/dataview-core";
+import {
+  type FilterGroupEditorState,
+  useFilterGroupEditor,
+} from "@jingerpie/dataview-react";
 import { cn } from "@/lib/utils";
 import { AddFilterButton } from "@/registry/base-nova/components/dataview/filter/advanced-add-filter-button";
 import { AdvancedFilterActions } from "@/registry/base-nova/components/dataview/filter/advanced-filter-actions";
@@ -34,7 +29,7 @@ interface FilterGroupProps {
   /** Whether this is the second item in parent (for dropdown display) */
   isSecond?: boolean;
   /** Current nesting level (0 = root, 1, 2) */
-  level: 0 | 1 | 2;
+  level: FilterGroupLevel;
   /** Callback when filter changes */
   onChange: (filter: WhereExpression) => void;
   /** Callback when this group's connector logic changes (for parent) */
@@ -70,73 +65,13 @@ export function FilterGroup({
   connectorLogic = "and",
   className,
 }: FilterGroupProps) {
-  const logic = getFilterLogic(filter);
-  const items = getFilterItems(filter);
-
-  // Can add nested groups if not at max depth (level 2)
-  const canAddGroup = level < 2;
-
-  // Handle unwrap - only works when group has exactly 1 item
-  const handleUnwrap = () => {
-    const firstItem = items[0];
-    if (items.length === 1 && firstItem && onUnwrap) {
-      onUnwrap(firstItem);
-    }
-  };
-
-  // Handle adding a new rule
-  const handleAddRule = (rule: WhereRule) => {
-    onChange(addCondition(filter, [], rule));
-  };
-
-  // Handle adding a new group
-  const handleAddGroup = () => {
-    // Find first filterable property to use as default
-    const firstProperty = properties.find(
-      (p) =>
-        p.type !== "formula" && p.type !== "button" && p.enableFilter !== false
-    );
-    const defaultProperty = firstProperty?.id ? String(firstProperty.id) : "";
-    onChange(addGroup(filter, [], "and", defaultProperty));
-  };
-
-  // Handle updating a rule at index
-  const handleUpdateRule = (index: number, rule: WhereRule) => {
-    onChange(updateCondition(filter, [index], rule));
-  };
-
-  // Handle removing an item at index
-  // Preserves empty group structure (doesn't auto-remove when empty)
-  const handleRemoveItem = (index: number) => {
-    const result = removeItem(filter, [index]);
-    onChange(result);
-  };
-
-  // Handle duplicating an item at index
-  const handleDuplicateItem = (index: number) => {
-    onChange(duplicateItem(filter, [index]));
-  };
-
-  // Handle wrapping an item in a group at index
-  const handleWrapInGroup = (index: number) => {
-    onChange(wrapInGroup(filter, [index], "and"));
-  };
-
-  // Handle changing the group's logic
-  const handleLogicChange = (newLogic: "and" | "or") => {
-    onChange(changeLogic(filter, [], newLogic));
-  };
-
-  // Handle nested group changes
-  const handleNestedGroupChange = (
-    index: number,
-    newGroup: WhereExpression
-  ) => {
-    // Update the nested group at this index
-    const newItems = [...items];
-    newItems[index] = newGroup;
-    onChange(logic === "and" ? { and: newItems } : { or: newItems });
-  };
+  const editor = useFilterGroupEditor({
+    filter,
+    level,
+    onChange,
+    onUnwrap,
+    properties,
+  });
 
   // Container styles based on level
   const containerStyles = cn(
@@ -147,182 +82,126 @@ export function FilterGroup({
       "cn-dataview-filter-group-nested border border-border/80 bg-muted/20 p-2"
   );
 
-  // Is this a nested group?
-  const isNestedGroup = level > 0;
+  const addFilterButton = (
+    <AddFilterButton
+      canAddGroup={editor.canAddGroup}
+      className="justify-start"
+      onAddGroup={editor.addSubgroup}
+      onAddRule={editor.addRule}
+      properties={properties}
+    />
+  );
 
-  // Determine unwrap availability (can unwrap if group has exactly 1 item)
-  const canUnwrap = items.length === 1;
-
-  // Check if wrapping would exceed max level (wrapping shifts all content down 1 level)
-  // Only allow wrap if no nested groups exist (otherwise they'd exceed level 2)
-  const hasNestedGroups = items.some((item) => !isWhereRule(item));
-  const canWrapThisGroup = level < 2 && !hasNestedGroups;
-
-  // Wrapper for nested groups (includes connector + container + actions button)
-  if (isNestedGroup) {
+  // Root level group (no wrapper needed)
+  if (level === 0) {
     return (
-      <div className={cn("flex items-start gap-1.5", className)}>
-        {/* Logic Picker */}
-        <LogicPicker
-          isFirst={isFirst}
-          isSecond={isSecond}
-          logic={connectorLogic}
-          onLogicChange={onConnectorLogicChange ?? (() => undefined)}
-        />
-
-        {/* Group container */}
-        <div className={containerStyles}>
-          {/* Render items */}
-          <div className="flex flex-col gap-2">
-            {items.map((item, index) => {
-              if (isWhereRule(item)) {
-                return (
-                  <FilterRule
-                    canWrapInGroup={level < 2}
-                    isFirst={index === 0}
-                    isSecond={index === 1}
-                    key={index}
-                    logic={logic}
-                    onDuplicate={() => handleDuplicateItem(index)}
-                    onLogicChange={handleLogicChange}
-                    onRemove={() => handleRemoveItem(index)}
-                    onRuleChange={(rule) => handleUpdateRule(index, rule)}
-                    onWrapInGroup={() => handleWrapInGroup(index)}
-                    properties={properties}
-                    rule={item}
-                  />
-                );
-              }
-
-              // Nested group
-              const nextLevel = Math.min(level + 1, 2) as 0 | 1 | 2;
-              return (
-                <FilterGroup
-                  connectorLogic={logic}
-                  filter={item}
-                  isFirst={index === 0}
-                  isSecond={index === 1}
-                  key={index}
-                  level={nextLevel}
-                  onChange={(newGroup) =>
-                    handleNestedGroupChange(index, newGroup)
-                  }
-                  onConnectorLogicChange={(newLogic) => {
-                    handleLogicChange(newLogic);
-                  }}
-                  onDuplicate={() => handleDuplicateItem(index)}
-                  onRemove={() => handleRemoveItem(index)}
-                  onUnwrap={(unwrappedItem) => {
-                    const newItems = [...items];
-                    newItems[index] = unwrappedItem;
-                    onChange(
-                      logic === "and" ? { and: newItems } : { or: newItems }
-                    );
-                  }}
-                  onWrapInGroup={() => handleWrapInGroup(index)}
-                  properties={properties}
-                />
-              );
-            })}
-          </div>
-
-          {/* Add filter button */}
-          <AddFilterButton
-            canAddGroup={canAddGroup}
-            className="justify-start"
-            onAddGroup={handleAddGroup}
-            onAddRule={handleAddRule}
+      <div
+        className={cn(containerStyles, className)}
+        data-slot="dataview-filter-group"
+      >
+        {/* Render items - only when there are items */}
+        {editor.items.length > 0 && (
+          <FilterGroupItems
+            className="pt-1 pl-1"
+            editor={editor}
             properties={properties}
           />
-        </div>
-
-        {/* Group actions menu (next to the group) */}
-        {onRemove && (
-          <AdvancedFilterActions
-            onDuplicate={onDuplicate ?? (() => undefined)}
-            onRemove={onRemove}
-            onUnwrap={canUnwrap ? handleUnwrap : undefined}
-            onWrapInGroup={
-              canWrapThisGroup
-                ? (onWrapInGroup ?? (() => undefined))
-                : undefined
-            }
-          />
         )}
+        {addFilterButton}
       </div>
     );
   }
 
-  // Root level group (no wrapper needed)
+  // Nested group: connector + container + actions button
   return (
-    <div className={cn(containerStyles, className)}>
-      {/* Render items - only when there are items */}
-      {items.length > 0 && (
-        <div className="flex flex-col gap-2 pt-1 pl-1">
-          {items.map((item, index) => {
-            if (isWhereRule(item)) {
-              return (
-                <FilterRule
-                  canWrapInGroup={level < 2}
-                  isFirst={index === 0}
-                  isSecond={index === 1}
-                  key={index}
-                  logic={logic}
-                  onDuplicate={() => handleDuplicateItem(index)}
-                  onLogicChange={handleLogicChange}
-                  onRemove={() => handleRemoveItem(index)}
-                  onRuleChange={(rule) => handleUpdateRule(index, rule)}
-                  onWrapInGroup={() => handleWrapInGroup(index)}
-                  properties={properties}
-                  rule={item}
-                />
-              );
-            }
-
-            // Nested group
-            const nextLevel = Math.min(level + 1, 2) as 0 | 1 | 2;
-            return (
-              <FilterGroup
-                connectorLogic={logic}
-                filter={item}
-                isFirst={index === 0}
-                isSecond={index === 1}
-                key={index}
-                level={nextLevel}
-                onChange={(newGroup) =>
-                  handleNestedGroupChange(index, newGroup)
-                }
-                onConnectorLogicChange={(newLogic) => {
-                  // This changes how THIS group connects to siblings
-                  // which means changing the parent's logic
-                  handleLogicChange(newLogic);
-                }}
-                onDuplicate={() => handleDuplicateItem(index)}
-                onRemove={() => handleRemoveItem(index)}
-                onUnwrap={(unwrappedItem) => {
-                  // Replace the group with its single item
-                  const newItems = [...items];
-                  newItems[index] = unwrappedItem;
-                  onChange(
-                    logic === "and" ? { and: newItems } : { or: newItems }
-                  );
-                }}
-                onWrapInGroup={() => handleWrapInGroup(index)}
-                properties={properties}
-              />
-            );
-          })}
-        </div>
-      )}
-
-      {/* Add filter button */}
-      <AddFilterButton
-        canAddGroup={canAddGroup}
-        className="justify-start"
-        onAddGroup={handleAddGroup}
-        onAddRule={handleAddRule}
-        properties={properties}
+    <div
+      className={cn("flex items-start gap-1.5", className)}
+      data-slot="dataview-filter-group"
+    >
+      <LogicPicker
+        isFirst={isFirst}
+        isSecond={isSecond}
+        logic={connectorLogic}
+        onLogicChange={onConnectorLogicChange ?? (() => undefined)}
       />
+
+      <div className={containerStyles} data-slot="dataview-filter-group-body">
+        <FilterGroupItems editor={editor} properties={properties} />
+        {addFilterButton}
+      </div>
+
+      {/* Group actions menu (next to the group) */}
+      {onRemove && (
+        <AdvancedFilterActions
+          onDuplicate={onDuplicate ?? (() => undefined)}
+          onRemove={onRemove}
+          onUnwrap={editor.canUnwrap ? editor.unwrap : undefined}
+          onWrapInGroup={
+            editor.canWrapGroup
+              ? (onWrapInGroup ?? (() => undefined))
+              : undefined
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+interface FilterGroupItemsProps {
+  className?: string;
+  editor: FilterGroupEditorState;
+  properties: readonly PropertyMeta[];
+}
+
+/** The rules and nested groups of a group. */
+function FilterGroupItems({
+  className,
+  editor,
+  properties,
+}: FilterGroupItemsProps) {
+  return (
+    <div className={cn("flex flex-col gap-2", className)}>
+      {editor.items.map((item, index) => {
+        if (isWhereRule(item)) {
+          return (
+            <FilterRule
+              canWrapInGroup={editor.canWrapItems}
+              isFirst={index === 0}
+              isSecond={index === 1}
+              key={index}
+              logic={editor.logic}
+              onDuplicate={() => editor.duplicateItem(index)}
+              onLogicChange={editor.changeLogic}
+              onRemove={() => editor.removeItem(index)}
+              onRuleChange={(rule) => editor.updateRule(index, rule)}
+              onWrapInGroup={() => editor.wrapItem(index)}
+              properties={properties}
+              rule={item}
+            />
+          );
+        }
+
+        // A nested group's connector is this group's logic
+        return (
+          <FilterGroup
+            connectorLogic={editor.logic}
+            filter={item}
+            isFirst={index === 0}
+            isSecond={index === 1}
+            key={index}
+            level={editor.nextLevel}
+            onChange={(group) => editor.replaceItem(index, group)}
+            onConnectorLogicChange={editor.changeLogic}
+            onDuplicate={() => editor.duplicateItem(index)}
+            onRemove={() => editor.removeItem(index)}
+            onUnwrap={(unwrapped: WhereNode) =>
+              editor.replaceItem(index, unwrapped)
+            }
+            onWrapInGroup={() => editor.wrapItem(index)}
+            properties={properties}
+          />
+        );
+      })}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import type {
   ChartDataPoint,
   GridLineType,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   Area,
   CartesianGrid,
@@ -12,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { cn } from "@/lib/utils";
 import { ChartPaginatedLegend } from "@/registry/base-nova/components/dataview/charts/chart-paginated-legend";
 import { useInteractiveLegend } from "@/registry/base-nova/hooks/dataview/use-interactive-legend";
 import type { ChartColorScheme } from "@/registry/base-nova/lib/dataview/chart-colors";
@@ -23,6 +25,7 @@ import {
 
 interface AreaChartInnerProps {
   axisName?: AxisNameType;
+  className?: string;
   colorScheme: ChartColorScheme;
   colors: string[];
   data: ChartDataPoint[];
@@ -39,6 +42,7 @@ interface AreaChartInnerProps {
 
 // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: Chart rendering with conditional axes and legend handling
 export function AreaChartInner({
+  className,
   data,
   height,
   colors,
@@ -53,6 +57,7 @@ export function AreaChartInner({
   groupKeys = [],
 }: AreaChartInnerProps) {
   const isStacked = groupKeys.length > 0;
+  const labels = useDataViewLabels();
 
   const {
     legendProps: areaProps,
@@ -82,7 +87,7 @@ export function AreaChartInner({
       })()
     : {
         value: {
-          label: "Value",
+          label: labels.chartValue,
           color: colors[0],
         },
       };
@@ -101,7 +106,10 @@ export function AreaChartInner({
   };
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div
+      className={cn("flex w-full flex-col gap-2", className)}
+      data-slot="dataview-area-chart"
+    >
       <ChartContainer
         className="w-full"
         config={chartConfig}
@@ -152,7 +160,7 @@ export function AreaChartInner({
             label={
               axisName === "xAxis" || axisName === "both"
                 ? {
-                    value: xAxisLabel || "Missing X Axis Label",
+                    value: xAxisLabel || labels.missingXAxisLabel,
                     position: "insideBottom",
                     offset: -16,
                     style: { textAnchor: "middle" },
@@ -170,7 +178,7 @@ export function AreaChartInner({
             label={
               axisName === "yAxis" || axisName === "both"
                 ? {
-                    value: yAxisLabel || "Missing Y Axis Label",
+                    value: yAxisLabel || labels.missingYAxisLabel,
                     angle: -90,
                     position: "insideLeft",
                     offset: 0,

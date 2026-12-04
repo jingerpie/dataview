@@ -2,29 +2,37 @@
 
 import type { Quantifier } from "@jingerpie/dataview-core";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@sparkyidea/ui/components/popover";
-import { ChevronDownIcon } from "lucide-react";
-import { useState } from "react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+  type DataViewLabels,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Command,
   CommandGroup,
   CommandItem,
   CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@sparkyidea/ui/components/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@sparkyidea/ui/components/popover";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
-const QUANTIFIER_OPTIONS: { label: string; value: Quantifier }[] = [
-  { label: "Any", value: "any" },
-  { label: "None", value: "none" },
-  { label: "Every", value: "every" },
+const getQuantifierOptions = (
+  labels: DataViewLabels
+): { label: string; value: Quantifier }[] => [
+  { label: labels.quantifierAny, value: "any" },
+  { label: labels.quantifierNone, value: "none" },
+  { label: labels.quantifierEvery, value: "every" },
 ];
 
 interface QuantifierPickerProps {
   className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Inline style (no border, transparent) for filter chips */
   inline?: boolean;
   onQuantifierChange: (quantifier: Quantifier) => void;
@@ -36,9 +44,12 @@ function QuantifierPicker({
   onQuantifierChange,
   inline,
   className,
+  contentClassName,
 }: QuantifierPickerProps) {
   const [open, setOpen] = useState(false);
-  const selected = QUANTIFIER_OPTIONS.find((o) => o.value === quantifier);
+  const labels = useDataViewLabels();
+  const quantifierOptions = getQuantifierOptions(labels);
+  const selected = quantifierOptions.find((o) => o.value === quantifier);
 
   const handleSelect = (value: Quantifier) => {
     onQuantifierChange(value);
@@ -48,6 +59,7 @@ function QuantifierPicker({
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <PopoverTrigger
+        data-slot="dataview-quantifier-picker"
         render={
           <Button
             className={cn(className)}
@@ -57,19 +69,35 @@ function QuantifierPicker({
         }
       >
         <span>{selected?.label ?? quantifier}</span>
-        <ChevronDownIcon
+        <IconPlaceholder
           className={cn(
             "pointer-events-none text-muted-foreground",
             inline ? "size-3" : "size-4"
           )}
+          hugeicons="ArrowDown01Icon"
+          lucide="ChevronDownIcon"
+          phosphor="CaretDownIcon"
+          remixicon="RiArrowDownSLine"
+          tabler="IconChevronDown"
         />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto min-w-24 p-0">
-        <Command className="p-0" value={selected?.label}>
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-auto-2xs",
+          contentClassName
+        )}
+      >
+        <Command
+          className="p-0"
+          data-slot="dataview-quantifier-picker-content"
+          value={selected?.label}
+        >
           <CommandList>
             <CommandGroup>
-              {QUANTIFIER_OPTIONS.map((option) => (
+              {quantifierOptions.map((option) => (
                 <CommandItem
+                  className="cn-dataview-popup-inner"
                   key={option.value}
                   onSelect={() => handleSelect(option.value)}
                   value={option.label}

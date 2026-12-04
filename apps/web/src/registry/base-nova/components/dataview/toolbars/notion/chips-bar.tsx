@@ -6,12 +6,18 @@ import type {
   WhereNode,
   WhereRule,
 } from "@jingerpie/dataview-core";
-import { createRuleFromProperty } from "@jingerpie/dataview-core";
 import {
+  createRuleFromProperty,
+  replaceAdvancedFilter,
+  replaceFilterNodeAt,
+} from "@jingerpie/dataview-core";
+import {
+  useDataViewLabels,
   useFilterParams,
   useSimpleFilterChip,
   useSortParams,
 } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import { Separator } from "@sparkyidea/ui/components/separator";
 import { useCallback, useState } from "react";
 import { flushSync } from "react-dom";
@@ -21,7 +27,6 @@ import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/fil
 import { AdvancedFilterChip } from "@/registry/base-nova/components/dataview/toolbars/notion/advanced-filter-chip";
 import { SimpleFilterChip } from "@/registry/base-nova/components/dataview/toolbars/notion/simple-filter-chip";
 import { SortChip } from "@/registry/base-nova/components/dataview/toolbars/notion/sort-chip";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
 
 interface ChipsBarProps {
   /** Advanced filter (WhereExpression at root level) */
@@ -68,6 +73,7 @@ export function ChipsBar({
   const { addFilter } = useFilterParams();
   const { open: openFilterChip } = useSimpleFilterChip();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   // Flush the close so the popover exits at its original position before the filter shifts the trigger
   const handlePickFilter = useCallback(
@@ -83,38 +89,26 @@ export function ChipsBar({
   );
 
   const handleRuleChange = (index: number, newRule: WhereRule) => {
-    if (!filter) {
-      return;
+    if (filter) {
+      onFilterChange(replaceFilterNodeAt(filter, index, newRule));
     }
-    const newFilter = [...filter];
-    newFilter[index] = newRule;
-    onFilterChange(newFilter);
   };
 
   const handleAdvancedFilterChange = (newAdvanced: WhereNode | null) => {
-    if (!filter || advancedFilterIndex === null) {
-      if (newAdvanced) {
-        onFilterChange([newAdvanced]);
-      } else {
-        onFilterChange(null);
-      }
-      return;
-    }
-
-    const items = [...filter];
-
-    if (newAdvanced === null) {
-      items.splice(advancedFilterIndex, 1);
-      onFilterChange(items.length > 0 ? items : null);
-    } else {
-      items[advancedFilterIndex] = newAdvanced;
-      onFilterChange(items);
-    }
+    onFilterChange(
+      replaceAdvancedFilter(filter, advancedFilterIndex, newAdvanced)
+    );
   };
 
   return (
-    <div className={cn("flex items-start gap-1.5", className)}>
-      <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+    <div
+      className={cn("flex items-start gap-1.5", className)}
+      data-slot="dataview-chips-bar"
+    >
+      <div
+        className="flex min-w-0 items-center gap-2 overflow-x-auto"
+        data-slot="dataview-chips-bar-chips"
+      >
         {/* 1. Sort Chip */}
         {sorts.length > 0 && <SortChip properties={properties} />}
 
@@ -157,6 +151,7 @@ export function ChipsBar({
 
           {/* 4. + Filter Button */}
           <FilterTrigger
+            data-slot="dataview-chips-bar-add-filter"
             onOpenChange={setPickerOpen}
             open={pickerOpen}
             variant="add"
@@ -172,11 +167,12 @@ export function ChipsBar({
       {/* 5. Reset Button */}
       <Button
         className="ml-auto shrink-0"
+        data-slot="dataview-chips-bar-reset"
         onClick={onReset}
         size="sm"
         variant="ghost"
       >
-        Reset
+        {labels.reset}
       </Button>
     </div>
   );

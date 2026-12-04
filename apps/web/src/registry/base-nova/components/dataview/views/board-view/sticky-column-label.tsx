@@ -163,6 +163,7 @@ export function StickyColumnLabel({
     <div
       aria-hidden="true"
       className="sticky z-50"
+      data-slot="dataview-sticky-column-label"
       style={{ top: offset, height: 0, overflow: "visible" }}
     >
       {showStickyHeader && (
@@ -178,6 +179,7 @@ export function StickyColumnLabel({
                   className,
                   getColumnBgClass?.(group.key) || "bg-muted/30"
                 )}
+                data-slot="dataview-board-column-header"
                 key={group.key}
                 style={{ width: columnWidthPx }}
               >

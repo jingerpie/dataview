@@ -5,6 +5,7 @@ import type {
   ChartDataPoint,
   GridLineType,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import {
   CartesianGrid,
   Line,
@@ -12,6 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { cn } from "@/lib/utils";
 import { ChartPaginatedLegend } from "@/registry/base-nova/components/dataview/charts/chart-paginated-legend";
 import { useInteractiveLegend } from "@/registry/base-nova/hooks/dataview/use-interactive-legend";
 import {
@@ -22,6 +24,7 @@ import {
 
 interface LineChartInnerProps {
   axisName?: AxisNameType;
+  className?: string;
   colors: string[];
   data: ChartDataPoint[];
   gridLine?: GridLineType;
@@ -36,6 +39,7 @@ interface LineChartInnerProps {
 }
 
 export function LineChartInner({
+  className,
   data,
   height,
   colors,
@@ -50,6 +54,7 @@ export function LineChartInner({
   groupKeys = [],
 }: LineChartInnerProps) {
   const isMultiSeries = groupKeys.length > 0;
+  const labels = useDataViewLabels();
 
   const {
     legendProps: lineProps,
@@ -77,7 +82,7 @@ export function LineChartInner({
       })()
     : {
         value: {
-          label: "Value",
+          label: labels.chartValue,
           color: colors[0],
         },
       };
@@ -94,7 +99,10 @@ export function LineChartInner({
   };
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div
+      className={cn("flex w-full flex-col gap-2", className)}
+      data-slot="dataview-line-chart"
+    >
       <ChartContainer
         className="w-full"
         config={chartConfig}
@@ -114,7 +122,7 @@ export function LineChartInner({
             label={
               axisName === "xAxis" || axisName === "both"
                 ? {
-                    value: xAxisLabel || "Missing X Axis Label",
+                    value: xAxisLabel || labels.missingXAxisLabel,
                     position: "insideBottom",
                     offset: -16,
                     style: { textAnchor: "middle" },
@@ -132,7 +140,7 @@ export function LineChartInner({
             label={
               axisName === "yAxis" || axisName === "both"
                 ? {
-                    value: yAxisLabel || "Missing Y Axis Label",
+                    value: yAxisLabel || labels.missingYAxisLabel,
                     angle: -90,
                     position: "insideLeft",
                     offset: 0,

@@ -4,6 +4,7 @@ import type {
   ChartDataPoint,
   DataLabelFormatType,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { useMemo } from "react";
 import {
   Cell,
@@ -12,6 +13,7 @@ import {
   type PieLabelRenderProps,
   PieChart as RechartsPieChart,
 } from "recharts";
+import { cn } from "@/lib/utils";
 import { ChartPaginatedLegend } from "@/registry/base-nova/components/dataview/charts/chart-paginated-legend";
 import { useInteractiveLegend } from "@/registry/base-nova/hooks/dataview/use-interactive-legend";
 import {
@@ -21,6 +23,7 @@ import {
 } from "@/registry/base-nova/ui/dataview-chart";
 
 interface DonutChartInnerProps {
+  className?: string;
   colors: string[];
   data: ChartDataPoint[];
   dataLabelFormat?: DataLabelFormatType;
@@ -30,6 +33,7 @@ interface DonutChartInnerProps {
 }
 
 export function DonutChartInner({
+  className,
   data,
   height,
   colors,
@@ -38,6 +42,7 @@ export function DonutChartInner({
   dataLabelFormat = "none",
 }: DonutChartInnerProps) {
   const groupKeys = data.map((item) => item.name);
+  const labels = useDataViewLabels();
 
   const {
     legendProps: pieProps,
@@ -94,7 +99,10 @@ export function DonutChartInner({
   };
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div
+      className={cn("flex w-full flex-col gap-2", className)}
+      data-slot="dataview-donut-chart"
+    >
       <ChartContainer
         className="w-full"
         config={chartConfig}
@@ -176,7 +184,7 @@ export function DonutChartInner({
                           x={viewBox.cx}
                           y={(viewBox.cy || 0) + 24}
                         >
-                          Total
+                          {labels.chartTotal}
                         </tspan>
                       </text>
                     );

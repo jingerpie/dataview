@@ -1,10 +1,10 @@
 "use client";
 
 import type { SelectConfig } from "@jingerpie/dataview-core";
-import { getBadgeVariant } from "@/registry/base-nova/lib/dataview/get-badge-variant";
-import { Badge } from "@/registry/base-nova/ui/dataview-badge";
+import { PropertyBadge } from "@/registry/base-nova/components/dataview/properties/property-badge";
 
 interface SelectPropertyProps {
+  className?: string;
   config?: SelectConfig;
   size?: "sm" | "md" | "lg";
   value: string | null;
@@ -17,7 +17,12 @@ interface SelectPropertyProps {
  * @param config - Select configuration with options
  * @returns Colored badge with option label
  */
-export function SelectProperty({ value, config, size }: SelectPropertyProps) {
+export function SelectProperty({
+  className,
+  value,
+  config,
+  size,
+}: SelectPropertyProps) {
   if (!value) {
     return null;
   }
@@ -28,17 +33,25 @@ export function SelectProperty({ value, config, size }: SelectPropertyProps) {
   // If option not found, still render as badge with gray color
   if (!option) {
     return (
-      <Badge size={size} variant="gray-subtle">
+      <PropertyBadge
+        className={className}
+        color="gray-subtle"
+        data-slot="dataview-property-select"
+        size={size}
+      >
         {stringValue}
-      </Badge>
+      </PropertyBadge>
     );
   }
 
-  const variant = getBadgeVariant(option.color);
-
   return (
-    <Badge size={size} variant={variant}>
+    <PropertyBadge
+      className={className}
+      color={option.color}
+      data-slot="dataview-property-select"
+      size={size}
+    >
       {option.name ?? option.value}
-    </Badge>
+    </PropertyBadge>
   );
 }

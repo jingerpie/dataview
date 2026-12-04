@@ -3,18 +3,8 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { PropertyMeta, SortQuery } from "@jingerpie/dataview-core";
-import { useSortParams } from "@jingerpie/dataview-react";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@sparkyidea/ui/components/popover";
-import { GripVerticalIcon, XIcon } from "lucide-react";
-import { useCallback, useState } from "react";
-import { cn } from "@/lib/utils";
-import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
-import { DirectionPicker } from "@/registry/base-nova/components/dataview/sort/direction-picker";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import { useDataViewLabels, useSortParams } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Command,
   CommandEmpty,
@@ -22,11 +12,23 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@sparkyidea/ui/components/command";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@sparkyidea/ui/components/popover";
+import { useCallback, useState } from "react";
+import { cn } from "@/lib/utils";
+import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
+import { DirectionPicker } from "@/registry/base-nova/components/dataview/sort/direction-picker";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SortEditorProps {
   /** Additional class names */
   className?: string;
+  /** Classes for the property picker popover content */
+  contentClassName?: string;
   /** Whether to enable drag-and-drop (default: true) */
   draggable?: boolean;
   /** Additional callback after removing this sort rule */
@@ -58,9 +60,11 @@ function SortEditor({
   onRemove,
   draggable = true,
   className,
+  contentClassName,
 }: SortEditorProps) {
   const { updateSort, removeSort } = useSortParams();
   const [open, setOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   const property = properties.find((p) => String(p.id) === sort.property);
 
@@ -103,39 +107,61 @@ function SortEditor({
         isDragging && "opacity-50",
         className
       )}
+      data-slot="dataview-sort-editor"
       ref={draggable ? setNodeRef : undefined}
       style={style}
     >
       {/* Drag Handle */}
       {draggable && (
         <Button
+          aria-label={labels.dragToReorder}
           className="cursor-grab touch-none"
           size="icon-xs"
           variant="ghost"
           {...attributes}
           {...listeners}
         >
-          <GripVerticalIcon className="text-muted-foreground" />
+          <IconPlaceholder
+            className="text-muted-foreground"
+            hugeicons="DragDropVerticalIcon"
+            lucide="GripVerticalIcon"
+            phosphor="DotsSixVerticalIcon"
+            remixicon="RiDraggable"
+            tabler="IconGripVertical"
+          />
         </Button>
       )}
 
       <div className="flex flex-1 items-center gap-2">
         {/* Property Selector */}
         <Popover onOpenChange={setOpen} open={open}>
-          <PopoverTrigger render={<Button variant="outline" />}>
+          <PopoverTrigger
+            data-slot="dataview-sort-editor-property"
+            render={<Button variant="outline" />}
+          >
             {property && <PropertyIcon type={property.type} />}
             <span className="truncate">
               {property?.name ?? property?.id ?? sort.property}
             </span>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-48 p-0">
-            <Command className="p-0">
-              <CommandInput placeholder="Search fields..." />
-              <CommandEmpty>No fields found.</CommandEmpty>
+          <PopoverContent
+            align="start"
+            className={cn(
+              "cn-dataview-popup cn-dataview-popup-md",
+              contentClassName
+            )}
+          >
+            <Command
+              className="p-0"
+              data-slot="dataview-sort-editor-property-picker"
+            >
+              <CommandInput placeholder={labels.searchFields} />
+              <CommandEmpty>{labels.noFields}</CommandEmpty>
               <CommandList>
                 <CommandGroup>
                   {properties.map((prop) => (
                     <CommandItem
+                      className="cn-dataview-popup-inner"
                       data-checked={prop.id === sort.property}
                       key={String(prop.id)}
                       onSelect={() => {
@@ -163,12 +189,18 @@ function SortEditor({
 
       {/* Remove Button */}
       <Button
-        aria-label="Remove sort"
+        aria-label={labels.removeSort}
         onClick={handleRemove}
         size="icon-xs"
         variant="ghost"
       >
-        <XIcon />
+        <IconPlaceholder
+          hugeicons="Cancel01Icon"
+          lucide="XIcon"
+          phosphor="XIcon"
+          remixicon="RiCloseLine"
+          tabler="IconX"
+        />
       </Button>
     </div>
   );

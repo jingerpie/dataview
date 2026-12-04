@@ -1,10 +1,14 @@
 "use client";
 
+import {
+  useDataViewLabels,
+  useSyncedInputValue,
+} from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import { Input } from "@sparkyidea/ui/components/input";
-import { SearchIcon, XIcon } from "lucide-react";
 import { type KeyboardEvent, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SearchInputProps {
   /** Additional class names */
@@ -35,24 +39,15 @@ interface SearchInputProps {
 export function SearchInput({
   value,
   onChange,
-  placeholder = "Type to search...",
+  placeholder,
   className,
   variant = "default",
 }: SearchInputProps) {
+  const labels = useDataViewLabels();
   const [expanded, setExpanded] = useState(false);
-  const [localValue, setLocalValue] = useState(value);
+  // Local value re-syncs from `value` only on external changes
+  const [localValue, setLocalValue] = useSyncedInputValue(value, onChange);
   const inputRef = useRef<HTMLInputElement>(null);
-  // Track if we're the source of the change to prevent feedback loop
-  const isInternalChange = useRef(false);
-
-  // Sync from parent value only on external changes (navigation, programmatic updates)
-  // Skip sync if we triggered the change ourselves
-  useEffect(() => {
-    if (!isInternalChange.current) {
-      setLocalValue(value);
-    }
-    isInternalChange.current = false;
-  }, [value]);
 
   // Auto-expand when value exists
   useEffect(() => {
@@ -72,16 +67,8 @@ export function SearchInput({
     setExpanded(true);
   };
 
-  const handleChange = (newValue: string) => {
-    setLocalValue(newValue);
-    isInternalChange.current = true;
-    onChange(newValue);
-  };
-
   const handleClear = () => {
     setLocalValue("");
-    isInternalChange.current = true;
-    onChange("");
     inputRef.current?.focus();
   };
 
@@ -107,23 +94,39 @@ export function SearchInput({
   if (!expanded) {
     return variant === "icon" ? (
       <Button
-        aria-label="Open search"
+        aria-label={labels.openSearch}
         className={className}
+        data-slot="dataview-search"
         onClick={handleExpand}
         size="icon"
         variant="ghost"
       >
-        <SearchIcon className="size-4" />
+        <IconPlaceholder
+          className="size-4"
+          hugeicons="Search01Icon"
+          lucide="SearchIcon"
+          phosphor="MagnifyingGlassIcon"
+          remixicon="RiSearchLine"
+          tabler="IconSearch"
+        />
       </Button>
     ) : (
       <Button
-        aria-label="Open search"
+        aria-label={labels.openSearch}
         className={className}
+        data-slot="dataview-search"
         onClick={handleExpand}
         variant="outline"
       >
-        <SearchIcon className="size-4" />
-        <span>Search</span>
+        <IconPlaceholder
+          className="size-4"
+          hugeicons="Search01Icon"
+          lucide="SearchIcon"
+          phosphor="MagnifyingGlassIcon"
+          remixicon="RiSearchLine"
+          tabler="IconSearch"
+        />
+        <span>{labels.search}</span>
       </Button>
     );
   }
@@ -136,28 +139,42 @@ export function SearchInput({
         "fade-in slide-in-from-right-2 w-50 animate-in duration-200",
         className
       )}
+      data-slot="dataview-search"
     >
-      <SearchIcon className="absolute left-2.5 size-4 text-muted-foreground" />
+      <IconPlaceholder
+        className="absolute left-2.5 size-4 text-muted-foreground"
+        hugeicons="Search01Icon"
+        lucide="SearchIcon"
+        phosphor="MagnifyingGlassIcon"
+        remixicon="RiSearchLine"
+        tabler="IconSearch"
+      />
       <Input
         className="h-8 pr-8 pl-8"
         onBlur={handleBlur}
-        onChange={(e) => handleChange(e.target.value)}
+        onChange={(e) => setLocalValue(e.target.value)}
         onKeyDown={handleKeyDown}
-        placeholder={placeholder}
+        placeholder={placeholder ?? labels.searchPlaceholder}
         ref={inputRef}
         type="text"
         value={localValue}
       />
       {localValue && (
         <Button
-          aria-label="Clear search"
+          aria-label={labels.clearSearch}
           className="absolute right-1"
           onClick={handleClear}
           size="icon-sm"
           type="button"
           variant="ghost"
         >
-          <XIcon />
+          <IconPlaceholder
+            hugeicons="Cancel01Icon"
+            lucide="XIcon"
+            phosphor="XIcon"
+            remixicon="RiCloseLine"
+            tabler="IconX"
+          />
         </Button>
       )}
     </div>

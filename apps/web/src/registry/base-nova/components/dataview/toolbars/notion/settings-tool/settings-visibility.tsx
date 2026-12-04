@@ -1,7 +1,9 @@
 "use client";
 
-import { useToolbarContext } from "@jingerpie/dataview-react";
-import { EyeIcon, EyeOffIcon } from "lucide-react";
+import {
+  useDataViewLabels,
+  useToolbarContext,
+} from "@jingerpie/dataview-react";
 import {
   Command,
   CommandEmpty,
@@ -9,9 +11,15 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+  CommandShortcut,
+} from "@sparkyidea/ui/components/command";
+import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
+import { COMMAND_ITEM_TRAILING_CLASS } from "@/registry/base-nova/lib/dataview/command-item-trailing";
 
 interface SettingsVisibilityProps {
+  /** Additional class names */
+  className?: string;
   /** Property IDs to exclude from the list */
   excludedPropertyIds?: string[];
 }
@@ -22,10 +30,12 @@ interface SettingsVisibilityProps {
  * Reads properties and visibility state from ToolbarContext.
  */
 function SettingsVisibility({
+  className,
   excludedPropertyIds = [],
 }: SettingsVisibilityProps) {
   const { properties, propertyVisibility, toggleProperty } =
     useToolbarContext();
+  const labels = useDataViewLabels();
 
   // Filter out hidden and excluded properties
   const availableProperties = properties.filter(
@@ -35,9 +45,12 @@ function SettingsVisibility({
   );
 
   return (
-    <Command className="p-0">
-      <CommandInput placeholder="Search properties..." />
-      <CommandEmpty>No properties found.</CommandEmpty>
+    <Command
+      className={cn("p-0", className)}
+      data-slot="dataview-settings-visibility"
+    >
+      <CommandInput placeholder={labels.searchProperties} />
+      <CommandEmpty>{labels.noProperties}</CommandEmpty>
       <CommandList>
         <CommandGroup>
           {availableProperties.map((property) => {
@@ -45,6 +58,7 @@ function SettingsVisibility({
             const isVisible = propertyVisibility.includes(propertyId);
             return (
               <CommandItem
+                className="cn-dataview-popup-inner"
                 key={propertyId}
                 onSelect={() => toggleProperty(propertyId)}
                 value={String(property.name ?? property.id)}
@@ -52,7 +66,27 @@ function SettingsVisibility({
                 <span className="flex-1 truncate">
                   {property.name ?? String(property.id)}
                 </span>
-                {isVisible ? <EyeIcon /> : <EyeOffIcon />}
+                <CommandShortcut
+                  className={`${COMMAND_ITEM_TRAILING_CLASS} text-current`}
+                >
+                  {isVisible ? (
+                    <IconPlaceholder
+                      hugeicons="ViewIcon"
+                      lucide="EyeIcon"
+                      phosphor="EyeIcon"
+                      remixicon="RiEyeLine"
+                      tabler="IconEye"
+                    />
+                  ) : (
+                    <IconPlaceholder
+                      hugeicons="ViewOffIcon"
+                      lucide="EyeOffIcon"
+                      phosphor="EyeSlashIcon"
+                      remixicon="RiEyeOffLine"
+                      tabler="IconEyeOff"
+                    />
+                  )}
+                </CommandShortcut>
               </CommandItem>
             );
           })}

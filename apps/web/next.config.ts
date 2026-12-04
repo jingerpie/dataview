@@ -1,6 +1,8 @@
 import "@sparkyidea/env/web";
+import { readFileSync } from "node:fs";
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
+import { createStyleMap } from "shadcn/utils";
 
 const withMDX = createMDX();
 
@@ -8,8 +10,26 @@ const withMDX = createMDX();
 const SHADCN_STYLE =
   "base-[a-z0-9-]+|radix-[a-z0-9-]+|new-york[a-z0-9-]*|default";
 
+/** Token map of the default style, inlined into registry sources below. */
+const STYLE_MAP = createStyleMap(
+  readFileSync("src/registry/styles/style-nova.css", "utf8")
+);
+
 const config: NextConfig = {
   typedRoutes: true,
+  turbopack: {
+    rules: {
+      "*.tsx": {
+        condition: { path: /src\/registry\/base-nova\// },
+        loaders: [
+          {
+            loader: "./scripts/style-token-loader.cjs",
+            options: { styleMap: STYLE_MAP },
+          },
+        ],
+      },
+    },
+  },
   reactCompiler: true,
   serverExternalPackages: ["@takumi-rs/image-response"],
   images: {

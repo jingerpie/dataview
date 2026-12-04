@@ -1,10 +1,13 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+
 interface EmailPropertyProps {
+  className?: string;
   value: string | null;
 }
 
-export function EmailProperty({ value }: EmailPropertyProps) {
+export function EmailProperty({ className, value }: EmailPropertyProps) {
   if (!value) {
     return null;
   }
@@ -13,7 +16,11 @@ export function EmailProperty({ value }: EmailPropertyProps) {
 
   return (
     <a
-      className="inline-flex items-center gap-1 text-sm hover:underline"
+      className={cn(
+        "inline-flex items-center gap-1 text-sm hover:underline",
+        className
+      )}
+      data-slot="dataview-property-email"
       href={`mailto:${email}`}
       onClick={(e) => e.stopPropagation()}
     >

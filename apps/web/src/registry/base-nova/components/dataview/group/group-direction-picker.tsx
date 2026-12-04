@@ -1,26 +1,32 @@
 "use client";
 
 import {
+  type DataViewLabels,
   type GroupingMode,
+  useDataViewLabels,
   useGroupingParams,
 } from "@jingerpie/dataview-react";
-import { CheckIcon } from "lucide-react";
-import { useCallback } from "react";
 import {
   Command,
   CommandGroup,
   CommandItem,
   CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@sparkyidea/ui/components/command";
+import { useCallback } from "react";
+import { cn } from "@/lib/utils";
 
 type GroupSortOrder = "asc" | "desc";
 
-const DIRECTION_OPTIONS: { value: GroupSortOrder; label: string }[] = [
-  { value: "asc", label: "Ascending" },
-  { value: "desc", label: "Descending" },
+const getDirectionOptions = (
+  labels: DataViewLabels
+): { value: GroupSortOrder; label: string }[] => [
+  { value: "asc", label: labels.ascending },
+  { value: "desc", label: labels.descending },
 ];
 
 interface GroupDirectionPickerProps {
+  /** Additional class names */
+  className?: string;
   /** Mode: "group" or "column" (default: "group") */
   mode?: GroupingMode;
   /** Additional callback after setting the direction */
@@ -38,10 +44,12 @@ interface GroupDirectionPickerProps {
  * - Shows checkmark for currently selected direction
  */
 function GroupDirectionPicker({
+  className,
   mode = "group",
   onSetDirection,
 }: GroupDirectionPickerProps) {
   const { sortOrder, setSortOrder } = useGroupingParams(mode);
+  const labels = useDataViewLabels();
 
   const handleSelect = useCallback(
     (direction: GroupSortOrder) => {
@@ -52,17 +60,21 @@ function GroupDirectionPicker({
   );
 
   return (
-    <Command className="p-0">
+    <Command
+      className={cn("p-0", className)}
+      data-slot="dataview-group-direction-picker"
+    >
       <CommandList>
         <CommandGroup>
-          {DIRECTION_OPTIONS.map((option) => (
+          {getDirectionOptions(labels).map((option) => (
             <CommandItem
+              className="cn-dataview-popup-inner"
+              data-checked={sortOrder === option.value}
               key={option.value}
               onSelect={() => handleSelect(option.value)}
               value={option.value}
             >
               <span className="flex-1">{option.label}</span>
-              {sortOrder === option.value && <CheckIcon className="size-4" />}
             </CommandItem>
           ))}
         </CommandGroup>

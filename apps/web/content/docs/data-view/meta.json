@@ -1,4 +1,11 @@
 {
   "title": "Data View",
-  "pages": ["installation", "provider", "properties", "...views", "toolbar"]
+  "pages": [
+    "installation",
+    "provider",
+    "properties",
+    "...views",
+    "toolbar",
+    "changelog"
+  ]
 }

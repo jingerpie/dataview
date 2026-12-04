@@ -1,9 +1,10 @@
 "use client";
 
-import type { PropertyMeta } from "@jingerpie/dataview-core";
-import { useSortParams } from "@jingerpie/dataview-react";
-import { useCallback, useMemo } from "react";
-import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
+import {
+  getSortableProperties,
+  type PropertyMeta,
+} from "@jingerpie/dataview-core";
+import { useDataViewLabels, useSortParams } from "@jingerpie/dataview-react";
 import {
   Command,
   CommandEmpty,
@@ -11,9 +12,14 @@ import {
   CommandInput,
   CommandItem,
   CommandList,
-} from "@/registry/base-nova/ui/dataview-command";
+} from "@sparkyidea/ui/components/command";
+import { useCallback, useMemo } from "react";
+import { cn } from "@/lib/utils";
+import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
 
 interface SortPickerProps {
+  /** Additional class names */
+  className?: string;
   /** Additional callback after adding a sort */
   onAddSort?: (property: PropertyMeta) => void;
   /** Available properties to sort by */
@@ -32,26 +38,19 @@ interface SortPickerProps {
  * - Excludes already-used properties
  * - Sorted alphabetically by name
  */
-function SortPicker({ properties, onAddSort }: SortPickerProps) {
+function SortPicker({ className, properties, onAddSort }: SortPickerProps) {
   const { sort: sorts, addSort } = useSortParams();
+  const labels = useDataViewLabels();
 
-  // Get already-used property IDs
-  const usedPropertyIds = useMemo(() => sorts.map((s) => s.property), [sorts]);
-
-  // Filter and sort properties
-  const availableProperties = useMemo(() => {
-    const filtered = properties.filter(
-      (p) =>
-        p.type !== "formula" &&
-        p.type !== "button" &&
-        p.enableSort !== false &&
-        !usedPropertyIds.includes(String(p.id))
-    );
-
-    return [...filtered].sort((a, b) =>
-      (a.name ?? String(a.id)).localeCompare(b.name ?? String(b.id))
-    );
-  }, [properties, usedPropertyIds]);
+  // Sortable properties without a sort yet, sorted by name
+  const availableProperties = useMemo(
+    () =>
+      getSortableProperties(
+        properties,
+        sorts.map((s) => s.property)
+      ),
+    [properties, sorts]
+  );
 
   const handleSelect = useCallback(
     (property: PropertyMeta) => {
@@ -62,13 +61,14 @@ function SortPicker({ properties, onAddSort }: SortPickerProps) {
   );
 
   return (
-    <Command className="p-0">
-      <CommandInput placeholder="Sort by..." />
-      <CommandEmpty>No properties found.</CommandEmpty>
+    <Command className={cn("p-0", className)} data-slot="dataview-sort-picker">
+      <CommandInput placeholder={labels.sortBy} />
+      <CommandEmpty>{labels.noProperties}</CommandEmpty>
       <CommandList>
         <CommandGroup>
           {availableProperties.map((property) => (
             <CommandItem
+              className="cn-dataview-popup-inner"
               key={String(property.id)}
               onSelect={() => handleSelect(property)}
               value={String(property.name ?? property.id)}

@@ -50,7 +50,10 @@ export function ListRow<TData>({
   showHorizontalLines,
 }: ListRowProps<TData>) {
   return (
-    <div className={cn("overflow-hidden", className)}>
+    <div
+      className={cn("overflow-hidden", className)}
+      data-slot="dataview-list-rows"
+    >
       <div className="flex w-full flex-col gap-1">
         {data.map((item, index) => {
           // Generate a unique key by combining property values or fallback to index
@@ -80,6 +83,7 @@ export function ListRow<TData>({
                   onItemClick &&
                     "cursor-pointer border-0 bg-transparent text-left"
                 )}
+                data-slot="dataview-list-row"
                 onClick={() => onItemClick?.(item)}
                 {...(onItemClick && { type: "button" as const })}
               >

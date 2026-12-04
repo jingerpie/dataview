@@ -1,16 +1,20 @@
 "use client";
 
-import { type TabOption, usePresetTabs } from "@jingerpie/dataview-react";
-import { Tabs, TabsList, TabsTrigger } from "@sparkyidea/ui/components/tabs";
-import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import {
+  type TabOption,
+  useDataViewLabels,
+  usePresetTabs,
+} from "@jingerpie/dataview-react";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/registry/base-nova/ui/dataview-select";
+} from "@sparkyidea/ui/components/select";
+import { Tabs, TabsList, TabsTrigger } from "@sparkyidea/ui/components/tabs";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 export type { TabOption } from "@jingerpie/dataview-react";
 
@@ -59,7 +63,10 @@ interface PresetTabsProps {
  * @example
  * ```tsx
  * <DataViewProvider …>
- *   <PresetTabs options={presets} trailing={<NotionToolbarActions enableSettings />} />
+ *   <PresetTabs
+ *     options={presets}
+ *     trailing={<NotionToolbarActions slots={{ settings: <NotionSettingsTool /> }} />}
+ *   />
  *   <NotionToolbarChips />
  *   <GalleryView … />
  * </DataViewProvider>
@@ -79,16 +86,17 @@ export function PresetTabs({
     options,
   });
 
+  const labels = useDataViewLabels();
   const isLine = variant === "line";
   const hasTrailing = trailing !== null && trailing !== undefined;
 
   const select = mobileSelect ? (
     <Select onValueChange={handleValueChange} value={activeLabel}>
       <SelectTrigger
-        aria-label={ariaLabel ?? "View"}
+        aria-label={ariaLabel ?? labels.view}
         className="flex w-fit sm:hidden"
       >
-        <SelectValue placeholder="Select a view" />
+        <SelectValue placeholder={labels.selectView} />
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
@@ -132,6 +140,7 @@ export function PresetTabs({
   return (
     <Tabs
       className={className}
+      data-slot="dataview-preset-tabs"
       onValueChange={handleValueChange}
       value={activeLabel}
     >
@@ -154,6 +163,7 @@ export function PresetTabs({
                 ? "flex items-center gap-2 pl-2"
                 : "ml-auto flex items-center gap-2"
             }
+            data-slot="dataview-preset-tabs-trailing"
           >
             {trailing}
           </div>

@@ -11,7 +11,10 @@ import { Suspense } from "react";
 import { validateProductColumn } from "@/lib/validations";
 import { BoardSkeleton } from "@/registry/base-nova/components/dataview/skeletons/board-skeleton";
 import { ToolbarSkeleton } from "@/registry/base-nova/components/dataview/skeletons/toolbar-skeleton";
-import { NotionToolbar } from "@/registry/base-nova/components/dataview/toolbars/notion/toolbar";
+import {
+  NotionSettingsTool,
+  NotionToolbar,
+} from "@/registry/base-nova/components/dataview/toolbars/notion/toolbar";
 import { BoardView } from "@/registry/base-nova/components/dataview/views/board-view/board-view";
 import { useTRPC } from "@/utils/trpc/client";
 import { DataViewTab } from "./dataview-tab";
@@ -92,7 +95,7 @@ export function ProductBoardView() {
         state={state}
       >
         <div className="flex flex-col gap-2">
-          <NotionToolbar enableSettings>
+          <NotionToolbar slots={{ settings: <NotionSettingsTool /> }}>
             <DataViewTab options={productTabOptions} />
           </NotionToolbar>
           <DataViewContent>

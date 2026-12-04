@@ -19,10 +19,13 @@ Row 2 (ChipsBar) appears conditionally when active filters or sorts exist.
 ## Basic Usage
 
 ```tsx
-import { NotionToolbar } from "@/components/dataview/toolbars/notion/toolbar";
+import {
+  NotionSettingsTool,
+  NotionToolbar,
+} from "@/components/dataview/toolbars/notion/toolbar";
 
 <DataViewProvider controller={controller} properties={schema} defaults={defaults}>
-  <NotionToolbar enableSettings>
+  <NotionToolbar slots={{ settings: <NotionSettingsTool /> }}>
     {/* Optional: tabs or other left-side content */}
     <ViewTabs />
   </NotionToolbar>
@@ -36,12 +39,68 @@ import { NotionToolbar } from "@/components/dataview/toolbars/notion/toolbar";
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `enableFilter` | `boolean` | `true` | Show filter button |
-| `enableSort` | `boolean` | `true` | Show sort button |
-| `enableSearch` | `boolean` | `true` | Show expandable search input |
-| `enableSettings` | `boolean` | `false` | Show settings popover |
-| `enableColumn` | `boolean` | `false` | Enable column settings (board view) |
+| `slots` | `NotionToolbarSlots` | `{}` | Replace, hide, or add parts (see [Slots](#slots)) |
 | `children` | `ReactNode` | - | Left-side content (tabs, etc.) |
+| `className` | `string` | - | Merged onto the root (`data-slot="dataview-toolbar"`) |
+
+## Slots
+
+The toolbar is composed of parts. Each key of `slots` controls one part:
+
+- key absent or `undefined` → the built-in part
+- `null` → hidden
+- a node → replaces the part
+
+```ts
+interface NotionToolbarActionSlots {
+  filter?: ReactNode;   // default: <NotionFilterTool />
+  sort?: ReactNode;     // default: <NotionSortTool />
+  search?: ReactNode;   // default: <NotionSearchTool />
+  settings?: ReactNode; // default: hidden
+}
+
+interface NotionToolbarSlots extends NotionToolbarActionSlots {
+  chips?: ReactNode;    // default: <NotionToolbarChips />
+}
+```
+
+`NotionToolbarActions` takes the same four action slots (no `chips`).
+
+```tsx
+import {
+  NotionSettingsTool,
+  NotionSortTool,
+  NotionToolbar,
+} from "@/components/dataview/toolbars/notion/toolbar";
+
+// Settings on, search off, a restyled sort tool, your own filter button
+<NotionToolbar
+  slots={{
+    settings: <NotionSettingsTool />,
+    search: null,
+    sort: <NotionSortTool className="text-primary" />,
+    filter: <MyFilterButton />,
+  }}
+/>
+```
+
+### Built-in parts
+
+Every part reads what it needs from `DataViewProvider` (properties, query state,
+the chips-row toggle), so none needs props. Each accepts `className`.
+
+| Part | Optional props |
+|------|----------------|
+| `NotionFilterTool` | `contentClassName`, `properties`, `onToggle` |
+| `NotionSortTool` | `contentClassName`, `properties`, `onToggle` |
+| `NotionSearchTool` | `placeholder`, `variant` (`"icon"` \| `"default"`) |
+| `NotionSettingsTool` | `contentClassName`, `variant`, `enableVisibility`, `enableFilter`, `enableSort`, `enableGroup`, `enableColumn`, `enableConditionalColor`, `groupProperty`, `columnProperty` |
+| `NotionToolbarChips` | `properties` |
+
+`NotionSettingsTool` shows the current group and column property names and turns
+the **Column** section on by itself when a column config exists (board view).
+The names come from the headless `useGroupingPropertyNames()` hook in
+`@jingerpie/dataview-react`, which you can use in your own settings UI.
 
 ## Features
 
@@ -89,7 +148,10 @@ When filters or sorts are active, Row 2 displays:
 ## With View Tabs
 
 ```tsx
-import { NotionToolbar } from "@/components/dataview/toolbars/notion/toolbar";
+import {
+  NotionSettingsTool,
+  NotionToolbar,
+} from "@/components/dataview/toolbars/notion/toolbar";
 
 const viewOptions = [
   { value: "table", label: "Table", icon: <TableIcon /> },
@@ -97,17 +159,18 @@ const viewOptions = [
   { value: "board", label: "Board", icon: <BoardIcon /> },
 ];
 
-<NotionToolbar enableSettings>
+<NotionToolbar slots={{ settings: <NotionSettingsTool /> }}>
   <ViewTabs options={viewOptions} value={currentView} onChange={setView} />
 </NotionToolbar>
 ```
 
 ## Board View Configuration
 
-For board views, enable column settings:
+For board views, the settings panel shows the **Column** section automatically
+when a column config exists. To force it on:
 
 ```tsx
-<NotionToolbar enableSettings enableColumn>
+<NotionToolbar slots={{ settings: <NotionSettingsTool enableColumn /> }}>
   <ViewTabs />
 </NotionToolbar>
 ```

@@ -10,7 +10,10 @@ import { useNuqsDataViewState } from "@jingerpie/dataview-react/nuqs";
 import { Suspense } from "react";
 import { TableSkeleton } from "@/registry/base-nova/components/dataview/skeletons/table-skeleton";
 import { ToolbarSkeleton } from "@/registry/base-nova/components/dataview/skeletons/toolbar-skeleton";
-import { NotionToolbar } from "@/registry/base-nova/components/dataview/toolbars/notion/toolbar";
+import {
+  NotionSettingsTool,
+  NotionToolbar,
+} from "@/registry/base-nova/components/dataview/toolbars/notion/toolbar";
 import { TableView } from "@/registry/base-nova/components/dataview/views/table-view/table-view";
 import { useTRPC } from "@/utils/trpc/client";
 import { bulkActions } from "./bulk-actions";
@@ -58,7 +61,7 @@ export function ProductTableView() {
         state={state}
       >
         <div className="flex flex-col gap-2">
-          <NotionToolbar enableSettings>
+          <NotionToolbar slots={{ settings: <NotionSettingsTool /> }}>
             <DataViewTab options={productTabOptions} />
           </NotionToolbar>
           <DataViewContent>

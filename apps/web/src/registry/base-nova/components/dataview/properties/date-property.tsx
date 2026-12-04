@@ -2,6 +2,10 @@
 
 import type { DateConfig } from "@jingerpie/dataview-core";
 import { getUserLocale } from "@jingerpie/dataview-core";
+import {
+  type DataViewLabels,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
 import type { Locale } from "date-fns";
 import {
   differenceInDays,
@@ -12,6 +16,7 @@ import {
 // biome-ignore lint/performance/noNamespaceImport: Dynamic locale lookup requires all locales
 import * as locales from "date-fns/locale";
 import { useMemo } from "react";
+import { cn } from "@/lib/utils";
 
 /**
  * Get the date-fns locale object for a given locale string
@@ -54,7 +59,11 @@ function getDateFnsLocale(localeString: string): Locale {
  * - 8 days ahead = "Next 30 days"
  * - First of month = "MMM yyyy" (e.g., "Aug 2025")
  */
-function formatRelativeGroupLabel(date: Date, locale: Locale): string {
+function formatRelativeGroupLabel(
+  date: Date,
+  locale: Locale,
+  labels: DataViewLabels
+): string {
   const today = startOfDay(new Date());
   const targetDay = startOfDay(date);
   const diffDays = differenceInDays(targetDay, today);
@@ -62,25 +71,25 @@ function formatRelativeGroupLabel(date: Date, locale: Locale): string {
   // Match bucket start dates to labels
   // These must match the server-side bucket boundaries in group-columns.ts
   if (diffDays === 0) {
-    return "Today";
+    return labels.today;
   }
   if (diffDays === -1) {
-    return "Yesterday";
+    return labels.yesterday;
   }
   if (diffDays === 1) {
-    return "Tomorrow";
+    return labels.tomorrow;
   }
   if (diffDays === -7) {
-    return "Last 7 days";
+    return labels.last7Days;
   }
   if (diffDays === 2) {
-    return "Next 7 days";
+    return labels.next7Days;
   }
   if (diffDays === -30) {
-    return "Last 30 days";
+    return labels.last30Days;
   }
   if (diffDays === 8) {
-    return "Next 30 days";
+    return labels.next30Days;
   }
 
   // Fallback: format as month/year
@@ -88,6 +97,7 @@ function formatRelativeGroupLabel(date: Date, locale: Locale): string {
 }
 
 interface DatePropertyProps {
+  className?: string;
   config?: DateConfig;
   value: Date | string | null;
 }
@@ -100,11 +110,13 @@ interface DatePropertyProps {
  * @returns Formatted date string or empty value
  */
 export function DateProperty({
+  className,
   value,
   config: { dateFormat = "full", timeFormat = "12hour" } = {},
 }: DatePropertyProps) {
   const userLocale = getUserLocale();
   const dateFnsLocale = getDateFnsLocale(userLocale);
+  const labels = useDataViewLabels();
 
   // Memoize formatted date - formatting is expensive
   const formattedDate = useMemo(() => {
@@ -149,7 +161,7 @@ export function DateProperty({
         break;
       case "relativeGroup":
         // Used for group headers - converts bucket start date to label
-        formatted = formatRelativeGroupLabel(dateValue, dateFnsLocale);
+        formatted = formatRelativeGroupLabel(dateValue, dateFnsLocale, labels);
         break;
       default:
         formatted = format(dateValue, "MMM d, yyyy", { locale: dateFnsLocale });
@@ -166,11 +178,18 @@ export function DateProperty({
     }
 
     return formatted;
-  }, [value, dateFormat, timeFormat, dateFnsLocale]);
+  }, [value, dateFormat, timeFormat, dateFnsLocale, labels]);
 
   if (!formattedDate) {
     return null;
   }
 
-  return <span className="whitespace-nowrap text-sm">{formattedDate}</span>;
+  return (
+    <span
+      className={cn("whitespace-nowrap text-sm", className)}
+      data-slot="dataview-property-date"
+    >
+      {formattedDate}
+    </span>
+  );
 }

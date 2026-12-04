@@ -5,6 +5,7 @@ import type {
   ChartDataPoint,
   GridLineType,
 } from "@jingerpie/dataview-core";
+import { useDataViewLabels } from "@jingerpie/dataview-react";
 import { useMemo } from "react";
 import {
   Bar,
@@ -14,6 +15,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { cn } from "@/lib/utils";
 import { ChartPaginatedLegend } from "@/registry/base-nova/components/dataview/charts/chart-paginated-legend";
 import { useInteractiveLegend } from "@/registry/base-nova/hooks/dataview/use-interactive-legend";
 import type { ChartColorScheme } from "@/registry/base-nova/lib/dataview/chart-colors";
@@ -25,6 +27,7 @@ import {
 
 interface HorizontalBarChartInnerProps {
   axisName?: AxisNameType;
+  className?: string;
   colorScheme: ChartColorScheme;
   colors: string[];
   data: ChartDataPoint[];
@@ -39,6 +42,7 @@ interface HorizontalBarChartInnerProps {
 }
 
 export function HorizontalBarChartInner({
+  className,
   data,
   height,
   colors,
@@ -52,6 +56,7 @@ export function HorizontalBarChartInner({
   showLegend = true,
 }: HorizontalBarChartInnerProps) {
   const isStacked = groupKeys.length > 0;
+  const labels = useDataViewLabels();
   const chartData = data;
 
   const {
@@ -80,7 +85,7 @@ export function HorizontalBarChartInner({
       })()
     : (() => {
         const config: Record<string, { label: string; color?: string }> = {
-          value: { label: "Value" },
+          value: { label: labels.chartValue },
         };
         for (let index = 0; index < data.length; index++) {
           const item = data[index];
@@ -122,7 +127,10 @@ export function HorizontalBarChartInner({
   }, [chartData, groupKeys, barProps]);
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div
+      className={cn("flex w-full flex-col gap-2", className)}
+      data-slot="dataview-horizontal-bar-chart"
+    >
       <ChartContainer
         className="w-full"
         config={chartConfig}
@@ -146,7 +154,7 @@ export function HorizontalBarChartInner({
             label={
               axisName === "xAxis" || axisName === "both"
                 ? {
-                    value: xAxisLabel || "Missing X Axis Label",
+                    value: xAxisLabel || labels.missingXAxisLabel,
                     position: "insideBottom",
                     offset: -16,
                     style: { textAnchor: "middle" },
@@ -164,7 +172,7 @@ export function HorizontalBarChartInner({
             label={
               axisName === "yAxis" || axisName === "both"
                 ? {
-                    value: yAxisLabel || "Missing Y Axis Label",
+                    value: yAxisLabel || labels.missingYAxisLabel,
                     angle: -90,
                     position: "insideLeft",
                     offset: 0,

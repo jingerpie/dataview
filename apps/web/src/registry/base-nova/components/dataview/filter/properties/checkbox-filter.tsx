@@ -1,8 +1,11 @@
 "use client";
 
 import type { PropertyMeta, WhereRule } from "@jingerpie/dataview-core";
-import { CheckIcon } from "lucide-react";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import {
+  type DataViewLabels,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Select,
   SelectContent,
@@ -10,13 +13,17 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/registry/base-nova/ui/dataview-select";
+} from "@sparkyidea/ui/components/select";
+import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 // ============================================================================
 // Types
 // ============================================================================
 
 interface CheckboxFilterValueProps {
+  /** Additional class names */
+  className?: string;
   onValueChange: (value: unknown) => void;
   property: PropertyMeta;
   rule: WhereRule;
@@ -27,28 +34,52 @@ interface CheckboxFilterValueProps {
 // ============================================================================
 
 interface CheckboxBodyProps {
+  className?: string;
   onChange: (value: boolean) => void;
   value: boolean | undefined;
 }
 
-function CheckboxBody({ value, onChange }: CheckboxBodyProps) {
+function CheckboxBody({ className, value, onChange }: CheckboxBodyProps) {
+  const labels = useDataViewLabels();
+
   return (
-    <div className="flex flex-col gap-0.5 p-1">
+    <div
+      className={cn("flex flex-col gap-0.5 p-1", className)}
+      data-slot="dataview-checkbox-value-editor"
+    >
       <Button
         className="justify-start"
         onClick={() => onChange(true)}
         variant="ghost"
       >
-        <span className="flex-1 text-left">Checked</span>
-        {value === true && <CheckIcon className="size-4" />}
+        <span className="flex-1 text-left">{labels.checked}</span>
+        {value === true && (
+          <IconPlaceholder
+            className="size-4"
+            hugeicons="Tick02Icon"
+            lucide="CheckIcon"
+            phosphor="CheckIcon"
+            remixicon="RiCheckLine"
+            tabler="IconCheck"
+          />
+        )}
       </Button>
       <Button
         className="justify-start"
         onClick={() => onChange(false)}
         variant="ghost"
       >
-        <span className="flex-1 text-left">Unchecked</span>
-        {value === false && <CheckIcon className="size-4" />}
+        <span className="flex-1 text-left">{labels.unchecked}</span>
+        {value === false && (
+          <IconPlaceholder
+            className="size-4"
+            hugeicons="Tick02Icon"
+            lucide="CheckIcon"
+            phosphor="CheckIcon"
+            remixicon="RiCheckLine"
+            tabler="IconCheck"
+          />
+        )}
       </Button>
     </div>
   );
@@ -58,16 +89,19 @@ function CheckboxBody({ value, onChange }: CheckboxBodyProps) {
 // CheckboxAdvanceFilter - Row mode (Select dropdown)
 // ============================================================================
 
-const selectItems = [
-  { label: "Checked", value: "checked" },
-  { label: "Unchecked", value: "unchecked" },
+const getSelectItems = (labels: DataViewLabels) => [
+  { label: labels.checked, value: "checked" },
+  { label: labels.unchecked, value: "unchecked" },
 ];
 
 function CheckboxAdvanceFilter({
+  className,
   rule,
   onValueChange,
 }: CheckboxFilterValueProps) {
   const selectValue = rule.value === false ? "unchecked" : "checked";
+  const labels = useDataViewLabels();
+  const selectItems = getSelectItems(labels);
 
   return (
     <Select
@@ -79,7 +113,7 @@ function CheckboxAdvanceFilter({
       }}
       value={selectValue}
     >
-      <SelectTrigger>
+      <SelectTrigger className={cn("cn-dataview-popup-inner", className)}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -100,11 +134,13 @@ function CheckboxAdvanceFilter({
 // ============================================================================
 
 function CheckboxValueEditor({
+  className,
   rule,
   onValueChange,
 }: CheckboxFilterValueProps) {
   return (
     <CheckboxBody
+      className={className}
       onChange={(value) => onValueChange(value)}
       value={rule.value as boolean | undefined}
     />

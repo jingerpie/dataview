@@ -6,6 +6,8 @@ import { FilterBulkEditor } from "@/registry/base-nova/components/dataview/filte
 import { SimpleFilterPicker } from "@/registry/base-nova/components/dataview/filter/simple-filter-picker";
 
 interface SettingsFilterProps {
+  /** Additional class names, forwarded to the section's root component */
+  className?: string;
   /** Callback after all filters deleted */
   onDeleteAll?: () => void;
   /** Callback after filter is added */
@@ -21,6 +23,7 @@ interface SettingsFilterProps {
  * - Has filters: Shows FilterBulkEditor
  */
 function SettingsFilter({
+  className,
   properties,
   onFilterAdded,
   onDeleteAll,
@@ -31,11 +34,21 @@ function SettingsFilter({
 
   if (!hasFilters) {
     return (
-      <SimpleFilterPicker onAddFilter={onFilterAdded} properties={properties} />
+      <SimpleFilterPicker
+        className={className}
+        onAddFilter={onFilterAdded}
+        properties={properties}
+      />
     );
   }
 
-  return <FilterBulkEditor onDeleteAll={onDeleteAll} properties={properties} />;
+  return (
+    <FilterBulkEditor
+      className={className}
+      onDeleteAll={onDeleteAll}
+      properties={properties}
+    />
+  );
 }
 
 export { SettingsFilter, type SettingsFilterProps };

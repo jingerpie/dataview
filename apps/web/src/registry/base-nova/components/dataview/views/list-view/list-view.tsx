@@ -13,10 +13,11 @@ import type {
 import {
   DEFAULT_LIMIT,
   useDataViewContext,
+  useDataViewLabels,
   useDisplayProperties,
   useViewSetup,
 } from "@jingerpie/dataview-react";
-import { AlertCircle } from "lucide-react";
+import { Accordion } from "@sparkyidea/ui/components/accordion";
 import { Suspense } from "react";
 import { cn } from "@/lib/utils";
 import {
@@ -31,7 +32,7 @@ import {
 import { ListSkeleton } from "@/registry/base-nova/components/dataview/skeletons/list-skeleton";
 import { InfiniteScrollGroupsSentinel } from "@/registry/base-nova/components/dataview/views/infinite-scroll-groups-sentinel";
 import { ListRow } from "@/registry/base-nova/components/dataview/views/list-view/list-row";
-import { Accordion } from "@/registry/base-nova/ui/dataview-accordion";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 export interface ListViewProps<TData> {
   /**
@@ -126,13 +127,28 @@ export function ListView<
   const useInfinitePagination =
     pagination === "loadMore" || pagination === "infiniteScroll";
 
+  const labels = useDataViewLabels();
+
   // Error state
   if (validationError || propertyValidationError) {
     return (
-      <div className="cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8">
-        <AlertCircle className="mb-4 h-12 w-12 text-destructive" />
+      <div
+        className={cn(
+          "cn-dataview-error flex flex-col items-center justify-center border border-destructive/50 bg-destructive/5 p-8",
+          className
+        )}
+        data-slot="dataview-error"
+      >
+        <IconPlaceholder
+          className="mb-4 h-12 w-12 text-destructive"
+          hugeicons="AlertCircleIcon"
+          lucide="CircleAlertIcon"
+          phosphor="WarningCircleIcon"
+          remixicon="RiErrorWarningLine"
+          tabler="IconAlertCircle"
+        />
         <p className="font-medium text-destructive">
-          Invalid list configuration
+          {labels.invalidListConfig}
         </p>
         <p className="mt-2 text-muted-foreground text-sm">
           {validationError || propertyValidationError}
@@ -144,8 +160,9 @@ export function ListView<
   // GROUPED VIEW with Per-Group Suspense
   if (group && groupKeys && groupKeys.length > 0) {
     return (
-      <div className="flex flex-col">
+      <div className="flex flex-col" data-slot="dataview-list-view">
         <Accordion
+          className="gap-0.5"
           multiple
           onValueChange={onExpandedGroupsChange}
           value={expandedGroups ?? []}
@@ -291,7 +308,10 @@ function ListContentRenderer<
   const transformedItems = transformData(data, properties) as TData[];
 
   return (
-    <div className={cn("overflow-clip", className)}>
+    <div
+      className={cn("overflow-clip", className)}
+      data-slot="dataview-list-content"
+    >
       <ListRow
         allProperties={properties}
         data={transformedItems}

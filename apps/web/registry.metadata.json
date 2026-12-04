@@ -32,62 +32,6 @@
       "files": ["hooks/dataview/"]
     },
     {
-      "name": "dataview-accordion",
-      "type": "registry:ui",
-      "title": "DataView accordion",
-      "description": "Accordion with DataView group-section layout.",
-      "files": ["ui/dataview-accordion.tsx"]
-    },
-    {
-      "name": "dataview-badge",
-      "type": "registry:ui",
-      "title": "DataView badge",
-      "description": "Badge with size and colour variants for property values.",
-      "files": ["ui/dataview-badge.tsx"]
-    },
-    {
-      "name": "dataview-button",
-      "type": "registry:ui",
-      "title": "DataView button",
-      "description": "Button with DataView destructive styling.",
-      "files": ["ui/dataview-button.tsx"]
-    },
-    {
-      "name": "dataview-calendar",
-      "type": "registry:ui",
-      "title": "DataView calendar",
-      "description": "Calendar with a readOnly mode.",
-      "files": ["ui/dataview-calendar.tsx"]
-    },
-    {
-      "name": "dataview-checkbox",
-      "type": "registry:ui",
-      "title": "DataView checkbox",
-      "description": "Checkbox with an indeterminate state.",
-      "files": ["ui/dataview-checkbox.tsx"]
-    },
-    {
-      "name": "dataview-command",
-      "type": "registry:ui",
-      "title": "DataView command",
-      "description": "Command menu with CommandChips.",
-      "files": ["ui/dataview-command.tsx"]
-    },
-    {
-      "name": "dataview-select",
-      "type": "registry:ui",
-      "title": "DataView select",
-      "description": "Select with custom trigger rendering.",
-      "files": ["ui/dataview-select.tsx"]
-    },
-    {
-      "name": "dataview-table",
-      "type": "registry:ui",
-      "title": "DataView table",
-      "description": "Table without the scroll wrapper, for synced scrolling.",
-      "files": ["ui/dataview-table.tsx"]
-    },
-    {
       "name": "dataview-chart",
       "type": "registry:ui",
       "title": "DataView chart",
@@ -98,7 +42,7 @@
       "name": "dataview-view-shared",
       "type": "registry:component",
       "title": "DataView view parts",
-      "description": "Cards, cells (including formula cells), group sections, empty state, and scroll helpers shared by the views.",
+      "description": "Cards, cells (including formula cells), group sections, command chips, tri-state checkbox, empty state, and scroll helpers shared by the views.",
       "files": [
         "components/dataview/shared/",
         "components/dataview/views/*.tsx",
@@ -111,6 +55,13 @@
       "title": "Chart legend",
       "description": "Paginated legend for DataView charts.",
       "files": ["components/dataview/charts/"]
+    },
+    {
+      "name": "property-badge",
+      "type": "registry:component",
+      "title": "Property Badge",
+      "description": "Stock Badge with DataView property colours and sizes.",
+      "files": ["components/dataview/properties/property-badge.tsx"]
     },
     {
       "name": "button-property",

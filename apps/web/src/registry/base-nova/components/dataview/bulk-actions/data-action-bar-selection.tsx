@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  useActionBarSelection,
+  useDataViewLabels,
+} from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
+import {
   ButtonGroup,
   ButtonGroupText,
 } from "@sparkyidea/ui/components/button-group";
@@ -11,11 +16,15 @@ import {
   TooltipTrigger,
 } from "@sparkyidea/ui/components/tooltip";
 import type { Table } from "@tanstack/react-table";
-import { XIcon } from "lucide-react";
-import { useCallback } from "react";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface DataActionBarSelectionProps<TData> {
+  /**
+   * Additional class names
+   */
+  className?: string;
+
   /**
    * Clear selection callback (for ListView or custom implementations)
    */
@@ -37,41 +46,45 @@ interface DataActionBarSelectionProps<TData> {
  * Works with both TanStack Table and custom selection state
  */
 export function DataActionBarSelection<TData>({
+  className,
   table,
   selectedCount: selectedCountProp,
   onClearSelection,
 }: DataActionBarSelectionProps<TData>) {
-  const selectedCount = table
-    ? table.getFilteredSelectedRowModel().rows.length
-    : (selectedCountProp ?? 0);
-
-  const handleClearSelection = useCallback(() => {
-    if (table) {
-      table.toggleAllRowsSelected(false);
-    } else if (onClearSelection) {
-      onClearSelection();
-    }
-  }, [table, onClearSelection]);
+  const labels = useDataViewLabels();
+  const { selectedCount, clearSelection } = useActionBarSelection({
+    table,
+    selectedCount: selectedCountProp,
+    onClearSelection,
+  });
 
   return (
-    <ButtonGroup>
+    <ButtonGroup className={cn(className)}>
       <ButtonGroupText className="h-7 whitespace-nowrap">
-        {selectedCount} selected
+        {labels.selectedCount(selectedCount)}
       </ButtonGroupText>
       <Tooltip>
         <TooltipTrigger
+          data-slot="dataview-action-bar-clear"
           render={
             <Button
-              onClick={handleClearSelection}
+              aria-label={labels.clearSelection}
+              onClick={clearSelection}
               size="icon-sm"
               variant="outline"
             />
           }
         >
-          <XIcon />
+          <IconPlaceholder
+            hugeicons="Cancel01Icon"
+            lucide="XIcon"
+            phosphor="XIcon"
+            remixicon="RiCloseLine"
+            tabler="IconX"
+          />
         </TooltipTrigger>
         <TooltipContent className="flex items-center gap-2" sideOffset={10}>
-          Clear selection
+          {labels.clearSelection}
           <Kbd>Esc</Kbd>
         </TooltipContent>
       </Tooltip>

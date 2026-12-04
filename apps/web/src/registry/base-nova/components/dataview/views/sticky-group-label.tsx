@@ -41,7 +41,10 @@ export function StickyGroupLabel({
 }: StickyGroupLabelProps) {
   if (axis === "horizontal") {
     return (
-      <div className={cn("sticky left-0 z-10 w-fit bg-background", className)}>
+      <div
+        className={cn("sticky left-0 z-10 w-fit bg-background", className)}
+        data-slot="dataview-sticky-group-label"
+      >
         {children}
       </div>
     );
@@ -50,6 +53,7 @@ export function StickyGroupLabel({
   return (
     <div
       className={cn("sticky z-40 bg-background", className)}
+      data-slot="dataview-sticky-group-label"
       style={{ top: offset }}
     >
       {children}

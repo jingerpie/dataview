@@ -32,7 +32,7 @@ const properties = [
   properties={properties}
   propertyVisibility={["productName", "price", "availability"]}
 >
-  <NotionToolbar enableSettings />
+  <NotionToolbar slots={{ settings: <NotionSettingsTool /> }} />
   <DataViewContent>
     <TableView pagination="page" />
   </DataViewContent>
@@ -45,7 +45,7 @@ const properties = [
 |--------|----------|-------------|
 | `hidden` | Property schema | Never shown in view columns/cards |
 | `propertyVisibility` | `DataViewProvider` prop | Initial visible property IDs |
-| `enableSettings` | `NotionToolbar` prop | Shows settings UI where users can toggle visibility |
+| `slots.settings` | `NotionToolbar` prop | Pass `<NotionSettingsTool />` to show the settings UI where users can toggle visibility |
 
 <Callout type="info">
 Visibility is local UI state (not URL-based).

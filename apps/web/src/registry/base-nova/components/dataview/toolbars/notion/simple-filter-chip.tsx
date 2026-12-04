@@ -3,17 +3,22 @@
 import type { PropertyMeta, WhereRule } from "@jingerpie/dataview-core";
 import { getFilterPreview } from "@jingerpie/dataview-core";
 import { useSimpleFilterChip } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { ChevronDownIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { SimpleFilterEditor } from "@/registry/base-nova/components/dataview/filter/simple-filter-editor";
 import { PropertyIcon } from "@/registry/base-nova/components/dataview/shared/property-icon";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SimpleFilterChipProps {
+  /** Classes for the chip (the popover trigger) */
+  className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Callback when rule changes */
   onRuleChange: (rule: WhereRule) => void;
   /** The property being filtered */
@@ -36,6 +41,8 @@ interface SimpleFilterChipProps {
  * opening a popover with SimpleFilterEditor.
  */
 function SimpleFilterChip({
+  className,
+  contentClassName,
   rule,
   property,
   onRuleChange,
@@ -65,19 +72,35 @@ function SimpleFilterChip({
   return (
     <Popover onOpenChange={handleOpenChange} open={isOpen}>
       <PopoverTrigger
-        className={variant === "detailed" ? "max-w-58" : undefined}
-        render={
-          <Button className="border-dashed" size="sm" variant="outline" />
-        }
+        className={cn(
+          "border-dashed",
+          variant === "detailed" && "max-w-58",
+          className
+        )}
+        data-slot="dataview-filter-chip"
+        render={<Button size="sm" variant="outline" />}
       >
         <PropertyIcon type={property.type} />
         <span className="truncate">
           {displayName}
           {variant === "detailed" && preview}
         </span>
-        <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+        <IconPlaceholder
+          className="pointer-events-none size-4 text-muted-foreground"
+          hugeicons="ArrowDown01Icon"
+          lucide="ChevronDownIcon"
+          phosphor="CaretDownIcon"
+          remixicon="RiArrowDownSLine"
+          tabler="IconChevronDown"
+        />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-64 gap-0 p-1">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-inset cn-dataview-popup-xl",
+          contentClassName
+        )}
+      >
         <SimpleFilterEditor
           onClose={close}
           onRuleChange={onRuleChange}

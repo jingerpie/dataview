@@ -11,10 +11,20 @@
  *    - npm packages -> `dependencies` with pinned ranges; workspace package
  *      imports must match a public package export
  *    Relative imports, other aliases, and workspace-only packages fail.
- * 3. Replace the `cn-*` style tokens in every string literal with the classes
+ *    - `@/registry/base-nova/components/icon-placeholder` -> left verbatim,
+ *      with no dependency (see 3)
+ * 3. Icons: registry files write every icon as a self-closing
+ *    `<IconPlaceholder lucide="…" tabler="…" hugeicons="…" phosphor="…"
+ *    remixicon="…" />` with string literals. On `shadcn add`, the CLI's icon
+ *    transform swaps it for the icon of the user's `iconLibrary` and removes
+ *    the import whose path contains `icon-placeholder`. The demo-side helper
+ *    (components/icon-placeholder.tsx, renders Lucide) is not owned by any
+ *    item and not shipped. Direct icon-library imports, placeholders missing
+ *    a library, and placeholders used outside a JSX tag fail.
+ * 4. Replace the `cn-*` style tokens in every string literal with the classes
  *    of one shadcn style (src/registry/styles/style-<name>.css), the same way
  *    shadcn builds its own styles.
- * 4. Write the sources and registry.json to a staging directory per output,
+ * 5. Write the sources and registry.json to a staging directory per output,
  *    then run `shadcn build`:
  *    - public/r and public/r/<version>: the default style
  *    - public/r/<style> and public/r/<version>/<style>: each style, so a
@@ -49,6 +59,21 @@ const EXACT_VERSION = /^\d/;
 const JSON_SUFFIX = /\.json$/;
 const WHITESPACE = /\s+/;
 const TOKEN_PREFIX = "cn-";
+/** Demo-side `IconPlaceholder`; the CLI strips its import on install. */
+const ICON_PLACEHOLDER = "components/icon-placeholder.tsx";
+const ICON_PLACEHOLDER_SPEC = `${ALIAS}components/icon-placeholder`;
+/**
+ * Icon libraries of the shadcn CLI icon transform (`iconLibraries` in
+ * shadcn/icons) and the packages a registry file must not import directly.
+ */
+const ICON_LIBRARIES: Record<string, string[]> = {
+  lucide: ["lucide-react"],
+  tabler: ["@tabler/icons-react"],
+  hugeicons: ["@hugeicons/react", "@hugeicons/core-free-icons"],
+  phosphor: ["@phosphor-icons/react"],
+  remixicon: ["@remixicon/react"],
+};
+const ICON_PACKAGES = new Set(Object.values(ICON_LIBRARIES).flat());
 /** Tokens the shadcn CLI resolves when it installs a file. */
 const CLI_TOKENS = new Set([
   "cn-menu-target",
@@ -119,9 +144,9 @@ function listFiles(dir: string): string[] {
   });
 }
 
-const allFiles = listFiles(registryRoot).map((file) =>
-  relative(registryRoot, file)
-);
+const allFiles = listFiles(registryRoot)
+  .map((file) => relative(registryRoot, file))
+  .filter((file) => file !== ICON_PLACEHOLDER);
 
 function matches(pattern: string, file: string): boolean {
   if (pattern.endsWith("/")) {
@@ -250,6 +275,13 @@ function addImport(
     errors.push(`${file}: relative import "${spec}"; use "${ALIAS}..."`);
     return spec;
   }
+  if (spec === ICON_PLACEHOLDER_SPEC) {
+    return spec;
+  }
+  if (ICON_PACKAGES.has(packageName(spec))) {
+    errors.push(`${file}: imports "${spec}"; use <IconPlaceholder> instead`);
+    return spec;
+  }
   if (spec.startsWith(ALIAS)) {
     const target = resolveRegistryImport(spec);
     const targetOwner = target ? owner.get(target) : undefined;
@@ -285,6 +317,7 @@ function analyze(file: string, item: string): Analysis {
     itemDependencies: new Set(),
     stockDependencies: new Set(),
   };
+  checkIcons(file, source);
   const { importedFiles } = ts.preProcessFile(source, true, true);
   for (const { fileName: spec } of importedFiles) {
     const rewritten = addImport(file, item, spec, result);
@@ -293,6 +326,86 @@ function analyze(file: string, item: string): Analysis {
     }
   }
   return result;
+}
+
+// ---------------------------------------------------------------------------
+// Icons
+// ---------------------------------------------------------------------------
+
+/** The placeholder import must be exactly `import { IconPlaceholder }`. */
+function checkPlaceholderImport(file: string, node: ts.ImportDeclaration) {
+  const bindings = node.importClause?.namedBindings;
+  const names =
+    bindings && ts.isNamedImports(bindings)
+      ? bindings.elements.map((element) => element.getText())
+      : [];
+  if (
+    node.importClause?.isTypeOnly ||
+    node.importClause?.name ||
+    names.join() !== "IconPlaceholder"
+  ) {
+    errors.push(
+      `${file}: import only { IconPlaceholder } from "${ICON_PLACEHOLDER_SPEC}"`
+    );
+  }
+}
+
+/** Every library needs a string literal, or the CLI leaves it unresolved. */
+function checkPlaceholderElement(file: string, node: ts.JsxSelfClosingElement) {
+  const literals = new Set(
+    node.attributes.properties.flatMap((attribute) =>
+      ts.isJsxAttribute(attribute) &&
+      attribute.initializer &&
+      ts.isStringLiteral(attribute.initializer) &&
+      attribute.initializer.text
+        ? [attribute.name.getText()]
+        : []
+    )
+  );
+  const missing = Object.keys(ICON_LIBRARIES).filter(
+    (library) => !literals.has(library)
+  );
+  if (missing.length > 0) {
+    errors.push(
+      `${file}: <IconPlaceholder> needs string literals for ${missing.join(", ")}`
+    );
+  }
+}
+
+/** Check that the CLI icon transform can rewrite every IconPlaceholder. */
+function checkIcons(file: string, source: string) {
+  if (!source.includes("IconPlaceholder")) {
+    return;
+  }
+  const sourceFile = ts.createSourceFile(
+    file,
+    source,
+    ts.ScriptTarget.Latest,
+    true,
+    ts.ScriptKind.TSX
+  );
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isImportDeclaration(node) &&
+      ts.isStringLiteral(node.moduleSpecifier) &&
+      node.moduleSpecifier.text === ICON_PLACEHOLDER_SPEC
+    ) {
+      checkPlaceholderImport(file, node);
+      return;
+    }
+    if (ts.isIdentifier(node) && node.text === "IconPlaceholder") {
+      const parent = node.parent;
+      if (ts.isJsxSelfClosingElement(parent) && parent.tagName === node) {
+        checkPlaceholderElement(file, parent);
+      } else {
+        errors.push(
+          `${file}: IconPlaceholder is only rewritten as a self-closing JSX element`
+        );
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
 }
 
 // ---------------------------------------------------------------------------

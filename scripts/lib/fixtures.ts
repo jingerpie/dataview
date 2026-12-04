@@ -24,6 +24,7 @@ const catalog: Record<string, string> = rootManifest.workspaces.catalog;
 
 /** Tools the workspace itself does not use. */
 const EXTRA_VERSIONS: Record<string, string> = {
+  "@tabler/icons-react": "3.55.0",
   "@tailwindcss/vite": "4.1.18",
   "@vitejs/plugin-react": "^5.0.0",
   vite: "^7.0.0",

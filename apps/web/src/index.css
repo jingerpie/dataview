@@ -4,13 +4,14 @@
 /* Import shadcn tailwind utilities (accordion animations, custom variants) */
 @import "shadcn/tailwind.css";
 
-/* DataView style tokens (cn-*). The registry build inlines them per shadcn
-   style; the demo app renders the default style through this CSS. */
-@import "./registry/styles/style-nova.css" layer(base);
-
 /* Import fumadocs styles for documentation pages */
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
+
+/* DataView style tokens (cn-*). scripts/style-token-loader.cjs inlines them
+   into the registry sources, as the registry build does; Tailwind scans the
+   map for the classes they expand to. */
+@source "./registry/styles/style-nova.css";
 
 /* Fix fumadocs layout offset to account for custom sticky header */
 :root {

@@ -1,12 +1,15 @@
 "use client";
 
-import { useDebouncedCallback } from "@jingerpie/dataview-react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import {
+  useDataViewLabels,
+  useDebouncedCallback,
+} from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import { useCallback, useRef, useState } from "react";
 import type { LegendPayload } from "recharts";
 import { useIsomorphicLayoutEffect, useResizeObserver } from "usehooks-ts";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 const RESIZE_DEBOUNCE_MS = 150;
 
@@ -51,6 +54,7 @@ export function PaginatedLegend({
   className,
 }: PaginatedLegendProps) {
   // Refs
+  const labels = useDataViewLabels();
   const viewportRef = useRef<HTMLDivElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
 
@@ -180,7 +184,10 @@ export function PaginatedLegend({
   );
 
   return (
-    <div className={cn("@container w-full", className)}>
+    <div
+      className={cn("@container w-full", className)}
+      data-slot="dataview-paginated-legend"
+    >
       {/* Legend Items Viewport */}
       <div
         className="overflow-hidden"
@@ -216,7 +223,7 @@ export function PaginatedLegend({
             const legendContent = (
               <>
                 <div
-                  className="h-2 w-2 shrink-0 rounded-[2px] transition-opacity"
+                  className="h-2 w-2 shrink-0 rounded-xs transition-opacity"
                   style={{
                     backgroundColor: item.color,
                     opacity: isHidden ? 0.4 : 1,
@@ -239,6 +246,7 @@ export function PaginatedLegend({
                     baseClassName,
                     "cursor-pointer select-none border-0 bg-transparent p-0 text-left"
                   )}
+                  data-slot="dataview-legend-item"
                   key={item.name}
                   onBlur={(e) =>
                     handleMouseOut(
@@ -265,7 +273,11 @@ export function PaginatedLegend({
             }
 
             return (
-              <div className={baseClassName} key={item.name}>
+              <div
+                className={baseClassName}
+                data-slot="dataview-legend-item"
+                key={item.name}
+              >
                 {legendContent}
               </div>
             );
@@ -277,24 +289,38 @@ export function PaginatedLegend({
       {hasOverflow && (
         <div className="flex items-center justify-center gap-2 pt-1">
           <Button
-            aria-label="Scroll up"
+            aria-label={labels.scrollUp}
             className="h-5 w-5 p-0"
             disabled={!canScrollUp}
             onClick={handleScrollUp}
             size="icon"
             variant="ghost"
           >
-            <ChevronUp className="h-3 w-3" />
+            <IconPlaceholder
+              className="h-3 w-3"
+              hugeicons="ArrowUp01Icon"
+              lucide="ChevronUpIcon"
+              phosphor="CaretUpIcon"
+              remixicon="RiArrowUpSLine"
+              tabler="IconChevronUp"
+            />
           </Button>
           <Button
-            aria-label="Scroll down"
+            aria-label={labels.scrollDown}
             className="h-5 w-5 p-0"
             disabled={!canScrollDown}
             onClick={handleScrollDown}
             size="icon"
             variant="ghost"
           >
-            <ChevronDown className="h-3 w-3" />
+            <IconPlaceholder
+              className="h-3 w-3"
+              hugeicons="ArrowDown01Icon"
+              lucide="ChevronDownIcon"
+              phosphor="CaretDownIcon"
+              remixicon="RiArrowDownSLine"
+              tabler="IconChevronDown"
+            />
           </Button>
         </div>
       )}

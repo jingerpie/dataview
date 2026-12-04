@@ -1,14 +1,14 @@
 "use client";
 
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from "@sparkyidea/ui/components/tooltip";
-import { Loader } from "lucide-react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 type DataActionBarActionProps = ComponentProps<typeof Button> & {
   /**
@@ -40,12 +40,24 @@ export function DataActionBarAction({
   const trigger = (
     <Button
       className={cn(className)}
+      data-slot="dataview-action-bar-action"
       disabled={disabled || isPending}
       size={size}
       variant="outline"
       {...props}
     >
-      {isPending ? <Loader className="animate-spin" /> : children}
+      {isPending ? (
+        <IconPlaceholder
+          className="animate-spin"
+          hugeicons="Loading03Icon"
+          lucide="LoaderIcon"
+          phosphor="SpinnerIcon"
+          remixicon="RiLoader4Line"
+          tabler="IconLoader"
+        />
+      ) : (
+        children
+      )}
     </Button>
   );
 
@@ -55,7 +67,7 @@ export function DataActionBarAction({
 
   return (
     <Tooltip>
-      <TooltipTrigger render={trigger} />
+      <TooltipTrigger data-slot="dataview-action-bar-action" render={trigger} />
       <TooltipContent sideOffset={6}>{tooltip}</TooltipContent>
     </Tooltip>
   );

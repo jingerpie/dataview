@@ -8,7 +8,10 @@ import {
 import { useNuqsDataViewState } from "@jingerpie/dataview-react/nuqs";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Suspense, useState } from "react";
-import { NotionToolbar } from "@/shared/components/dataview/toolbars/notion/toolbar";
+import {
+  NotionSettingsTool,
+  NotionToolbar,
+} from "@/shared/components/dataview/toolbars/notion/toolbar";
 import { TableView } from "@/shared/components/dataview/views/table-view/table-view";
 
 interface Product {
@@ -44,7 +47,7 @@ export function ProductsView({ limit }: { limit: Limit }) {
           state={state}
         >
           <div className="flex flex-col gap-2">
-            <NotionToolbar enableSettings />
+            <NotionToolbar slots={{ settings: <NotionSettingsTool /> }} />
             <DataViewContent>
               <TableView pagination="page" />
             </DataViewContent>

@@ -1,20 +1,28 @@
 "use client";
 
+import { useDataViewLabels } from "@jingerpie/dataview-react";
+import { Button } from "@sparkyidea/ui/components/button";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@sparkyidea/ui/components/popover";
-import { ChevronDownIcon, PlusIcon, SortAscIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { Button } from "@/registry/base-nova/ui/dataview-button";
+import { cn } from "@/lib/utils";
+import { IconPlaceholder } from "@/registry/base-nova/components/icon-placeholder";
 
 interface SortTriggerProps {
   /** Content to show in the popover (Picker, Editor, or BulkEditor) */
   children: ReactNode;
+  /** Classes for the trigger button */
+  className?: string;
+  /** Classes for the popover content */
+  contentClassName?: string;
   /** Number of active sorts (for "count" variant) */
   count?: number;
+  /** `data-slot` of the trigger button, for components that compose this one */
+  "data-slot"?: string;
   /** Callback when open state changes */
   onOpenChange?: (open: boolean) => void;
   /** Controlled open state */
@@ -43,12 +51,16 @@ interface SortTriggerProps {
  */
 function SortTrigger({
   children,
+  className,
+  contentClassName,
+  "data-slot": dataSlot = "dataview-sort-trigger",
   count = 0,
   variant = "count",
   open: controlledOpen,
   onOpenChange,
 }: SortTriggerProps) {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const labels = useDataViewLabels();
 
   // Support both controlled and uncontrolled modes
   const isControlled = controlledOpen !== undefined;
@@ -61,30 +73,69 @@ function SortTrigger({
     switch (variant) {
       case "add":
         return (
-          <PopoverTrigger render={<Button variant="outline" />}>
-            <PlusIcon />
-            <span>Sort</span>
+          <PopoverTrigger
+            className={className}
+            data-slot={dataSlot}
+            render={<Button variant="outline" />}
+          >
+            <IconPlaceholder
+              hugeicons="PlusSignIcon"
+              lucide="PlusIcon"
+              phosphor="PlusIcon"
+              remixicon="RiAddLine"
+              tabler="IconPlus"
+            />
+            <span>{labels.sort}</span>
           </PopoverTrigger>
         );
 
       case "icon":
         return (
-          <PopoverTrigger render={<Button size="icon" variant="ghost" />}>
-            <SortAscIcon />
+          <PopoverTrigger
+            className={className}
+            data-slot={dataSlot}
+            render={
+              <Button
+                aria-label={labels.openSort}
+                size="icon"
+                variant="ghost"
+              />
+            }
+          >
+            <IconPlaceholder
+              hugeicons="Sorting05Icon"
+              lucide="ArrowUpNarrowWideIcon"
+              phosphor="SortAscendingIcon"
+              remixicon="RiSortAsc"
+              tabler="IconSortAscending"
+            />
           </PopoverTrigger>
         );
 
       default: {
-        const sortText = count === 1 ? "1 sort" : `${count} sorts`;
+        const sortText = labels.sortCount(count);
         return (
           <PopoverTrigger
-            render={
-              <Button className="border-dashed" size="sm" variant="outline" />
-            }
+            className={cn("border-dashed", className)}
+            data-slot={dataSlot}
+            render={<Button size="sm" variant="outline" />}
           >
-            <SortAscIcon />
+            <IconPlaceholder
+              hugeicons="Sorting05Icon"
+              lucide="ArrowUpNarrowWideIcon"
+              phosphor="SortAscendingIcon"
+              remixicon="RiSortAsc"
+              tabler="IconSortAscending"
+            />
             <span>{sortText}</span>
-            <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
+            <IconPlaceholder
+              className="pointer-events-none size-4 text-muted-foreground"
+              hugeicons="ArrowDown01Icon"
+              lucide="ChevronDownIcon"
+              phosphor="CaretDownIcon"
+              remixicon="RiArrowDownSLine"
+              tabler="IconChevronDown"
+            />
           </PopoverTrigger>
         );
       }
@@ -94,7 +145,13 @@ function SortTrigger({
   return (
     <Popover onOpenChange={setOpen} open={open}>
       {renderTrigger()}
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent
+        align="start"
+        className={cn(
+          "cn-dataview-popup cn-dataview-popup-auto",
+          contentClassName
+        )}
+      >
         {children}
       </PopoverContent>
     </Popover>

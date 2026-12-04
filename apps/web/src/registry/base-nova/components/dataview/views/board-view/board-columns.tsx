@@ -99,7 +99,10 @@ export function BoardColumns<TData>({
   }[rounded];
 
   return (
-    <div className={cn("flex gap-4", className)}>
+    <div
+      className={cn("flex gap-4", className)}
+      data-slot="dataview-board-columns"
+    >
       {groups.map((group) => {
         const bgClass = getColumnBgClass?.(group.key) || "bg-muted/10";
         // Use getItems if provided, otherwise fall back to group.items
@@ -112,6 +115,7 @@ export function BoardColumns<TData>({
               roundedClass,
               bgClass
             )}
+            data-slot="dataview-board-column"
             key={group.key}
             style={{ width: columnWidthPx }}
           >
